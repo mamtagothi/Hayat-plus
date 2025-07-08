@@ -28,7 +28,7 @@ const Opd = () => {
 
   // Main OPD list view
   return (
-    <div className="p-4 bg-white min-h-screen">
+    <div className="p-4 bg-white h-[calc(100vh-120px)]">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-4">
           <h2 className="text-2xl font-semibold">Patient Records</h2>
