@@ -1,0 +1,771 @@
+import { useState, useEffect } from "react";
+import { AiOutlinePlus, AiOutlineDelete } from "react-icons/ai";
+import { useOpdViewModel } from "../../../viewmodels/sub admin/useOpdVM";
+import Loader from "../../Loader";
+import InputField from "../input";
+import axios from "axios";
+import { IoMdArrowRoundBack } from "react-icons/io";
+
+const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
+  const {
+    createNewOpd,
+    services,
+    doctors,
+    handleAddService,
+    addedServices,
+    totalAmount,
+    setSelectedServiceId,
+    selectedServiceId,
+    handleRemoveService,
+    setAddedServices,
+    updateExistingOpd,
+  } = useOpdViewModel();
+
+  const [form, setForm] = useState({
+    sr_no: "",
+    date: "",
+    patient_name: "",
+    age: "",
+    gender: "",
+    address: "",
+    mobile_no: "",
+    doctor_data: "",
+    payment_mode: "",
+  });
+
+  useEffect(() => {
+    if (patient) {
+      const {
+        sr_no,
+        date,
+        patient_name,
+        age,
+        gender,
+        address,
+        mobile_no,
+        doctor_data,
+        payment_mode,
+        service_id,
+        next_visit,
+        advice,
+      } = patient;
+
+      setAddedServices(service_id || []);
+
+      setForm({
+        sr_no: sr_no || "",
+        date: date || "",
+        patient_name: patient_name || "",
+        age: age?.toString() || "",
+        gender: gender || "",
+        address: address || "",
+        mobile_no: mobile_no?.toString() || "",
+        doctor_data: doctor_data?.id || "",
+        payment_mode: payment_mode || "",
+        next_visit: next_visit || "",
+        advice: advice || "",
+      });
+
+      if (patient?.chief_complaints?.length) {
+        const flatComplaints = patient.chief_complaints.map((c) => ({
+          id: c.complaints_data.id,
+          name: c.complaints_data.name,
+          duration: c.duration,
+        }));
+        setAllComplaints(flatComplaints);
+      }
+
+      setVitals(patient?.vitals || {});
+
+      setExamination(patient?.examination || {});
+
+      if (patient?.given_medicine?.length) {
+        const flattened = patient?.given_medicine.map((item) => ({
+          id: item.medicine_data.id,
+          name: item.medicine_data.name,
+          quantity: item.quantity,
+          doses: item.doses,
+        }));
+        setAllMedicine(flattened || []);
+      }
+    }
+  }, [patient]);
+
+  const apiData = patient;
+
+  const initialData = {
+    vitals: apiData?.vitals || {},
+
+    examination: apiData?.examination || {},
+
+    chief_complaints: (apiData?.chief_complaints || []).map((c) => ({
+      id: c.complaints_data.id,
+      duration: c.duration,
+    })),
+
+    given_medicine: (apiData?.given_medicine || []).map((m) => ({
+      id: m.medicine_data.id,
+      name: m.medicine_data.name,
+      quantity: m.quantity,
+      doses: m.doses,
+    })),
+
+    advice: apiData?.advice || "",
+
+    next_visit: apiData?.next_visit || "",
+  };
+
+  //? passing the patient data to the form state
+
+  // Complaints
+  const [chiefComplaints, setChiefComplaints] = useState([]);
+  const [allComplaints, setAllComplaints] = useState([]);
+  console.log(patient, chiefComplaints);
+  const [complaintSuggestions, setComplaintSuggestions] = useState([]);
+
+  const [givenMedicine, setGivenMedicine] = useState([]);
+  const [allMedicine, setAllMedicine] = useState([]);
+  const [medicineSuggestions, setMedicineSuggestions] = useState([]);
+
+  const [examination, setExamination] = useState({});
+
+  const handleExaminationChange = (e) => {
+    const { name, value } = e.target;
+    setExamination((prev) => ({ ...prev, [name]: value }));
+  };
+
+  useEffect(() => {
+    axios
+      .get(`https://hayatplus.pythonanywhere.com/complaint/`)
+      .then((res) => setComplaintSuggestions(res.data.data));
+
+    axios.get(`https://hayatplus.pythonanywhere.com/medicine/`).then((res) => {
+      setMedicineSuggestions(res.data.data);
+    });
+  }, []);
+
+  const handleComplaintInput = async (e) => {
+    const value = e.target.value;
+    setForm((prev) => ({ ...prev, complaintInput: value }));
+  };
+
+  const handleAddComplaint = () => {
+    const selected = complaintSuggestions.find(
+      (c) => c.name === form.complaintInput
+    );
+
+    if (selected && form.complaintDuration) {
+      setChiefComplaints((prev) => [
+        ...prev,
+        {
+          id: selected.id,
+          name: selected.name,
+          duration: form.complaintDuration,
+        },
+      ]);
+      setAllComplaints((prev) => [
+        ...prev,
+        {
+          id: selected.id,
+          name: selected.name,
+          duration: form.complaintDuration,
+        },
+      ]);
+      setForm((prev) => ({
+        ...prev,
+        complaintInput: "",
+        complaintDuration: "",
+      }));
+    } else {
+      alert("Please select a valid complaint and duration.");
+    }
+  };
+
+  const handleRemoveComplaint = (index) => {
+    setChiefComplaints((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const [vitals, setVitals] = useState({});
+
+  const handleVitalsChange = (e) => {
+    const { name, value } = e.target;
+    setVitals((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleMedicineInput = async (e) => {
+    const value = e.target.value;
+    setForm((prev) => ({ ...prev, medicineInput: value }));
+  };
+
+  const handleAddMedicine = () => {
+    const selected = medicineSuggestions.find(
+      (m) => m.medicine_name === form.medicineInput
+    );
+
+    console.log("Selected medicine:", selected);
+    if (selected && form.medicineQty && form.medicineDose) {
+      setGivenMedicine((prev) => [
+        ...prev,
+        {
+          id: selected.id,
+          name: selected.medicine_name,
+          quantity: form.medicineQty,
+          doses: form.medicineDose,
+        },
+      ]);
+
+      setAllMedicine((prev) => [
+        ...prev,
+        {
+          id: selected.id,
+          name: selected.medicine_name,
+          quantity: form.medicineQty,
+          doses: form.medicineDose,
+        },
+      ]);
+
+      setForm((prev) => ({
+        ...prev,
+        medicineInput: "",
+        medicineQty: "",
+        medicineDose: "",
+      }));
+    } else {
+      alert("Please complete medicine, quantity, and dose.");
+    }
+  };
+
+  const handleRemoveMedicine = (index) => {
+    setGivenMedicine((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // Validate required receptionist fields
+    const requiredFields = [
+      "sr_no",
+      "date",
+      "patient_name",
+      "age",
+      "gender",
+      "address",
+      "mobile_no",
+      "doctor_data",
+      "payment_mode",
+    ];
+
+    const hasEmpty = requiredFields.some(
+      (key) => !form[key] || form[key].toString().trim() === ""
+    );
+
+    if (hasEmpty || addedServices.length === 0) {
+      return alert(
+        "Please fill all required fields and add at least one service."
+      );
+    }
+
+    const payloadForUpdate = {};
+
+    if (JSON.stringify(vitals) !== JSON.stringify(initialData.vitals || {})) {
+      payloadForUpdate.vitals = vitals;
+    }
+
+    if (
+      JSON.stringify(examination) !==
+      JSON.stringify(initialData.examination || {})
+    ) {
+      payloadForUpdate.examination = examination;
+    }
+
+    const formattedChiefComplaints = chiefComplaints.map((c) => ({
+      id: c.id,
+      duration: c.duration,
+    }));
+
+    if (
+      JSON.stringify(formattedChiefComplaints) !==
+      JSON.stringify(initialData.chief_complaints || [])
+    ) {
+      payloadForUpdate.chief_complaints = chiefComplaints.map((c) => ({
+        complaints_data: c.id,
+        duration: c.duration,
+      }));
+    }
+
+    if (
+      JSON.stringify(givenMedicine) !==
+      JSON.stringify(initialData.given_medicine || [])
+    ) {
+      payloadForUpdate.given_medicine = givenMedicine.map((m) => ({
+        medicine_data: m.id,
+        quantity: Number(m.quantity),
+        doses: m.doses,
+      }));
+    }
+
+    if (form.advice?.trim() !== (initialData.advice || "").trim()) {
+      payloadForUpdate.advice = form.advice;
+    }
+
+    if (form.next_visit?.trim() !== (initialData.next_visit || "").trim()) {
+      payloadForUpdate.next_visit = form.next_visit;
+    }
+
+    const payloadForCreate = {
+      ...form,
+      sr_no: Number(form.sr_no),
+      age: Number(form.age),
+      doctor_data: Number(form.doctor_data),
+      total_amount: totalAmount,
+      service_id: addedServices.map((s) => s.id),
+    };
+
+    try {
+      if (patchreq) {
+        const id = patient?.id;
+        console.log("calling updateExistingOpd with id:", id, payloadForUpdate);
+        await updateExistingOpd({ id, data: payloadForUpdate });
+      } else {
+        const res = await createNewOpd(payloadForCreate);
+      }
+      onBack();
+      console.log(payloadForCreate, "OPD payload");
+      console.log(form, "form data");
+    } catch (error) {
+      console.error("Error adding OPD:", error);
+      alert("Failed to add OPD. Please try again.");
+    }
+  };
+
+  //? copy paste section ends here
+
+  const handleChange = (e) => {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  if (services.length === 0 && doctors.length === 0) {
+    return <Loader />;
+  }
+
+  return (
+    <div className="p-4 sm:p-6 md:p-8 bg-white min-h-screen">
+      <button
+        type="button"
+        onClick={() => onBack()}
+        className="px-3 py-1.5 text-sm text-black border border-blue-300 rounded hover:bg-blue-200 transition"
+      >
+        <IoMdArrowRoundBack className="text-2xl" />
+      </button>
+
+      <div className="max-w-4xl mx-auto">
+        <div className="flex justify-between items-center mb-8">
+          <div className="flex items-center gap-4">
+            <h2 className="text-3xl font-bold text-gray-800">Add OPD</h2>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-8">
+          {/* Patient Info */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {[
+              {
+                name: "sr_no",
+                placeholder: "Sr. No",
+                type: "number",
+              },
+              {
+                name: "date",
+                placeholder: "Date",
+                type: "date",
+              },
+              {
+                name: "patient_name",
+                placeholder: "Patient Name",
+                type: "text",
+              },
+              {
+                name: "age",
+                placeholder: "Age",
+                type: "number",
+              },
+            ].map((field) => (
+              <InputField
+                key={field.name}
+                name={field.name}
+                placeholder={field.placeholder}
+                type={field.type}
+                value={form[field.name]}
+                readOnly={isReadOnly}
+                onChange={handleChange}
+              />
+            ))}
+
+            {/* Select remains as is since it's not an input */}
+            <select
+              name="gender"
+              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={form.gender}
+              disabled={isReadOnly}
+              onChange={handleChange}
+            >
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+
+            <InputField
+              name="mobile"
+              placeholder="Mobile No"
+              value={form.mobile_no}
+              readOnly={isReadOnly}
+              inputMode="numeric"
+              maxLength={10}
+              onChange={(e) => {
+                const value = e.target.value;
+                if (/^\d{0,10}$/.test(value)) {
+                  setForm((prev) => ({ ...prev, mobile_no: value }));
+                }
+              }}
+            />
+
+            <div className="md:col-span-2">
+              <InputField
+                name="address"
+                placeholder="Address"
+                value={form.address}
+                readOnly={isReadOnly}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          {/* Service Selection */}
+          <div
+            className={`grid grid-cols-1 md:grid-cols-3 gap-4 items-end ${
+              isReadOnly ? "hidden" : "block"
+            }`}
+          >
+            {/* Select remains as is */}
+            <select
+              value={selectedServiceId}
+              readOnly={isReadOnly}
+              onChange={(e) => setSelectedServiceId(e.target.value)}
+              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="">Select Service</option>
+              {services?.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.service_name}
+                </option>
+              ))}
+            </select>
+
+            <InputField
+              value={
+                services?.find((s) => s.id === parseInt(selectedServiceId))
+                  ?.service_price || ""
+              }
+              readOnly
+              placeholder="Price"
+              className="bg-gray-100 text-gray-700"
+            />
+
+            <button
+              type="button"
+              onClick={handleAddService}
+              className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center"
+            >
+              <AiOutlinePlus className="mr-1" /> Add
+            </button>
+          </div>
+
+          {/* Selected Services */}
+          <div className="mt-4">
+            <h4 className="font-semibold text-lg mb-2">Selected Services</h4>
+
+            <ul className="divide-y border rounded-md overflow-hidden">
+              {addedServices?.map((s) => (
+                <li
+                  key={s.id}
+                  className="grid grid-cols-3 items-center p-3 bg-white hover:bg-gray-50 transition"
+                >
+                  <span className="text-gray-700 truncate">
+                    {s.service_name}
+                  </span>
+                  <span className="text-gray-700 text-center">
+                    ₹{s.service_price}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveService(s.id)}
+                    className={`text-red-500 hover:text-red-600 transition justify-self-end ${
+                      isReadOnly ? "hidden" : "block"
+                    }`}
+                  >
+                    <AiOutlineDelete />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Total */}
+          <InputField
+            value={`Total: ₹${patient?.total_amount || totalAmount}`}
+            readOnly
+            className="w-full bg-gray-100 text-gray-700"
+          />
+
+          {/* Doctor & Payment */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Selects remain as is */}
+            <select
+              name="doctor_data"
+              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={form.doctor_data}
+              disabled={isReadOnly}
+              onChange={handleChange}
+            >
+              <option value="">Select Doctor</option>
+              {doctors?.map((doc) => (
+                <option key={doc.id} value={doc.id}>
+                  {doc.doctor_name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              name="payment_mode"
+              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              value={form.payment_mode}
+              disabled={isReadOnly}
+              onChange={handleChange}
+            >
+              <option value="">Payment Mode</option>
+              <option value="Cash">Cash</option>
+              <option value="Card">Card</option>
+              <option value="UPI">UPI</option>
+            </select>
+          </div>
+
+          {isDoctor && (
+            <>
+              {/* Chief Complaints */}
+              <div className="mt-8">
+                <label className="block font-semibold text-gray-700 mb-2">
+                  Chief Complaints
+                </label>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                  <InputField
+                    type="text"
+                    name="complaintInput"
+                    value={form.complaintInput || ""}
+                    onChange={handleComplaintInput}
+                    placeholder="Type complaint..."
+                    list="complaintSuggestions"
+                  />
+                  <datalist id="complaintSuggestions">
+                    {complaintSuggestions.map((c) => (
+                      <option key={c.id} value={c.name} />
+                    ))}
+                  </datalist>
+
+                  <select
+                    name="complaintDuration"
+                    value={form.complaintDuration || ""}
+                    onChange={handleChange}
+                    className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">Select Duration</option>
+                    <option value="1">1 day</option>
+                    <option value="2">2 days</option>
+                    <option value="3">3 days</option>
+                    <option value="4">4 days</option>
+                    <option value="5">5 days</option>
+                    <option value="6">6 days</option>
+                    <option value="7">1 week</option>
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={handleAddComplaint}
+                    className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center"
+                  >
+                    <AiOutlinePlus className="mr-1" /> Add
+                  </button>
+                </div>
+
+                <ul className="divide-y border rounded-md overflow-hidden">
+                  {allComplaints.map((c, index) => (
+                    <li
+                      key={index}
+                      className="grid grid-cols-3 items-center p-3 bg-white hover:bg-gray-50 transition"
+                    >
+                      {/* Complaint name (left-aligned, truncated if long) */}
+                      <span className="text-gray-700 truncate">{c.name}</span>
+
+                      {/* Duration (center-aligned) */}
+                      <span className="text-gray-700 text-center">
+                        {c.duration} {c.duration === "1" ? "day" : "days"}
+                      </span>
+
+                      {/* Delete button (right-aligned) */}
+                      <button
+                        onClick={() => handleRemoveComplaint(index)}
+                        className="text-red-500 hover:text-red-600 justify-self-end"
+                      >
+                        <AiOutlineDelete />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Vitals */}
+              <div className="mt-8">
+                <h4 className="font-semibold text-gray-700 mb-4">Vitals</h4>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  {["BP", "PR", "SPO", "Sugar"].map((vital) => (
+                    <InputField
+                      key={vital}
+                      name={vital}
+                      value={vitals[vital] || ""}
+                      onChange={handleVitalsChange}
+                      placeholder={vital}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Examination */}
+              <div className="mt-8">
+                <h4 className="font-semibold text-gray-700 mb-4">
+                  Examination
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                  {["RS", "CVS", "PA", "CNS"].map((exam) => (
+                    <InputField
+                      key={exam}
+                      name={exam}
+                      value={examination[exam] || ""}
+                      onChange={handleExaminationChange}
+                      placeholder={exam}
+                    />
+                  ))}
+                </div>
+              </div>
+
+              {/* Medicines */}
+              <div className="mt-8">
+                <label className="block font-semibold text-gray-700 mb-2">
+                  Medicine
+                </label>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                  <InputField
+                    type="text"
+                    name="medicineInput"
+                    value={form.medicineInput || ""}
+                    onChange={handleMedicineInput}
+                    placeholder="Type medicine..."
+                    list="medicineSuggestions"
+                  />
+                  <datalist id="medicineSuggestions">
+                    {medicineSuggestions.map((m) => (
+                      <option key={m.id} value={m.medicine_name} />
+                    ))}
+                  </datalist>
+
+                  <InputField
+                    type="number"
+                    name="medicineQty"
+                    value={form.medicineQty || ""}
+                    onChange={handleChange}
+                    placeholder="Quantity"
+                  />
+
+                  <InputField
+                    name="medicineDose"
+                    value={form.medicineDose || ""}
+                    onChange={handleChange}
+                    placeholder="Doses (e.g., 0-1-0)"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={handleAddMedicine}
+                  className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center mb-4"
+                >
+                  <AiOutlinePlus className="mr-1" /> Add Medicine
+                </button>
+
+                <ul className="divide-y border rounded-md overflow-hidden">
+                  {allMedicine.map((m, index) => (
+                    <li
+                      key={index}
+                      className="grid grid-cols-[2fr_1fr_1fr_auto] items-center p-3 bg-white hover:bg-gray-50 transition"
+                    >
+                      {/* Medicine Name (left, truncate if too long) */}
+                      <span className="text-gray-700 truncate">{m.name}</span>
+
+                      {/* Quantity (centered) */}
+                      <span className="text-gray-700 text-center">
+                        {m.quantity} qty
+                      </span>
+
+                      {/* Doses (centered) */}
+                      <span className="text-gray-700 text-center">
+                        {m.doses}
+                      </span>
+
+                      {/* Delete Button (right aligned) */}
+                      <button
+                        onClick={() => handleRemoveMedicine(index)}
+                        className="text-red-500 hover:text-red-600 justify-self-end"
+                      >
+                        <AiOutlineDelete />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Advice and Next Visit */}
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+                <textarea
+                  name="advice"
+                  value={form.advice || ""}
+                  onChange={handleChange}
+                  placeholder="Advice"
+                  className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  required
+                />
+                <InputField
+                  type="date"
+                  name="next_visit"
+                  value={form.next_visit || ""}
+                  onChange={handleChange}
+                  placeholder="Next Visit"
+                  required={true}
+                />
+              </div>
+            </>
+          )}
+
+          {/* Submit */}
+          <div className="pt-4">
+            <button
+              type="submit"
+              className="bg-green-600 hover:bg-green-700 transition duration-200 text-white font-semibold py-2 px-6 rounded-md shadow"
+            >
+              Add OPD
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
+
+export default AddOpdForm;
