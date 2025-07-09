@@ -33,6 +33,26 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     payment_mode: "",
   });
 
+  const [allDeitsuggestions, setAllDietSuggestions] = useState([]);
+  const [deitsuggestions, setDietSuggestions] = useState("");
+
+  const handleDietInput = (e) => {
+    const value = e.target.value;
+    setDietSuggestions(value);
+  };
+
+  const handleAddDiet = () => {
+    if (deitsuggestions.trim() === "") {
+      alert("Please enter a dietary suggestion.");
+    }
+    setAllDietSuggestions((prev) => [...prev, deitsuggestions]);
+    setDietSuggestions("");
+  };
+
+  const handleRemoveDeit = (index) => {
+    setAllDietSuggestions((prev) => prev.filter((_, i) => i !== index));
+  };
+
   useEffect(() => {
     if (patient) {
       const {
@@ -48,6 +68,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         service_id,
         next_visit,
         advice,
+        suggested_diet,
       } = patient;
 
       setAddedServices(service_id || []);
@@ -88,6 +109,8 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         }));
         setAllMedicine(flattened || []);
       }
+
+      setAllDietSuggestions(suggested_diet || []);
     }
   }, [patient]);
 
@@ -292,6 +315,8 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         duration: c.duration,
       }));
     }
+
+    payloadForUpdate.suggested_diet = allDeitsuggestions.map((d) => d.trim());
 
     if (
       JSON.stringify(givenMedicine) !==
@@ -661,7 +686,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 <label className="block font-semibold text-gray-700 mb-2">
                   Medicine
                 </label>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                   <InputField
                     type="text"
                     name="medicineInput"
@@ -690,15 +715,15 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     onChange={handleChange}
                     placeholder="Doses (e.g., 0-1-0)"
                   />
-                </div>
 
-                <button
-                  type="button"
-                  onClick={handleAddMedicine}
-                  className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center mb-4"
-                >
-                  <AiOutlinePlus className="mr-1" /> Add Medicine
-                </button>
+                  <button
+                    type="button"
+                    onClick={handleAddMedicine}
+                    className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center mb-4"
+                  >
+                    <AiOutlinePlus className="mr-1" /> Add Medicine
+                  </button>
+                </div>
 
                 <ul className="divide-y border rounded-md overflow-hidden">
                   {allMedicine.map((m, index) => (
@@ -733,22 +758,86 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
               {/* Advice and Next Visit */}
               <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-                <textarea
-                  name="advice"
-                  value={form.advice || ""}
-                  onChange={handleChange}
-                  placeholder="Advice"
-                  className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  required
-                />
-                <InputField
-                  type="date"
-                  name="next_visit"
-                  value={form.next_visit || ""}
-                  onChange={handleChange}
-                  placeholder="Next Visit"
-                  required={true}
-                />
+                {/* Advice textarea */}
+                <div className="flex flex-col">
+                  <label
+                    htmlFor="advice"
+                    className="mb-1 text-sm font-medium text-gray-700"
+                  >
+                    Advice
+                  </label>
+                  <textarea
+                    id="advice"
+                    name="advice"
+                    value={form.advice || ""}
+                    onChange={handleChange}
+                    placeholder="Advice"
+                    className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    required
+                  />
+                </div>
+
+                {/* Next Visit date input */}
+                <div className="flex flex-col">
+                  <label
+                    htmlFor="next_visit"
+                    className="mb-1 text-sm font-medium text-gray-700"
+                  >
+                    Next Visit
+                  </label>
+                  <InputField
+                    type="date"
+                    id="next_visit"
+                    name="next_visit"
+                    value={form.next_visit || ""}
+                    onChange={handleChange}
+                    placeholder="Next Visit"
+                    required={true}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-8">
+                <h4 className="font-semibold text-gray-700 mb-4">
+                  Dietary Advice
+                </h4>
+
+                <div className="flex items-center gap-3 w-[50%] mb-4">
+                  <InputField
+                    name="dietary_advice"
+                    value={deitsuggestions}
+                    onChange={handleDietInput}
+                    placeholder="Dietary Advice"
+                    className="flex-1"
+                  />
+
+                  <button
+                    onClick={handleAddDiet}
+                    type="button"
+                    className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center gap-1"
+                  >
+                    <AiOutlinePlus />
+                    Add
+                  </button>
+                </div>
+
+                <ul className="divide-y border rounded-md overflow-hidden w-[50%] bg-white">
+                  {allDeitsuggestions.map((m, index) => (
+                    <li
+                      key={index}
+                      className="flex justify-between items-center p-3 hover:bg-gray-50 transition"
+                    >
+                      <span className="text-gray-700 truncate pr-4">{m}</span>
+
+                      <button
+                        onClick={() => handleRemoveDeit(index)}
+                        className="text-red-500 hover:text-red-600"
+                      >
+                        <AiOutlineDelete size={18} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </>
           )}
