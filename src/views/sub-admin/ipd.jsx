@@ -1,0 +1,116 @@
+import { FiEdit, FiTrash2, FiArrowRightCircle, FiRepeat, FiClipboard } from "react-icons/fi";
+import Loader from "../../components/Loader";
+import useIpdVM from "../../viewmodels/sub admin/useIpdVM";
+import { useState } from "react";
+import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
+
+const Ipd = () => {
+  const { patients, loading, error, handleDelete } = useIpdVM();
+  const [activeView, setActiveView] = useState("list");
+
+  const onBack = () => {
+    setActiveView("list");
+  }
+
+  if (loading) return <Loader />;
+  if (error) return <div className="p-4 text-red-600">Error loading IPD data.</div>;
+
+  if(activeView === "add") return <AddIpdForm onBack={onBack}/>
+
+  return (
+    <div className="p-4 bg-white h-[calc(100vh-120px)] overflow-auto">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          <h2 className="text-2xl font-bold text-gray-800">IPD Patient Records</h2>
+          <button
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
+            onClick={() => setActiveView("add")}
+          >
+            + Add IPD
+          </button>
+        </div>
+
+        {patients.length === 0 ? (
+          <div className="bg-gray-50 rounded-lg p-8 text-center">
+            <p className="text-gray-500 text-lg">No patients found</p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto shadow rounded-lg border border-gray-200">
+            <table className="min-w-full divide-y divide-gray-200 text-sm">
+              <thead className="bg-gray-100">
+                <tr className="text-left text-gray-700">
+                  <th className="px-4 py-3 text-center">Sr. No</th>
+                  <th className="px-4 py-3 text-center">Patient ID</th>
+                  <th className="px-4 py-3 text-center">Ward</th>
+                  <th className="px-4 py-3 text-center">Name</th>
+                  <th className="px-4 py-3 text-center">Admit Date</th>
+                  <th className="px-4 py-3 text-center">Discharge Date</th>
+                  <th className="px-4 py-3 text-center">Status</th>
+                  <th className="px-4 py-3 text-center">Mobile</th>
+                  <th className="px-4 py-3 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="bg-white divide-y divide-gray-200">
+                {patients.map((patient, index) => (
+                  <tr key={patient.id || index} className="hover:bg-gray-50">
+                    <td className="px-4 py-3">{index + 1}</td>
+                    <td className="px-4 py-3">{patient.sr_no || "N/A"}</td>
+                    <td className="px-4 py-3">{patient.bed_data?.name || "N/A"}</td>
+                    <td className="px-4 py-3">{patient.patient_name || "N/A"}</td>
+                    <td className="px-4 py-3">{patient.datetime_admission?.split(" ")[0] || "N/A"}</td>
+                    <td className="px-4 py-3">{patient.datetime_discharge?.split(" ")[0] || "—"}</td>
+                    <td className="px-4 py-3">
+                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
+                        patient.discharge_condition 
+                          ? "bg-green-100 text-green-800" 
+                          : "bg-blue-100 text-blue-800"
+                      }`}>
+                        {patient.discharge_condition || "Admitted"}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3">{patient.mobile || "N/A"}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex flex-wrap justify-center gap-1">
+                        <button 
+                          className="bg-green-600 hover:bg-green-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
+                          title="Discharged"
+                        >
+                          <FiArrowRightCircle className="text-sm" />
+                          <span className="hidden sm:inline">Discharged</span>
+                        </button>
+                        <button 
+                          className="bg-yellow-500 hover:bg-yellow-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
+                          title="Switch Bed"
+                        >
+                          <FiRepeat className="text-sm" />
+                          <span className="hidden sm:inline">Switch</span>
+                        </button>
+                        <button 
+                          className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
+                          title="Update"
+                        >
+                          <FiEdit className="text-sm" />
+                          <span className="hidden sm:inline">Update</span>
+                        </button>
+                        <button
+                          className="bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
+                          title="Delete"
+                          onClick={() => handleDelete(patient.id)}
+                        >
+                          <FiTrash2 className="text-sm" />
+                          <span className="hidden sm:inline">Delete</span>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Ipd;

@@ -4,7 +4,8 @@ const Sidebar = React.memo(({ activeTab, setActiveTab, handleLogout }) => {
 
   const tabs = [
     "Home",
-    "OPD"
+    "OPD",
+    "IPD"
   ];
 
   return (

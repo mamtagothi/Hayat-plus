@@ -31,7 +31,7 @@ const Opd = () => {
     <div className="p-4 bg-white h-[calc(100vh-120px)]">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-4">
-          <h2 className="text-2xl font-semibold">Patient Records</h2>
+          <h4 className="text-2xl font-bold text-gray-800">Patient Records</h4>
           <button
             className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow"
             onClick={() => handleViewChange("add")}

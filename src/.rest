@@ -10,7 +10,7 @@
 
 
 
-DELETE https://hayatplus.pythonanywhere.com/opd/75/
+DELETE https://hayatplus.pythonanywhere.com/ipd/130/
 
 
 # PATCH https://hayatplus.pythonanywhere.com/opd/52/

@@ -1,0 +1,94 @@
+import API_ENDPOINTS from "../../api/apiConfig";
+import { apiDelete, apiGet, apiPatch, apiPost } from "../../utils/apiUtils";
+import createEntitySlice from "../../utils/createEntitySlice";
+import { createGenericThunk } from "../../utils/thunkFactory";
+
+export const fetchIpd = createGenericThunk("ipd/fetchDIpd", async () => {
+  const data = await apiGet(API_ENDPOINTS.IPD);
+  return data.data || [];
+});
+
+export const createIpd = createGenericThunk("ipd/createIpd", async (data) => {
+  const res = await apiPost(API_ENDPOINTS.IPD, data);
+  console.log("IPD created:", res);
+  return res.data || [];
+});
+
+export const updateIpd = createGenericThunk(
+  "ipd/updateIpd",
+  async ({ id, data }) => {
+    const res = await apiPatch(`${API_ENDPOINTS.IPD}/${id}/`, data);
+    return res.data || [];
+  }
+);
+
+export const deleteIpd = createGenericThunk("ipd/deleteIpd", async (id) => {
+  await apiDelete(`${API_ENDPOINTS.IPD}/${id}/`);
+  return id;
+});
+
+const ipdSlice = createEntitySlice({
+  name: "ipd",
+  fetchThunk: fetchIpd,
+  createThunk: createIpd,
+  updateThunk: updateIpd,
+  deleteThunk: deleteIpd,
+  customReducers: {
+    updateFormField: (state, action) => {
+      const { name, value } = action.payload;
+      state.formData[name] = value;
+    },
+    resetFormData: (state) => {
+      state.formData = {
+        sr_no: "",
+        date: "",
+        bed_id: "",
+        doctor_id: "",
+        patient_name: "",
+        age: "",
+        gender: "",
+        address: "",
+        mobile: "",
+        datetime_admission: "",
+        referred_by: "",
+        date_of_refer: "",
+      };
+    },
+  },
+  initialStateOverrides: {
+    items: [], // Will store ipd list
+    currentItem: null,
+    formData: {
+      sr_no: "",
+      date: "",
+      bed_id: "",
+      doctor_id: "",
+      patient_name: "",
+      age: "",
+      gender: "",
+      address: "",
+      mobile: "",
+      datetime_admission: "",
+      referred_by: "",
+      date_of_refer: "",
+    },
+  },
+});
+
+export const {
+  setCurrentItem: setCurrentDoctor,
+  clearCurrentItem: clearCurrentDoctor,
+  clearErrors,
+  updateFormField,
+  resetFormData
+} = ipdSlice.actions;
+
+// Export selectors
+export const selectAllIpd = (state) => state.ipd.items;
+// export const selectDoctorById = (state, doctorId) =>
+//   state.doctors.items.find(doctor => doctor.id === doctorId);
+export const selectIpdStatus = (state) => state.ipd.status;
+export const selectIpdError = (state) => state.ipd.error;
+// export const selectCurrentDoctor = state => state.doctors.currentItem;
+
+export default ipdSlice.reducer;

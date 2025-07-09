@@ -8,6 +8,7 @@ const createEntitySlice = ({
   updateThunk,
   deleteThunk,
   initialStateOverrides = {},
+  customReducers = {} 
 }) => {
   const initialState = {
     items: [],
@@ -30,6 +31,7 @@ const createEntitySlice = ({
       clearErrors: (state) => {
         state.error = null;
       },
+      ...customReducers, // Allow custom reducers to be added
     },
     extraReducers: (builder) => {
       if (fetchThunk) {

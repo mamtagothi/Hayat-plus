@@ -9,7 +9,7 @@ import StatCard from "../../components/StatCard";
 import RecentAppointmentsTable from "../../components/RecentAppointmentsTable";
 import NotificationsList from "../../components/NotificationsList";
 import OPD from './opd.jsx';
-import StaffList from '../super-admin/StaffList';
+import Ipd from './ipd.jsx';
 import ServicesList from '../super-admin/ServicesList';
 import OPDForm from '../super-admin/OPDForm';
 
@@ -48,47 +48,6 @@ export default function SubAdminDashboard () {
   ], []);
 
   return (
-    // <div className="min-h-screen bg-gray-100 flex">
-    //   <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} handleLogout={handleLogout} />
-    //   <div className="flex-1 overflow-auto">
-    //     <Header title={activeTab.charAt(0).toUpperCase() + activeTab.slice(1)} />
-    //        {doctorId ? (<OPDForm doctorId={doctorId} />) : <>
-    //     {activeTab === "Home" && (
-    //       <main className="p-6">
-    //         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-    //           {stats.map((stat, i) => <StatCard key={i} stat={stat} />)}
-    //         </div>
-    //         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-    //           <RecentAppointmentsTable appointments={recentAppointments} />
-    //           <NotificationsList notifications={notifications} />
-    //         </div>
-    //       </main>
-    //     )}
-    //      {activeTab === "OPD" && (
-    //       <main className="p-6">
-          
-    //       <OPD />
-           
-    //       </main>
-    //     )}
-    //      {activeTab === "staff" && (
-    //       <main className="p-6">
-          
-    //           <StaffList/>
-           
-    //       </main>
-    //     )}
-    //     {activeTab === "services" && (
-    //       <main className="p-6">
-          
-    //           <ServicesList/>
-           
-    //       </main>
-    //     )}
-    //     </>}
-     
-    //   </div>
-    // </div>
 
       <div className="h-screen flex overflow-hidden bg-gray-100">
     {/* Sidebar: fixed height, no scroll */}
@@ -129,9 +88,9 @@ export default function SubAdminDashboard () {
                 <OPD />
               </main>
             )}
-            {activeTab === "staff" && (
+            {activeTab === "IPD" && (
               <main className="p-6">
-                <StaffList />
+                <Ipd />
               </main>
             )}
             {activeTab === "services" && (

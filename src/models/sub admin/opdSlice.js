@@ -10,14 +10,13 @@ export const fetchDOpd = createGenericThunk('opd/fetchDOpd', async () => {
 
 export const createOpd = createGenericThunk('opd/createOpd', async (data) => {
   const res = await apiPost(API_ENDPOINTS.OPD, data);
-  console.log(res, "res create opd");
+  console.log(res, data, "create opd res");
   return res.data || [];
 }
 );
 
 export const updateOpd = createGenericThunk('opd/updateOpd', async ({ id, data }) => {
   const res = await apiPatch(`${API_ENDPOINTS.OPD}/${id}/`, data);
-  console.log(res, id, data, "update opd res");
   return res.data || [];
 }
 );
@@ -51,7 +50,6 @@ export const {
 
 // Export selectors
 export const selectAllOpd = state => state.opd.items;
-// console.log(selectAllOpd,"selectAllOpd")
 // export const selectDoctorById = (state, doctorId) => 
 //   state.doctors.items.find(doctor => doctor.id === doctorId);
 export const selectOpdStatus = state => state.opd.status;
