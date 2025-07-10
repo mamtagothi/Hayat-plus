@@ -6,7 +6,6 @@ import {
   createIpd,
   deleteIpd,
 } from "../../models/sub admin/ipdSlice";
-import swal from "sweetalert2";
 
 function useIpdVM() {
   const dispatch = useDispatch();
@@ -31,19 +30,91 @@ function useIpdVM() {
     dispatch(deleteIpd(id));
   };
 
-const handleDelete = (id) => {
-  const confirmDelete = window.confirm("Are you sure you want to delete this IPD entry?");
-  if (confirmDelete) {
-    removeIpd(id);
-  }
-};
-
+  const handleDelete = (id) => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this IPD entry?"
+    );
+    if (confirmDelete) {
+      removeIpd(id);
+    }
+  };
 
   useEffect(() => {
     if (status === "idle") {
       dispatch(fetchIpd());
     }
   }, [status, dispatch]);
+
+  const inputFieldsForNameAgeDataTime = [
+    {
+      label: "Patient Name",
+      name: "patient_name",
+      placeholder: "Enter patient's name",
+      type: "text",
+    },
+    {
+      label: "Age",
+      name: "age",
+      placeholder: "Enter patient's age",
+      type: "number",
+    },
+    {
+      label: "Admission Date & Time",
+      name: "datetime_admission",
+      placeholder: "",
+      type: "datetime-local",
+    },
+  ];
+
+  const inputFieldsForReferByReferDate = [
+    {
+      label: "Referred By",
+      name: "referred_by",
+      placeholder: "Enter referred person's name",
+      type: "text",
+    },
+    {
+      label: "Date of Refer",
+      name: "date_of_refer",
+      placeholder: "",
+      type: "date",
+    },
+  ];
+
+  const inputFieldsForSr_noDate = [
+    {
+      label: "Sr. No.",
+      name: "sr_no",
+      placeholder: "Enter patient serial number",
+      type: "text",
+    },
+    {
+      label: "Date",
+      name: "date",
+      placeholder: "",
+      type: "date",
+    },
+  ];
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    const numericFields = ["age", "mobile"];
+
+    let finalValue = value;
+
+    // Only convert to number if value is not empty
+    if (numericFields.includes(name)) {
+      finalValue = value === "" ? "" : Number(value);
+    }
+
+    // Special formatting for datetime
+    if (name === "datetime_admission") {
+      finalValue = value.replace("T", " ") + ":00";
+    }
+
+    updateFormField(name, finalValue);
+  };
 
   return {
     loading: status === "loading",
@@ -54,6 +125,10 @@ const handleDelete = (id) => {
     updateFormField,
     resetFormData,
     handleDelete,
+    inputFieldsForNameAgeDataTime,
+    inputFieldsForReferByReferDate,
+    inputFieldsForSr_noDate,
+    handleChange,
   };
 }
 

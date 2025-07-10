@@ -1,7 +1,7 @@
 import { FiEdit, FiTrash2, FiArrowRightCircle, FiRepeat, FiClipboard } from "react-icons/fi";
 import Loader from "../../components/Loader";
 import useIpdVM from "../../viewmodels/sub admin/useIpdVM";
-import { useState } from "react";
+import { act, useState } from "react";
 import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
 
 const Ipd = () => {
@@ -16,6 +16,7 @@ const Ipd = () => {
   if (error) return <div className="p-4 text-red-600">Error loading IPD data.</div>;
 
   if(activeView === "add") return <AddIpdForm onBack={onBack}/>
+  if(activeView === "update") return <div>this is the update form</div>
 
   return (
     <div className="p-4 bg-white h-[calc(100vh-120px)] overflow-auto">
@@ -88,6 +89,7 @@ const Ipd = () => {
                         <button 
                           className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Update"
+                          onClick={() => setActiveView("update")}
                         >
                           <FiEdit className="text-sm" />
                           <span className="hidden sm:inline">Update</span>

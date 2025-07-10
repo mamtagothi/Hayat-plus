@@ -3,6 +3,7 @@ import authReducer from "./models/authSlice";
 import doctorsReducer from "./models/doctorsSlice"
 import opdReducer from "./models/sub admin/opdSlice";
 import ipdReducer from "./models/sub admin/ipdSlice";
+import bedReducer from "./models/sub admin/bedSlice";
 
  const store = configureStore({
   reducer: {
@@ -10,6 +11,7 @@ import ipdReducer from "./models/sub admin/ipdSlice";
     doctors: doctorsReducer,
     opd: opdReducer,
     ipd: ipdReducer,
+    bed: bedReducer
   },
     middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

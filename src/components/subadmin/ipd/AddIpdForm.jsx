@@ -5,59 +5,55 @@ import API_ENDPOINTS from "../../../api/apiConfig";
 import InputField from "../../../components/subadmin/input.jsx";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import useIpdVM from "../../../viewmodels/sub admin/useIpdVM.js";
+import useBedVM from "../../../viewmodels/sub admin/useBedVM.js";
+import AddBedModal from "./Add bed pop up/bedForm.jsx";
 
 function AddIpdForm({ onBack }) {
-  const { addIpd, formData, updateFormField, resetFormData } = useIpdVM();
+  const {
+    addIpd,
+    formData,
+    resetFormData,
+    inputFieldsForNameAgeDataTime,
+    inputFieldsForReferByReferDate,
+    inputFieldsForSr_noDate,
+    handleChange
+  } = useIpdVM();
+  const { vacantBeds, removeBed, clearForm } = useBedVM();
 
-  const [beds, setBeds] = useState([]);
   const [doctors, setDoctors] = useState([]);
+  const [showBedForm, setShowBedForm] = useState(false);
+
+  const onClose = () => {
+    setShowBedForm(false);
+    clearForm();
+  }
 
   useEffect(() => {
-    const fetchBeds = async () => {
-      const res = await apiGet(API_ENDPOINTS.BEDS);
-      setBeds(res.data || []);
-    };
-
     const fetchDoctors = async () => {
       const res = await apiGet(API_ENDPOINTS.DOCTORS);
       setDoctors(res.data || []);
     };
 
-    fetchBeds();
     fetchDoctors();
   }, []);
 
+  const handleSubmit = (e) => {
+    e.preventDefault();
 
-const handleChange = (e) => {
-  const { name, value } = e.target;
-
-  const numericFields = ["age", "mobile"];
-  const newValue = numericFields.includes(name) ? Number(value) : value;
-
-  let finalValue = newValue;
-
-  if (name === "datetime_admission") {
-    finalValue = value.replace("T", " ") + ":00";
-  }
-
-  updateFormField( name, finalValue );
-};
-
-const handleSubmit = (e) => {
-  e.preventDefault();
-
-  addIpd(formData)
-    .unwrap()
-    .then(() => {
+    addIpd(formData)
+      .unwrap()
+      .then(() => {
         resetFormData();
         onBack();
-    })
-    .catch((err) => {
-      console.error("Error:", err);
-    });
-};
+      })
+      .catch((err) => {
+        console.error("Error:", err);
+      });
+  };
 
   return (
+    <>
+    {showBedForm && <AddBedModal onClose={onClose}/>}
     <div className="p-4 bg-white min-h-screen">
       <button
         type="button"
@@ -73,19 +69,17 @@ const handleSubmit = (e) => {
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InputField
-              label="Sr. No."
-              name="sr_no"
-              value={formData.sr_no}
-              onChange={handleChange}
-            />
-            <InputField
-              label="Date"
-              name="date"
-              type="date"
-              value={formData.date}
-              onChange={handleChange}
-            />
+            {inputFieldsForSr_noDate.map((field) => (
+              <InputField
+                key={field.name}
+                label={field.label}
+                name={field.name}
+                type={field.type}
+                value={formData[field.name]}
+                onChange={handleChange}
+                placeholder={field.placeholder}
+              />
+            ))}
           </div>
 
           <div>
@@ -100,7 +94,7 @@ const handleSubmit = (e) => {
                 <option value="" className="text-gray-600">
                   Select a bed
                 </option>
-                {beds.map((bed) => (
+                {vacantBeds.map((bed) => (
                   <option key={bed.id} value={bed.id}>
                     {bed.name}
                   </option>
@@ -109,12 +103,14 @@ const handleSubmit = (e) => {
               <button
                 type="button"
                 className="bg-green-500 hover:bg-green-600 text-white p-2 rounded-md"
+                onClick={() => setShowBedForm(true)}
               >
                 <FiPlus />
               </button>
               <button
                 type="button"
                 className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md"
+                onClick={() => removeBed(formData.bed_data)}  
               >
                 <FiTrash2 />
               </button>
@@ -122,21 +118,17 @@ const handleSubmit = (e) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
-            <InputField
-              label="Referred By"
-              name="referred_by"
-              value={formData.referred_by}
-              onChange={handleChange}
-              placeholder="Enter referred person's name"
-            />
-
-            <InputField
-              label="Date of Refer"
-              name="date_of_refer"
-              type="date"
-              value={formData.date_of_refer}
-              onChange={handleChange}
-            />
+            {inputFieldsForReferByReferDate.map((field) => (
+              <InputField
+                key={field.name}
+                label={field.label}
+                name={field.name}
+                type={field.type}
+                value={formData[field.name]}
+                onChange={handleChange}
+                placeholder={field.placeholder}
+              />
+            ))}
           </div>
 
           <div>
@@ -157,26 +149,17 @@ const handleSubmit = (e) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <InputField
-              label="Patient Name"
-              name="patient_name"
-              value={formData.patient_name}
-              onChange={handleChange}
-            />
-            <InputField
-              label="Age"
-              name="age"
-              type="number"
-              value={formData.age}
-              onChange={handleChange}
-            />
-            <InputField
-              label="Admission Date & Time"
-              type="datetime-local"
-              name="datetime_admission"
-              value={formData.datetime_admission}
-              onChange={handleChange}
-            />
+            {inputFieldsForNameAgeDataTime.map((field) => (
+              <InputField
+                key={field.name}
+                label={field.label}
+                name={field.name}
+                type={field.type}
+                value={formData[field.name]}
+                onChange={handleChange}
+                placeholder={field.placeholder}
+              />
+            ))}
             <div>
               <label className="block text-gray-600 mb-1">Gender</label>
               <select
@@ -198,6 +181,7 @@ const handleSubmit = (e) => {
               value={formData.mobile}
               onChange={handleChange}
               maxLength={10}
+              placeholder="Enter mobile number"
             />
           </div>
 
@@ -208,7 +192,8 @@ const handleSubmit = (e) => {
               value={formData.address}
               onChange={handleChange}
               rows="3"
-              className="w-full border border-gray-300 rounded-md px-3 py-2"
+              placeholder="Enter patient's address"
+              className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-blue-500"
             />
           </div>
 
@@ -223,6 +208,8 @@ const handleSubmit = (e) => {
         </form>
       </div>
     </div>
+    </>
+
   );
 }
 
