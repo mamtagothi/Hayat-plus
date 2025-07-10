@@ -47,22 +47,38 @@ export default function SubAdminDashboard () {
     { id: 4, message: "System maintenance scheduled for tomorrow", time: "3 hours ago" },
   ], []);
 
+    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+  const closeSidebar = () => setIsSidebarOpen(false);
+
   return (
 
       <div className="h-screen flex overflow-hidden bg-gray-100">
     {/* Sidebar: fixed height, no scroll */}
-    <Sidebar
-      activeTab={activeTab}
-      setActiveTab={setActiveTab}
-      handleLogout={handleLogout}
-    />
+          {/* Mobile sidebar overlay */}
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
+          onClick={closeSidebar}
+        ></div>
+      )}
+
+      <div className={`fixed inset-y-0 left-0 z-50 w-64 transform transition duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-auto ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          handleLogout={handleLogout}
+          closeSidebar={closeSidebar} // Pass close function to sidebar
+        />
+      </div>
 
     {/* Main content wrapper */}
-    <div className="flex flex-col flex-1 overflow-hidden">
-      {/* Header: fixed on top */}
-      <Header
-        title={activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
-      />
+      <div className="flex flex-col flex-1 overflow-hidden">
+        <Header 
+          title={activeTab} 
+          toggleSidebar={toggleSidebar} // Pass toggle function
+        />
 
       {/* Scrollable content area */}
       <div className="flex-1 overflow-y-auto">

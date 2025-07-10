@@ -5,6 +5,7 @@ import {
   selectIpdStatus,
   createIpd,
   deleteIpd,
+  resetFormData
 } from "../../models/sub admin/ipdSlice";
 
 function useIpdVM() {
@@ -18,7 +19,7 @@ function useIpdVM() {
     dispatch({ type: "ipd/updateFormField", payload: { name, value } });
   };
 
-  const resetFormData = () => {
+  const clearFormData = () => {
     dispatch(resetFormData());
   };
 
@@ -123,7 +124,7 @@ function useIpdVM() {
     addIpd,
     formData,
     updateFormField,
-    resetFormData,
+    clearFormData,
     handleDelete,
     inputFieldsForNameAgeDataTime,
     inputFieldsForReferByReferDate,

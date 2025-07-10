@@ -1,22 +1,25 @@
 import { FiEdit, FiTrash2, FiArrowRightCircle, FiRepeat, FiClipboard } from "react-icons/fi";
 import Loader from "../../components/Loader";
 import useIpdVM from "../../viewmodels/sub admin/useIpdVM";
-import { act, useState } from "react";
+import { useState } from "react";
 import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
+import UpdateIpdForm from "../../components/subadmin/ipd/updateIpdForm";
 
 const Ipd = () => {
-  const { patients, loading, error, handleDelete } = useIpdVM();
+  const { patients, loading, error, handleDelete, clearFormData } = useIpdVM();
   const [activeView, setActiveView] = useState("list");
+  const [selectedPatient, setSelectedPatient] = useState(null);
 
   const onBack = () => {
     setActiveView("list");
+    clearFormData();
   }
 
   if (loading) return <Loader />;
   if (error) return <div className="p-4 text-red-600">Error loading IPD data.</div>;
 
-  if(activeView === "add") return <AddIpdForm onBack={onBack}/>
-  if(activeView === "update") return <div>this is the update form</div>
+  if(activeView === "add") return <AddIpdForm onBack={onBack} heading="Add IPD"/>
+  if(activeView === "update") return <UpdateIpdForm patient={selectedPatient} onBack={onBack}/>
 
   return (
     <div className="p-4 bg-white h-[calc(100vh-120px)] overflow-auto">
@@ -25,7 +28,7 @@ const Ipd = () => {
           <h2 className="text-2xl font-bold text-gray-800">IPD Patient Records</h2>
           <button
             className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
-            onClick={() => setActiveView("add")}
+            onClick={() => {setActiveView("add"); clearFormData()}}
           >
             + Add IPD
           </button>
@@ -89,7 +92,7 @@ const Ipd = () => {
                         <button 
                           className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Update"
-                          onClick={() => setActiveView("update")}
+                          onClick={() => {setActiveView("update"); setSelectedPatient(patient)}}
                         >
                           <FiEdit className="text-sm" />
                           <span className="hidden sm:inline">Update</span>

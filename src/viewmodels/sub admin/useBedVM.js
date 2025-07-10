@@ -13,7 +13,9 @@ import { useDispatch, useSelector } from "react-redux";
 const useBedVM = () => {
   const dispatch = useDispatch();
 
-  const vacantBeds = useSelector(selectAllBed);
+  const allBeds = useSelector(selectAllBed);
+
+  const vacantBeds = allBeds.filter((n) => n.status === "vacant");
   const status = useSelector(selectBedStatus);
 
   useEffect(() => {
@@ -67,7 +69,8 @@ const useBedVM = () => {
     bedFormData,
     handleChange,
     clearForm,
-    addBed
+    addBed,
+    allBeds
   };
 };
 

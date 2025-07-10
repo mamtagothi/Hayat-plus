@@ -42,8 +42,8 @@ const ipdSlice = createEntitySlice({
       state.formData = {
         sr_no: "",
         date: "",
-        bed_id: "",
-        doctor_id: "",
+        bed_data: "",
+        doctor_data: "",
         patient_name: "",
         age: "",
         gender: "",
@@ -61,8 +61,8 @@ const ipdSlice = createEntitySlice({
     formData: {
       sr_no: "",
       date: "",
-      bed_id: "",
-      doctor_id: "",
+      bed_data: "",
+      doctor_data: "",
       patient_name: "",
       age: "",
       gender: "",
@@ -72,6 +72,7 @@ const ipdSlice = createEntitySlice({
       referred_by: "",
       date_of_refer: "",
     },
+    patchReqFormData : {}
   },
 });
 

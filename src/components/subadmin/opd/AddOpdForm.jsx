@@ -448,6 +448,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               maxLength={10}
               onChange={(e) => {
                 const value = e.target.value;
+                
                 if (/^\d{0,10}$/.test(value)) {
                   setForm((prev) => ({ ...prev, mobile_no: value }));
                 }
