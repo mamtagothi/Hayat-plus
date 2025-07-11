@@ -54,6 +54,22 @@ const ipdSlice = createEntitySlice({
         date_of_refer: "",
       };
     },
+addToPatchArray: (state, action) => {
+  const { field, item } = action.payload;
+  if (!Array.isArray(state.patchReqFormData[field])) {
+    state.patchReqFormData[field] = [];
+  }
+  state.patchReqFormData[field].push(item);
+},
+removeFromPatchArray: (state, action) => {
+  const { field, index } = action.payload;
+  if (Array.isArray(state.patchReqFormData[field])) {
+    state.patchReqFormData[field].splice(index, 1);
+  }
+},
+  setExistingData: (state, action) => {
+    state.existingData = action.payload;
+  }
   },
   initialStateOverrides: {
     items: [], // Will store ipd list
@@ -72,7 +88,28 @@ const ipdSlice = createEntitySlice({
       referred_by: "",
       date_of_refer: "",
     },
-    patchReqFormData : {}
+  patchReqFormData: {
+    past_historys: [],
+    daily_chief_complaints: [],
+    general_examination: [],
+    systemetic_examination: [],
+    daily_examination: [],
+    daily_given_treatment: [],
+    given_medicine: [],
+    payment_details: [],
+    dd_note: ""  // for discharge note
+  },
+    existingData: {
+    past_historys: [],
+    daily_chief_complaints: [],
+    general_examination: [],
+    systemetic_examination: [],
+    daily_examination: [],
+    daily_given_treatment: [],
+    given_medicine: [],
+    payment_details: [],
+    dd_note: ""  // or null
+  }
   },
 });
 
@@ -81,7 +118,10 @@ export const {
   clearCurrentItem: clearCurrentDoctor,
   clearErrors,
   updateFormField,
-  resetFormData
+  resetFormData,
+  updatePatchForm,
+  removeFromPatchArray,
+  setExistingData
 } = ipdSlice.actions;
 
 // Export selectors
@@ -90,6 +130,7 @@ export const selectAllIpd = (state) => state.ipd.items;
 //   state.doctors.items.find(doctor => doctor.id === doctorId);
 export const selectIpdStatus = (state) => state.ipd.status;
 export const selectIpdError = (state) => state.ipd.error;
+export const existingData = (state) => state.ipd.existingData
 // export const selectCurrentDoctor = state => state.doctors.currentItem;
 
 export default ipdSlice.reducer;

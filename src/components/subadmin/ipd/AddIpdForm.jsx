@@ -7,6 +7,7 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 import useIpdVM from "../../../viewmodels/sub admin/useIpdVM.js";
 import useBedVM from "../../../viewmodels/sub admin/useBedVM.js";
 import AddBedModal from "./Add bed pop up/bedForm.jsx";
+import PastHistoryInput from "./form compo to update ipd/pastHistoryForm.jsx";
 
 function AddIpdForm({ onBack, readOnly, heading }) {
   const {
@@ -212,6 +213,8 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-blue-500"
               />
             </div>
+
+            {(readOnly && <PastHistoryInput dataList={["Cervical", "Diabetes", "Hypertension"]}/>)}
 
             <div>
               <button

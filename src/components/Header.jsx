@@ -1,21 +1,3 @@
-// // components/Header.js
-// import React from 'react';
-
-// const Header = React.memo(({ title }) => (
-//   <header className="bg-white shadow-sm p-4 flex justify-between items-center">
-//     <h1 className="text-xl font-semibold text-gray-800">{title}</h1>
-
-//   </header>
-// ));
-
-// export default Header;
-
-
-
-
-
-
-
 import React from 'react';
 
 const Header = React.memo(({ title, toggleSidebar }) => (

@@ -5,13 +5,15 @@ import {
   selectIpdStatus,
   createIpd,
   deleteIpd,
-  resetFormData
+  resetFormData,
+  existingData
 } from "../../models/sub admin/ipdSlice";
 
 function useIpdVM() {
   const dispatch = useDispatch();
   const status = useSelector(selectIpdStatus);
   const patients = useSelector((state) => state.ipd.items);
+  const patchReqFormData = useSelector((state) => state.ipd.patchReqFormData )
 
   const formData = useSelector((state) => state.ipd.formData);
 
@@ -117,6 +119,27 @@ function useIpdVM() {
     updateFormField(name, finalValue);
   };
 
+    const addPastHistory = (item) => {
+    dispatch({
+      type: "ipd/addToPatchArray",
+      payload: { field: "past_historys", item },
+    });
+  };
+
+  const removePastHistory = (index) => {
+  dispatch({
+    type: "ipd/removeFromPatchArray",
+    payload: { field: "past_historys", index },
+  });
+};
+
+const setExistingData = (data) => {
+  dispatch({type: 'ipd/setExistingData', payload: data})
+}
+
+const existData = useSelector(existingData);
+
+
   return {
     loading: status === "loading",
     patients,
@@ -130,6 +153,11 @@ function useIpdVM() {
     inputFieldsForReferByReferDate,
     inputFieldsForSr_noDate,
     handleChange,
+    addPastHistory,
+    patchReqFormData,
+    removePastHistory,
+    existingPastHistorys: existData.past_historys || [],
+    setExistingData
   };
 }
 

@@ -6,6 +6,7 @@ DOCTORS : `${BASE_URL}/doctor/`,
 OPD : `${BASE_URL}/opd/`,
 IPD: `${BASE_URL}/ipd/`,
 BEDS: `${BASE_URL}/bed/`,
+PAST_HISTORY: `${BASE_URL}/past_history/`,
 };
 
 

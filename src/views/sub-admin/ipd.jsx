@@ -3,7 +3,7 @@ import Loader from "../../components/Loader";
 import useIpdVM from "../../viewmodels/sub admin/useIpdVM";
 import { useState } from "react";
 import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
-import UpdateIpdForm from "../../components/subadmin/ipd/updateIpdForm";
+import UpdateIpdForm from "../../components/subadmin/ipd/form compo to update ipd/updateIpdForm.jsx"
 
 const Ipd = () => {
   const { patients, loading, error, handleDelete, clearFormData } = useIpdVM();

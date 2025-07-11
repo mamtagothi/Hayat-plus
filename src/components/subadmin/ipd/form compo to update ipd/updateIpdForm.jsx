@@ -1,12 +1,15 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import AddIpdForm from "./AddIpdForm";
+import AddIpdForm from "../AddIpdForm";
+import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 
 function UpdateIpdForm({ patient, onBack }) {
   const dispatch = useDispatch();
+  const { setExistingData } = useIpdVM();
 
   useEffect(() => {
     if (patient) {
+      setExistingData(patient);
       const prefillData = {
         sr_no: patient.sr_no || "",
         date: patient.date || "",
@@ -29,7 +32,10 @@ function UpdateIpdForm({ patient, onBack }) {
     }
   }, [patient, dispatch]);
 
-  return <AddIpdForm onBack={onBack} readOnly={true} heading="Update IPD"/>;
+  return (<>
+    <AddIpdForm onBack={onBack} readOnly={true} heading="Update IPD"/>;
+
+  </>)
 }
 
 export default UpdateIpdForm;
