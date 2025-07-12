@@ -8,6 +8,10 @@ import useIpdVM from "../../../viewmodels/sub admin/useIpdVM.js";
 import useBedVM from "../../../viewmodels/sub admin/useBedVM.js";
 import AddBedModal from "./Add bed pop up/bedForm.jsx";
 import PastHistoryInput from "./form compo to update ipd/pastHistoryForm.jsx";
+import ChiefComplaintsInput from "./form compo to update ipd/dailyChiefComplaint.jsx";
+import GenralExamination from "./form compo to update ipd/genralExamination.jsx";
+import SystematicExamination from "./form compo to update ipd/systematicExamination.jsx";
+import DailyExamination from "./form compo to update ipd/dailyExamination.jsx";
 
 function AddIpdForm({ onBack, readOnly, heading }) {
   const {
@@ -44,7 +48,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
     console.log(formData, "this is the payload");
 
     if (readOnly) {
-      return
+      return;
     }
     addIpd(formData)
       .unwrap()
@@ -214,7 +218,14 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               />
             </div>
 
-            {(readOnly && <PastHistoryInput dataList={["Cervical", "Diabetes", "Hypertension"]}/>)}
+            {readOnly && (
+              <>
+                <PastHistoryInput /> <ChiefComplaintsInput />
+                <GenralExamination />
+                <SystematicExamination />
+                <DailyExamination />
+              </>
+            )}
 
             <div>
               <button

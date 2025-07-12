@@ -7,7 +7,7 @@ import useHistoryVM from "../../../../viewmodels/sub admin/useHIstoryVM.js";
 const PastHistoryInput = () => {
   const [duration, setDuration] = useState("");
   const [pastHistoryData, setPastHistoryData] = useState("");
-  const { addPastHistory, patchReqFormData, removePastHistory, existingPastHistorys } = useIpdVM();
+  const { addToArray, patchReqFormData, removeToArray, existingPastHistorys } = useIpdVM();
   const { allHistory } = useHistoryVM();
 
   const handleAdd = () => {
@@ -23,10 +23,12 @@ const PastHistoryInput = () => {
       return;
     }
 
-    addPastHistory({
+    addToArray({
       duration,
       past_history_data: Number(selected.id), // ✅ use id, not the name
-    });
+    },
+    'past_historys'
+  );
 
     setDuration("");
     setPastHistoryData("");
@@ -125,7 +127,7 @@ const PastHistoryInput = () => {
                     ({item.duration}) 
                   </span>
                   <FiTrash2
-                    onClick={() => removePastHistory(i)}
+                    onClick={() => removeToArray(i, 'past_historys')}
                     className="text-red-500 cursor-pointer"
                     title="Remove this entry"
                   />

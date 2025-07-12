@@ -119,17 +119,17 @@ function useIpdVM() {
     updateFormField(name, finalValue);
   };
 
-    const addPastHistory = (item) => {
+  const addToArray = (item, type) => {
     dispatch({
       type: "ipd/addToPatchArray",
-      payload: { field: "past_historys", item },
+      payload: { field: type, item },
     });
   };
 
-  const removePastHistory = (index) => {
+  const removeToArray = (index, type) => {
   dispatch({
     type: "ipd/removeFromPatchArray",
-    payload: { field: "past_historys", index },
+    payload: { field: type, index },
   });
 };
 
@@ -138,6 +138,42 @@ const setExistingData = (data) => {
 }
 
 const existData = useSelector(existingData);
+
+const addChiefComplaintEntry = (datetime, staff_data, complaintsArray, condition) => {
+  const newComplaint = complaintsArray.map((c) => ({
+    duration: c.duration,
+    status: condition,
+    complaints_data: Number(c.complaints_data),
+  }));
+
+  dispatch({
+    type: "ipd/mergeIntoPatchArray",
+    payload: {
+      field: "daily_chief_complaints",
+      datetime,  // Will be normalized in reducer
+      staff_data, // Will be converted to number
+      chief_complaints: newComplaint,
+    },
+  });
+};
+
+const updateGeneralExamination = (entry) => {
+  console.log(entry)
+
+  dispatch({type: 'ipd/updateExamination', payload: {entry, section: 'general_examination'}})
+}
+
+const updateSystematicExamination = (entry) => {
+  console.log(entry)
+
+  dispatch({type: 'ipd/updateExamination', payload: {entry, section: 'systemetic_examination'}})
+}
+
+const updateDailyExamination = (entry) => {
+  console.log(entry)
+
+  dispatch({type: 'ipd/updateExamination', payload: {entry, section: 'daily_examination'}})
+}
 
 
   return {
@@ -153,11 +189,19 @@ const existData = useSelector(existingData);
     inputFieldsForReferByReferDate,
     inputFieldsForSr_noDate,
     handleChange,
-    addPastHistory,
+    addToArray,
     patchReqFormData,
-    removePastHistory,
+    removeToArray,
     existingPastHistorys: existData.past_historys || [],
-    setExistingData
+    existingChiefComplaint: existData.daily_chief_complaints || [],
+    existingGenralExamination: existData.general_examination || [],
+    existingSystematicExamination: existData.systemetic_examination || [],
+    existingDailyExamination: existData.daily_examination || [],
+    setExistingData,
+    addChiefComplaintEntry,
+    updateGeneralExamination,
+    updateSystematicExamination,
+    updateDailyExamination
   };
 }
 
