@@ -1,9 +1,15 @@
-import { FiEdit, FiTrash2, FiArrowRightCircle, FiRepeat, FiClipboard } from "react-icons/fi";
+import {
+  FiEdit,
+  FiTrash2,
+  FiArrowRightCircle,
+  FiRepeat,
+  FiClipboard,
+} from "react-icons/fi";
 import Loader from "../../components/Loader";
 import useIpdVM from "../../viewmodels/sub admin/useIpdVM";
 import { useState } from "react";
 import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
-import UpdateIpdForm from "../../components/subadmin/ipd/form compo to update ipd/updateIpdForm.jsx"
+import UpdateIpdForm from "../../components/subadmin/ipd/form compo to update ipd/updateIpdForm.jsx";
 
 const Ipd = () => {
   const { patients, loading, error, handleDelete, clearFormData } = useIpdVM();
@@ -13,22 +19,28 @@ const Ipd = () => {
   const onBack = () => {
     setActiveView("list");
     clearFormData();
-  }
+  };
 
   if (loading) return <Loader />;
-  if (error) return <div className="p-4 text-red-600">Error loading IPD data.</div>;
+  if (error)
+    return <div className="p-4 text-red-600">Error loading IPD data.</div>;
 
-  if(activeView === "add") return <AddIpdForm onBack={onBack} heading="Add IPD"/>
-  if(activeView === "update") return <UpdateIpdForm patient={selectedPatient} onBack={onBack}/>
+  if (activeView === "add") return <AddIpdForm onBack={onBack} heading="Add IPD" />;
+  if (activeView === "update") return <UpdateIpdForm patient={selectedPatient} onBack={onBack} />;
 
   return (
     <div className="p-4 bg-white h-[calc(100vh-120px)] overflow-auto">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          <h2 className="text-2xl font-bold text-gray-800">IPD Patient Records</h2>
+          <h2 className="text-2xl font-bold text-gray-800">
+            IPD Patient Records
+          </h2>
           <button
             className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
-            onClick={() => {setActiveView("add"); clearFormData()}}
+            onClick={() => {
+              setActiveView("add");
+              clearFormData();
+            }}
           >
             + Add IPD
           </button>
@@ -59,40 +71,54 @@ const Ipd = () => {
                   <tr key={patient.id || index} className="hover:bg-gray-50">
                     <td className="px-4 py-3">{index + 1}</td>
                     <td className="px-4 py-3">{patient.sr_no || "N/A"}</td>
-                    <td className="px-4 py-3">{patient.bed_data?.name || "N/A"}</td>
-                    <td className="px-4 py-3">{patient.patient_name || "N/A"}</td>
-                    <td className="px-4 py-3">{patient.datetime_admission?.split(" ")[0] || "N/A"}</td>
-                    <td className="px-4 py-3">{patient.datetime_discharge?.split(" ")[0] || "—"}</td>
                     <td className="px-4 py-3">
-                      <span className={`px-2 py-1 rounded-full text-xs font-medium ${
-                        patient.discharge_condition 
-                          ? "bg-green-100 text-green-800" 
-                          : "bg-blue-100 text-blue-800"
-                      }`}>
+                      {patient.bed_data?.name || "N/A"}
+                    </td>
+                    <td className="px-4 py-3">
+                      {patient.patient_name || "N/A"}
+                    </td>
+                    <td className="px-4 py-3">
+                      {patient.datetime_admission?.split(" ")[0] || "N/A"}
+                    </td>
+                    <td className="px-4 py-3">
+                      {patient.datetime_discharge?.split(" ")[0] || "—"}
+                    </td>
+                    <td className="px-4 py-3">
+                      <span
+                        className={`px-2 py-1 rounded-full text-xs font-medium ${
+                          patient.discharge_condition
+                            ? "bg-green-100 text-green-800"
+                            : "bg-blue-100 text-blue-800"
+                        }`}
+                      >
                         {patient.discharge_condition || "Admitted"}
                       </span>
                     </td>
                     <td className="px-4 py-3">{patient.mobile || "N/A"}</td>
+
                     <td className="px-4 py-3">
-                      <div className="flex flex-wrap justify-center gap-1">
-                        <button 
+                      <div className="flex justify-center items-center space-x-1 flex-nowrap">
+                        <button
                           className="bg-green-600 hover:bg-green-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Discharged"
                         >
                           <FiArrowRightCircle className="text-sm" />
                           <span className="hidden sm:inline">Discharged</span>
                         </button>
-                        <button 
+                        <button
                           className="bg-yellow-500 hover:bg-yellow-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Switch Bed"
                         >
                           <FiRepeat className="text-sm" />
                           <span className="hidden sm:inline">Switch</span>
                         </button>
-                        <button 
+                        <button
                           className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Update"
-                          onClick={() => {setActiveView("update"); setSelectedPatient(patient)}}
+                          onClick={() => {
+                            setActiveView("update");
+                            setSelectedPatient(patient);
+                          }}
                         >
                           <FiEdit className="text-sm" />
                           <span className="hidden sm:inline">Update</span>

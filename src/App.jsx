@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, useParams } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./views/Login";
 import SuperAdminDashboard from "./views/super-admin/Dashboard";
 import SubAdminDashboard from "./views/sub-admin/Dashboard";

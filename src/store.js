@@ -7,6 +7,7 @@ import bedReducer from "./models/sub admin/bedSlice";
 import historyReducer from "./models/sub admin/pastHistorySlice";
 import StaffReducer from "./models/sub admin/staffSlice";
 import complaintReducer from "./models/sub admin/complaintSlice";
+import medicineReducer from "./models/sub admin/medicineSlice"
 
  const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ import complaintReducer from "./models/sub admin/complaintSlice";
     history: historyReducer,
     staff: StaffReducer,
     complaint: complaintReducer,
+    medicine: medicineReducer
   },
     middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

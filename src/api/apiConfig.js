@@ -9,6 +9,7 @@ BEDS: `${BASE_URL}/bed/`,
 PAST_HISTORY: `${BASE_URL}/past_history/`,
 STAFF: `${BASE_URL}/staff/`,
 COMPLAINT: `${BASE_URL}/complaint/`,
+MEDICINE: `${BASE_URL}/medicine/`,
 };
 
 

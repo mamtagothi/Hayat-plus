@@ -6,7 +6,10 @@ import {
   createIpd,
   deleteIpd,
   resetFormData,
-  existingData
+  existingData,
+  updateOrAppendTreatment,
+  removeTreatmentItem,
+  updateIpd
 } from "../../models/sub admin/ipdSlice";
 
 function useIpdVM() {
@@ -175,6 +178,18 @@ const updateDailyExamination = (entry) => {
   dispatch({type: 'ipd/updateExamination', payload: {entry, section: 'daily_examination'}})
 }
 
+const updateTreatment = (payload) => {
+    dispatch(updateOrAppendTreatment(payload));
+  };
+
+const deleteTreatment = (mainIndex, subIndex) => {
+    dispatch(removeTreatmentItem({ mainIndex, subIndex }));
+  };
+
+const updateIpdData = (id, data) => {
+  console.log(id, "in the ipd vm");
+  dispatch(updateIpd(id, data));
+}
 
   return {
     loading: status === "loading",
@@ -201,7 +216,10 @@ const updateDailyExamination = (entry) => {
     addChiefComplaintEntry,
     updateGeneralExamination,
     updateSystematicExamination,
-    updateDailyExamination
+    updateDailyExamination,
+    updateTreatment,
+    deleteTreatment,
+    updateIpdData
   };
 }
 

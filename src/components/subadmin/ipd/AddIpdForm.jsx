@@ -12,6 +12,12 @@ import ChiefComplaintsInput from "./form compo to update ipd/dailyChiefComplaint
 import GenralExamination from "./form compo to update ipd/genralExamination.jsx";
 import SystematicExamination from "./form compo to update ipd/systematicExamination.jsx";
 import DailyExamination from "./form compo to update ipd/dailyExamination.jsx";
+import DailyTreatment from "./form compo to update ipd/dailyTreatment.jsx";
+import GivenMedicine from "./form compo to update ipd/givenMedicine.jsx";
+import Payments from "./form compo to update ipd/payment.jsx";
+import DischargeNote from "./form compo to update ipd/dischargeNotes.jsx";
+import { useDispatch, useSelector } from "react-redux"
+import { resetPatchReqFormData } from "../../../models/sub admin/ipdSlice.js"
 
 function AddIpdForm({ onBack, readOnly, heading }) {
   const {
@@ -22,8 +28,12 @@ function AddIpdForm({ onBack, readOnly, heading }) {
     inputFieldsForReferByReferDate,
     inputFieldsForSr_noDate,
     handleChange,
+    updateIpdData
   } = useIpdVM();
   const { vacantBeds, removeBed, clearForm, allBeds } = useBedVM();
+  const payload = useSelector((state) => state.ipd.patchReqFormData);
+  const id = useSelector((state) => state.ipd.existingData.id);
+  const dispatch = useDispatch();
 
   const [doctors, setDoctors] = useState([]);
   const [showBedForm, setShowBedForm] = useState(false);
@@ -43,28 +53,42 @@ function AddIpdForm({ onBack, readOnly, heading }) {
   }, []);
 
   const handleSubmit = (e) => {
-    e.preventDefault();
+  e.preventDefault();
 
-    console.log(formData, "this is the payload");
-
-    if (readOnly) {
-      return;
-    }
-    addIpd(formData)
-      .unwrap()
-      .then(() => {
-        clearFormData();
-        onBack();
+  if (readOnly) {
+    // Remove empty fields from the patch payload
+    const filteredPayload = Object.fromEntries(
+      Object.entries(payload).filter(([key, value]) => {
+        if (Array.isArray(value)) return value.length > 0;
+        if (typeof value === "string") return value.trim() !== "";
+        return value !== null && value !== undefined;
       })
-      .catch((err) => {
-        console.error("Error:", err);
-      });
-  };
+    );
+
+    updateIpdData({ id, data: filteredPayload });
+    dispatch(resetPatchReqFormData());
+    onBack();
+    return;
+  }
+
+  // For create flow
+  addIpd(formData)
+    .unwrap()
+    .then(() => {
+      clearFormData();
+      onBack();
+    })
+    .catch((err) => {
+      console.error("Error:", err);
+    });
+};
+
 
   return (
     <>
       {showBedForm && <AddBedModal onClose={onClose} />}
-      <div className="p-4 bg-white min-h-screen">
+      <div className="bg-white min-h-screen p-6 rounded-2xl shadow-lg border border-gray-200">
+        {/* Back Button */}
         <button
           type="button"
           onClick={() => onBack()}
@@ -72,12 +96,16 @@ function AddIpdForm({ onBack, readOnly, heading }) {
         >
           <IoMdArrowRoundBack className="text-2xl" />
         </button>
+
+        {/* Heading */}
         <div className="max-w-4xl mx-auto">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="text-3xl font-bold text-gray-800">{heading}</h2>
+            <h2 className="text-2xl font-bold text-blue-700">{heading}</h2>
           </div>
 
+          {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* SR/Date */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {inputFieldsForSr_noDate.map((field) => (
                 <InputField
@@ -93,19 +121,20 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               ))}
             </div>
 
+            {/* Bed */}
             <div>
-              <label className="block text-gray-600 mb-1">Bed</label>
+              <label className="block text-gray-600 mb-1 font-medium">
+                Bed
+              </label>
               <div className="flex items-center gap-2">
                 <select
                   name="bed_data"
                   value={formData.bed_data}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
                   disabled={readOnly}
                 >
-                  <option value="" className="text-gray-600">
-                    Select a bed
-                  </option>
+                  <option value="">Select a bed</option>
                   {(readOnly ? allBeds : vacantBeds).map((bed) => (
                     <option key={bed.id} value={bed.id}>
                       {bed.name}
@@ -114,14 +143,14 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 </select>
                 <button
                   type="button"
-                  className="bg-green-500 hover:bg-green-600 text-white p-2 rounded-md"
+                  className="bg-green-500 hover:bg-green-600 text-white p-2 rounded"
                   onClick={() => setShowBedForm(true)}
                 >
                   <FiPlus />
                 </button>
                 <button
                   type="button"
-                  className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-md"
+                  className="bg-red-500 hover:bg-red-600 text-white p-2 rounded"
                   onClick={() => removeBed(formData.bed_data)}
                 >
                   <FiTrash2 />
@@ -129,32 +158,33 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               </div>
             </div>
 
-            <div
-              className={`grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4 ${
-                readOnly ? "hidden" : "block"
-              }`}
-            >
-              {inputFieldsForReferByReferDate.map((field) => (
-                <InputField
-                  key={field.name}
-                  label={field.label}
-                  name={field.name}
-                  type={field.type}
-                  value={formData[field.name]}
-                  onChange={handleChange}
-                  placeholder={field.placeholder}
-                  readOnly={readOnly}
-                />
-              ))}
-            </div>
+            {/* Refer By/Refer Date */}
+            {!readOnly && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-2">
+                {inputFieldsForReferByReferDate.map((field) => (
+                  <InputField
+                    key={field.name}
+                    label={field.label}
+                    name={field.name}
+                    type={field.type}
+                    value={formData[field.name]}
+                    onChange={handleChange}
+                    placeholder={field.placeholder}
+                  />
+                ))}
+              </div>
+            )}
 
+            {/* Doctor */}
             <div>
-              <label className="block text-gray-600 mb-1">Doctor</label>
+              <label className="block text-gray-600 mb-1 font-medium">
+                Doctor
+              </label>
               <select
                 name="doctor_data"
                 value={formData.doctor_data}
                 onChange={handleChange}
-                className="w-full border border-gray-300 rounded-md px-3 py-2"
+                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
                 disabled={readOnly}
               >
                 <option value="">Select a doctor</option>
@@ -166,6 +196,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               </select>
             </div>
 
+            {/* Name, Age, Gender, Mobile */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {inputFieldsForNameAgeDataTime.map((field) => (
                 <InputField
@@ -179,13 +210,16 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                   readOnly={readOnly}
                 />
               ))}
+              {/* Gender */}
               <div>
-                <label className="block text-gray-600 mb-1">Gender</label>
+                <label className="block text-gray-600 mb-1 font-medium">
+                  Gender
+                </label>
                 <select
                   name="gender"
                   value={formData.gender}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-md px-3 py-2"
+                  className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
                   disabled={readOnly}
                 >
                   <option value="">Select gender</option>
@@ -194,36 +228,47 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                   {/* <option value="Other">Other</option> */}
                 </select>
               </div>
+
+              {/* Mobile */}
               <InputField
                 label="Mobile No."
                 name="mobile"
                 type="tel"
+                maxLength={10}
                 value={formData.mobile}
                 onChange={handleChange}
-                maxLength={10}
                 placeholder="Enter mobile number"
                 readOnly={readOnly}
               />
             </div>
 
+            {/* Address */}
             <div>
-              <label className="block mb-1 text-gray-600">Address</label>
+              <label className="block mb-1 text-gray-600 font-medium">
+                Address
+              </label>
               <textarea
                 name="address"
                 value={formData.address}
                 onChange={handleChange}
                 rows="3"
                 placeholder="Enter patient's address"
-                className="w-full border border-gray-300 rounded-md px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-blue-500"
+                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 placeholder-blue-500"
+                disabled={readOnly}
               />
             </div>
 
             {readOnly && (
               <>
-                <PastHistoryInput /> <ChiefComplaintsInput />
+                <PastHistoryInput />
+                <ChiefComplaintsInput />
                 <GenralExamination />
                 <SystematicExamination />
                 <DailyExamination />
+                <DailyTreatment />
+                <GivenMedicine />
+                <Payments />
+                <DischargeNote />
               </>
             )}
 

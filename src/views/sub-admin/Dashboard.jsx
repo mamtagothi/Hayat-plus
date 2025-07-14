@@ -1,5 +1,4 @@
 import React from 'react';
-  
 import { useState, useMemo, useCallback } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useAuthVM } from "../../viewmodels/useAuthVM";
@@ -53,10 +52,7 @@ export default function SubAdminDashboard () {
   const closeSidebar = () => setIsSidebarOpen(false);
 
   return (
-
       <div className="h-screen flex overflow-hidden bg-gray-100">
-    {/* Sidebar: fixed height, no scroll */}
-          {/* Mobile sidebar overlay */}
       {isSidebarOpen && (
         <div 
           className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
@@ -119,8 +115,5 @@ export default function SubAdminDashboard () {
       </div>
     </div>
   </div>
-
-
-
   );
 }
