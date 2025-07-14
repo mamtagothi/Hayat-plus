@@ -26,6 +26,8 @@ const GivenMedicine = () => {
     doses: "",
   });
 
+    const [error, setError] = useState("");
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
@@ -35,7 +37,16 @@ const GivenMedicine = () => {
     const selectedMedicine = allMedicine.find(
       (m) => m.medicine_name === form.medicineInput
     );
-    if (!selectedMedicine || !form.quantity || !form.doses) return;
+    if (!selectedMedicine || !form.quantity || !form.doses) {
+            setError(
+        "Please fill all the fields correctly before adding."
+      );
+
+      setTimeout(() => {
+        setError("")
+      }, 2000)
+      return;
+    } 
 
     const newEntry = {
       medicine_data: selectedMedicine.id,
@@ -53,97 +64,6 @@ const GivenMedicine = () => {
   };
 
   return (
-    // <div className="space-y-4">
-    //   {/* Input Row */}
-    //   <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-    //     <div>
-    //       <InputField
-    //         type="text"
-    //         name="medicineInput"
-    //         value={form.medicineInput}
-    //         onChange={handleChange}
-    //         placeholder="Medicine Name"
-    //         list="medList"
-    //       />
-    //       <datalist id="medList">
-    //         {allMedicine.map((m) => (
-    //           <option key={m.id} value={m.medicine_name} />
-    //         ))}
-    //       </datalist>
-    //     </div>
-    //     <div>
-    //       <input
-    //         type="number"
-    //         name="quantity"
-    //         value={form.quantity}
-    //         min={1}
-    //         onChange={handleChange}
-    //         className="input border px-3 py-2 rounded w-full"
-    //         placeholder="Qty"
-    //       />
-    //     </div>
-    //     <div>
-    //       <InputField
-    //         type="text"
-    //         name="doses"
-    //         value={form.doses}
-    //         onChange={handleChange}
-    //         placeholder="eg. 1-0-1"
-    //       />
-    //     </div>
-    //     <button
-    //       type="button"
-    //       onClick={handleAdd}
-    //       className="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 flex items-center justify-center"
-    //     >
-    //       <FaPlus className="mr-1" /> Add Medicine
-    //     </button>
-    //   </div>
-
-    //   {/* Newly Added List */}
-    //   {givenMedicines?.length > 0 && (
-    //     <div className="space-y-1">
-    //       <h3 className="font-medium">Medicines To Be Given:</h3>
-    //       {givenMedicines.map((item, i) => {
-    //         const med = allMedicine.find((m) => m.id === item.medicine_data);
-    //         return (
-    //           <div
-    //             key={i}
-    //             className="flex items-center justify-between bg-green-100 px-4 py-2 rounded"
-    //           >
-    //             <span>
-    //               <strong>{med?.medicine_name}</strong> — Qty: {item.quantity} — Doses: {item.doses}
-    //             </span>
-    //             <button
-    //               className="text-red-600 hover:text-red-800"
-    //               onClick={() => handleRemove(i)}
-    //             >
-    //               <FaTrash />
-    //             </button>
-    //           </div>
-    //         );
-    //       })}
-    //     </div>
-    //   )}
-
-    //   {/* Already Given List */}
-    //   {previouslyGiven.length > 0 && (
-    //     <div className="space-y-1">
-    //       <h3 className="font-medium">Previously Given Medicines:</h3>
-    //       {previouslyGiven.map((item, i) => (
-    //         <div
-    //           key={`old-${i}`}
-    //           className="flex items-center justify-between bg-gray-100 px-4 py-2 rounded"
-    //         >
-    //           <span>
-    //             <strong>{item.medicine_data.medicine_name}</strong> — Qty: {item.quantity} — Doses: {item.doses}
-    //           </span>
-    //         </div>
-    //       ))}
-    //     </div>
-    //   )}
-    // </div>
-
     <>
       <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-6">
         {/* Section Heading */}
@@ -216,6 +136,12 @@ const GivenMedicine = () => {
             </button>
           </div>
         </div>
+
+                {error && (
+          <p className="text-red-600 font-medium text-sm md:col-span-5">
+            {error}
+          </p>
+        )}
 
         {/* To Be Given List */}
         {givenMedicines?.length > 0 && (

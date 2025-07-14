@@ -14,6 +14,7 @@ const DailyTreatment = () => {
     (state) => state.ipd.patchReqFormData.daily_given_treatment
   );
   const [showPrevious, setShowPrevious] = useState(false);
+  const [error, setError] = useState("");
 
   const existingDailyTreatment = useSelector(
     (state) => state.ipd.existingData.daily_given_treatment
@@ -38,8 +39,16 @@ const DailyTreatment = () => {
       !form.medicineInput ||
       !form.quantity ||
       !form.dosage
-    )
+    ) {
+      setError(
+        "Please fill all the fields correctly before adding."
+      );
+
+      setTimeout(() => {
+        setError("");
+      }, 2000);
       return;
+    }
 
     const selectedMedicine = allMedicine.find(
       (m) => m.medicine_name === form.medicineInput
@@ -77,178 +86,6 @@ const DailyTreatment = () => {
   };
 
   return (
-    // <div className="border rounded-md p-4 space-y-4 bg-white shadow">
-    //   <h2 className="text-lg font-semibold">Daily Treatment</h2>
-
-    //   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-    //     {/* Staff select */}
-    //     <div className="col-span-1">
-    //       <select
-    //         value={form.staff_data}
-    //         onChange={handleChange}
-    //         name="staff_data"
-    //         className="input border px-4 py-2 rounded w-full"
-    //       >
-    //         <option value="">Select Staff</option>
-    //         {allStaff?.map((staff) => (
-    //           <option key={staff.id} value={staff.id}>
-    //             {staff.staff_name}
-    //           </option>
-    //         ))}
-    //       </select>
-    //     </div>
-
-    //     {/* Medicine input with datalist */}
-    //     <div className="col-span-1">
-    //       <InputField
-    //         type="text"
-    //         name="medicineInput"
-    //         value={form.medicineInput}
-    //         onChange={handleChange}
-    //         placeholder="eg. Renocrit 10000"
-    //         list="medicineSuggestions"
-    //       />
-    //       <datalist id="medicineSuggestions">
-    //         {allMedicine.map((m) => (
-    //           <option key={m.id} value={m.medicine_name} />
-    //         ))}
-    //       </datalist>
-    //     </div>
-
-    //     {/* Quantity select */}
-    //     <div className="col-span-1">
-    //       <select
-    //         name="quantity"
-    //         value={form.quantity}
-    //         onChange={handleChange}
-    //         className="input border px-4 py-2 rounded w-full"
-    //       >
-    //         {[...Array(10)].map((_, i) => (
-    //           <option key={i + 1} value={i + 1}>
-    //             {i + 1}
-    //           </option>
-    //         ))}
-    //       </select>
-    //     </div>
-
-    //     {/* Dosage input */}
-    //     <div className="col-span-1 flex gap-2 items-end">
-    //       <InputField
-    //         type="text"
-    //         name="dosage"
-    //         value={form.dosage}
-    //         onChange={handleChange}
-    //         placeholder="eg. 1-0-1"
-    //       />
-    //       <button
-    //         type="button"
-    //         onClick={handleAddTreatment}
-    //         className="bg-blue-600 text-white px-3 py-2 rounded hover:bg-blue-700"
-    //       >
-    //         <FaPlus />
-    //       </button>
-    //     </div>
-    //   </div>
-
-    //   {/* Treatment list */}
-    //   <div className="mt-6">
-    //     {dailyTreatments?.length > 0 ? (
-    //       <div className="border-t pt-4 space-y-3">
-    //         {dailyTreatments.map((entry, mainIndex) => (
-    //           <div key={mainIndex}>
-    //             <p className="text-sm font-medium text-gray-600">
-    //               {new Date(entry.datetime).toLocaleString()} —{" "}
-    //               <span className="font-semibold">
-    //                 {entry.staff_id?.staff_name}
-    //               </span>
-    //             </p>
-    //             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 mt-2">
-    //               {entry.given_treatment.map((treat, subIndex) => (
-    //                 <div
-    //                   key={subIndex}
-    //                   className="flex items-center justify-between bg-gray-100 p-2 rounded"
-    //                 >
-    //                   <div>
-    //                     <p className="font-medium">
-    //                       {treat.medicine_data?.medicine_name}
-    //                     </p>
-    //                     <p className="text-sm text-gray-600">
-    //                       Qty: {treat.quantity} | Dosage: {treat.dosage}
-    //                     </p>
-    //                   </div>
-    //                   <button
-    //                     onClick={() => handleDelete(mainIndex, subIndex)}
-    //                     className="text-red-600 hover:text-red-800"
-    //                   >
-    //                     <FaTrash />
-    //                   </button>
-    //                 </div>
-    //               ))}
-    //             </div>
-    //           </div>
-    //         ))}
-    //       </div>
-    //     ) : (
-    //       <p className="text-sm text-gray-500">No treatments added yet.</p>
-    //     )}
-    //   </div>
-
-    //   {/* Treatment Table View */}
-    //   <div className="mt-6">
-    //     <h3 className="text-md font-semibold mb-2">Previous Treatments</h3>
-
-    //     {existingDailyTreatment?.length > 0 ? (
-    //       <div className="overflow-x-auto border rounded-md">
-    //         <table className="min-w-full divide-y divide-gray-200 text-sm">
-    //           <thead className="bg-gray-100 text-gray-700">
-    //             <tr>
-    //               <th className="px-4 py-2 text-left">Date & Time</th>
-    //               <th className="px-4 py-2 text-left">Staff</th>
-    //               <th className="px-4 py-2 text-left">Medicine</th>
-    //               <th className="px-4 py-2 text-left">Quantity</th>
-    //               <th className="px-4 py-2 text-left">Dosage</th>
-    //               <th className="px-4 py-2 text-left">Action</th>
-    //             </tr>
-    //           </thead>
-    //           <tbody className="divide-y divide-gray-100">
-    //             {existingDailyTreatment.map((entry, mainIndex) =>
-    //               entry.given_treatment.map((treat, subIndex) => (
-    //                 <tr
-    //                   key={`${mainIndex}-${subIndex}`}
-    //                   className="hover:bg-gray-50"
-    //                 >
-    //                   <td className="px-4 py-2">
-    //                     {new Date(entry.datetime).toLocaleString()}
-    //                   </td>
-    //                   <td className="px-4 py-2">
-    //                     {entry.staff_id?.staff_name || "N/A"}
-    //                   </td>
-    //                   <td className="px-4 py-2">
-    //                     {treat.medicine_data?.medicine_name || "N/A"}
-    //                   </td>
-    //                   <td className="px-4 py-2">{treat.quantity}</td>
-    //                   <td className="px-4 py-2">{treat.dosage || "-"}</td>
-    //                   <td className="px-4 py-2">
-    //                     <button
-    //                       // onClick={() => handleDelete(mainIndex, subIndex)}
-    //                       className="text-red-600 hover:text-red-800 cursor-no-drop"
-    //                       title="Delete"
-    //                     >
-    //                       <FaTrash />
-    //                     </button>
-    //                   </td>
-    //                 </tr>
-    //               ))
-    //             )}
-    //           </tbody>
-    //         </table>
-    //       </div>
-    //     ) : (
-    //       <p className="text-sm text-gray-500">No treatments recorded yet.</p>
-    //     )}
-    //   </div>
-    // </div>
-
     <>
       <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-6">
         {/* Heading */}
@@ -342,6 +179,12 @@ const DailyTreatment = () => {
             </button>
           </div>
         </div>
+
+        {error && (
+          <p className="text-red-600 font-medium text-sm md:col-span-5">
+            {error}
+          </p>
+        )}
 
         {/* New Treatments (for today) */}
         {dailyTreatments?.length > 0 && (
