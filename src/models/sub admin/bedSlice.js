@@ -5,8 +5,6 @@ import { createGenericThunk } from "../../utils/thunkFactory";
 
 export const fetchBed = createGenericThunk("bed/fetchDBed", async () => {
   const data = await apiGet(API_ENDPOINTS.BEDS);
-  // const vacantBed = data.data.filter((n) => n.status === "vacant")
-  // return vacantBed || [];
   return data.data || [];
 });
 
@@ -20,6 +18,7 @@ export const updateBed = createGenericThunk(
   "bed/updateBed",
   async ({ id, data }) => {
     const res = await apiPatch(`${API_ENDPOINTS.BEDS}/${id}/`, data);
+    console.log(res, "update bed status");
     return res.data || [];
   }
 );

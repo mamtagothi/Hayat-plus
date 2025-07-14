@@ -5,7 +5,8 @@ import {
   fetchBed,
   deleteBed,
   FormData,
-  createBed
+  createBed,
+  updateBed
 } from "../../models/sub admin/bedSlice";
 
 import { useDispatch, useSelector } from "react-redux";
@@ -63,6 +64,10 @@ const useBedVM = () => {
     return dispatch(createBed(data));
   }
 
+  const updateBedStatus = (id, data) => {
+    dispatch(updateBed(id, data));
+  }
+
   return {
     vacantBeds,
     removeBed,
@@ -70,7 +75,8 @@ const useBedVM = () => {
     handleChange,
     clearForm,
     addBed,
-    allBeds
+    allBeds,
+    updateBedStatus
   };
 };
 

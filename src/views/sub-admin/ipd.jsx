@@ -10,11 +10,13 @@ import useIpdVM from "../../viewmodels/sub admin/useIpdVM";
 import { useState } from "react";
 import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
 import UpdateIpdForm from "../../components/subadmin/ipd/form compo to update ipd/updateIpdForm.jsx";
+import SwitchForm from "../../components/subadmin/ipd/swtich form/swtichForm.jsx";
 
 const Ipd = () => {
   const { patients, loading, error, handleDelete, clearFormData } = useIpdVM();
   const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
+  const [toggleSwitchBed, setToggleSwitchBed] = useState(false);
 
   const onBack = () => {
     setActiveView("list");
@@ -28,8 +30,9 @@ const Ipd = () => {
   if (activeView === "add") return <AddIpdForm onBack={onBack} heading="Add IPD" />;
   if (activeView === "update") return <UpdateIpdForm patient={selectedPatient} onBack={onBack} />;
 
-  return (
-    <div className="p-4 bg-white h-[calc(100vh-120px)] overflow-auto">
+  return (<>    
+  {toggleSwitchBed && <SwitchForm onBack={onBack} patient={selectedPatient} setToggleSwitchBed={setToggleSwitchBed}/>}
+  <div className="p-4 h-[calc(100vh-120px)] overflow-auto">
       <div className="max-w-7xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
           <h2 className="text-2xl font-bold text-gray-800">
@@ -53,7 +56,7 @@ const Ipd = () => {
         ) : (
           <div className="overflow-x-auto shadow rounded-lg border border-gray-200">
             <table className="min-w-full divide-y divide-gray-200 text-sm">
-              <thead className="bg-gray-100">
+              <thead className="bg-white">
                 <tr className="text-left text-gray-700">
                   <th className="px-4 py-3 text-center">Sr. No</th>
                   <th className="px-4 py-3 text-center">Patient ID</th>
@@ -108,6 +111,7 @@ const Ipd = () => {
                         <button
                           className="bg-yellow-500 hover:bg-yellow-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Switch Bed"
+                          onClick={() => {setToggleSwitchBed(true); setSelectedPatient(patient);}}
                         >
                           <FiRepeat className="text-sm" />
                           <span className="hidden sm:inline">Switch</span>
@@ -141,6 +145,8 @@ const Ipd = () => {
         )}
       </div>
     </div>
+    </>
+
   );
 };
 

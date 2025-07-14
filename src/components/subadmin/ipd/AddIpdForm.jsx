@@ -30,11 +30,11 @@ function AddIpdForm({ onBack, readOnly, heading }) {
     handleChange,
     updateIpdData
   } = useIpdVM();
-  const { vacantBeds, removeBed, clearForm, allBeds } = useBedVM();
+  const { vacantBeds, removeBed, clearForm, allBeds, updateBedStatus } = useBedVM();
   const payload = useSelector((state) => state.ipd.patchReqFormData);
   const id = useSelector((state) => state.ipd.existingData.id);
   const dispatch = useDispatch();
-
+  
   const [doctors, setDoctors] = useState([]);
   const [showBedForm, setShowBedForm] = useState(false);
 
@@ -75,6 +75,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
   addIpd(formData)
     .unwrap()
     .then(() => {
+      updateBedStatus({id: Number(formData.bed_data), data: {status: "occupied"}});
       clearFormData();
       onBack();
     })
@@ -110,6 +111,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               {inputFieldsForSr_noDate.map((field) => (
                 <InputField
                   key={field.name}
+                  required={true}
                   label={field.label}
                   name={field.name}
                   type={field.type}
@@ -130,6 +132,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 <select
                   name="bed_data"
                   value={formData.bed_data}
+                  required={true}
                   onChange={handleChange}
                   className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
                   disabled={readOnly}
@@ -165,6 +168,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                   <InputField
                     key={field.name}
                     label={field.label}
+                    required={true}
                     name={field.name}
                     type={field.type}
                     value={formData[field.name]}
@@ -182,6 +186,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               </label>
               <select
                 name="doctor_data"
+                required={true}
                 value={formData.doctor_data}
                 onChange={handleChange}
                 className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
@@ -196,11 +201,11 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               </select>
             </div>
 
-            {/* Name, Age, Gender, Mobile */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {inputFieldsForNameAgeDataTime.map((field) => (
                 <InputField
                   key={field.name}
+                  required={true}
                   label={field.label}
                   name={field.name}
                   type={field.type}
@@ -217,6 +222,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 </label>
                 <select
                   name="gender"
+                  required={true}
                   value={formData.gender}
                   onChange={handleChange}
                   className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
@@ -234,6 +240,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 label="Mobile No."
                 name="mobile"
                 type="tel"
+                required={true}
                 maxLength={10}
                 value={formData.mobile}
                 onChange={handleChange}
@@ -250,6 +257,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               <textarea
                 name="address"
                 value={formData.address}
+                required={true}
                 onChange={handleChange}
                 rows="3"
                 placeholder="Enter patient's address"

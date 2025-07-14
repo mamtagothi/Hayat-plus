@@ -10,6 +10,7 @@ export const fetchIpd = createGenericThunk("ipd/fetchDIpd", async () => {
 
 export const createIpd = createGenericThunk("ipd/createIpd", async (data) => {
   const res = await apiPost(API_ENDPOINTS.IPD, data);
+  console.log(res);
   return res.data || [];
 });
 

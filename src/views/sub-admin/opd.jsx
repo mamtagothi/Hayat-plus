@@ -28,7 +28,7 @@ const Opd = () => {
 
   // Main OPD list view
   return (
-    <div className="p-4 bg-white h-[calc(100vh-120px)]">
+    <div className="p-4 h-[calc(100vh-120px)]">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-4">
           <h4 className="text-2xl font-bold text-gray-800">Patient Records</h4>
@@ -45,7 +45,7 @@ const Opd = () => {
         ) : (
           <div className="overflow-x-auto shadow rounded-lg">
             <table className="min-w-full divide-y divide-gray-200 text-sm">
-              <thead className="bg-gray-100">
+              <thead className="bg-white">
                 <tr className="text-left text-gray-700 font-semibold">
                   <th className="px-4 py-3">Sr. No</th>
                   <th className="px-4 py-3">Name</th>

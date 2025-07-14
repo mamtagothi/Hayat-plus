@@ -187,7 +187,6 @@ const deleteTreatment = (mainIndex, subIndex) => {
   };
 
 const updateIpdData = (id, data) => {
-  console.log(id, "in the ipd vm");
   dispatch(updateIpd(id, data));
 }
 
