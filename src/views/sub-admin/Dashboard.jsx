@@ -1,119 +1,58 @@
-import React from 'react';
-import { useState, useMemo, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
-import { useAuthVM } from "../../viewmodels/useAuthVM";
+import { Routes, Route, useParams, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/subadmin/slidebar";
 import Header from "../../components/Header";
-import StatCard from "../../components/StatCard";
-import RecentAppointmentsTable from "../../components/RecentAppointmentsTable";
-import NotificationsList from "../../components/NotificationsList";
-import OPD from './opd.jsx';
-import Ipd from './ipd.jsx';
-import ServicesList from '../super-admin/ServicesList';
-import OPDForm from '../super-admin/OPDForm';
+import OPD from "./opd";
+import Ipd from "./ipd";
+import ServicesList from "../super-admin/ServicesList";
+import OPDForm from "../super-admin/OPDForm";
+import DashboardHome from "../../pages/dashBoradHome.jsx"; // create this component separately (step 2)
+import { useState } from "react";
+import { useAuthVM } from "../../viewmodels/useAuthVM";
 
-export default function SubAdminDashboard () {
-   const { doctorId } = useParams();
+export default function SubAdminDashboard() {
+  const { doctorId } = useParams();
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const { logout } = useAuthVM();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("Home");
-
-  const handleLogout = useCallback(() => {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("userRole");
-    logout();
-    navigate("/");
-  }, [logout, navigate]);
-
-  const stats = useMemo(() => [
-    { label: "Total Patients", value: "1,245", change: "+12%", color: "bg-blue-500" },
-    { label: "Appointments", value: "389", change: "+5%", color: "bg-green-500" },
-    { label: "Doctors", value: "67", change: "+3%", color: "bg-purple-500" },
-    { label: "Revenue", value: "$48,200", change: "+8%", color: "bg-yellow-500" },
-  ], []);
-
-  const recentAppointments = useMemo(() => [
-    { id: 1, patient: "John Doe", doctor: "Dr. Sarah Lee", date: "2024-11-15", time: "10:00 AM", status: "Scheduled" },
-    { id: 2, patient: "Emily Clark", doctor: "Dr. Raj Patel", date: "2024-11-15", time: "11:30 AM", status: "Confirmed" },
-    { id: 3, patient: "Michael Johnson", doctor: "Dr. Anna Kim", date: "2024-11-16", time: "02:00 PM", status: "Pending" },
-    { id: 4, patient: "Sophia Williams", doctor: "Dr. David Miller", date: "2024-11-16", time: "03:15 PM", status: "Completed" },
-  ], []);
-
-  const notifications = useMemo(() => [
-    { id: 1, message: "New appointment request from John Doe", time: "5 mins ago" },
-    { id: 2, message: "Payment of $250 received from Emily Clark", time: "1 hour ago" },
-    { id: 3, message: "Dr. Sarah Lee has updated her schedule", time: "2 hours ago" },
-    { id: 4, message: "System maintenance scheduled for tomorrow", time: "3 hours ago" },
-  ], []);
-
-    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const closeSidebar = () => setIsSidebarOpen(false);
 
+  const handleLogout = () => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("userRole");
+    logout();
+    navigate("/");
+  };
+
   return (
-      <div className="h-screen flex overflow-hidden bg-gray-100">
+    <div className="h-screen flex overflow-hidden bg-gray-100">
       {isSidebarOpen && (
-        <div 
+        <div
           className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
           onClick={closeSidebar}
-        ></div>
+        />
       )}
 
       <div className={`fixed inset-y-0 left-0 z-50 w-64 transform transition duration-300 ease-in-out lg:translate-x-0 lg:static lg:z-auto ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-        <Sidebar
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          handleLogout={handleLogout}
-          closeSidebar={closeSidebar} // Pass close function to sidebar
-        />
+        <Sidebar handleLogout={handleLogout} closeSidebar={closeSidebar} />
       </div>
 
-    {/* Main content wrapper */}
       <div className="flex flex-col flex-1 overflow-hidden">
-        <Header 
-          title={activeTab} 
-          toggleSidebar={toggleSidebar} // Pass toggle function
-        />
-
-      {/* Scrollable content area */}
-      <div className="flex-1 overflow-y-auto">
-        {doctorId ? (
-          <OPDForm doctorId={doctorId} />
-        ) : (
-          <>
-            {activeTab === "Home" && (
-              <main className="p-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-                  {stats.map((stat, i) => (
-                    <StatCard key={i} stat={stat} />
-                  ))}
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  <RecentAppointmentsTable appointments={recentAppointments} />
-                  <NotificationsList notifications={notifications} />
-                </div>
-              </main>
-            )}
-            {activeTab === "OPD" && (
-              <main className="p-6">
-                <OPD />
-              </main>
-            )}
-            {activeTab === "IPD" && (
-              <main className="p-6">
-                <Ipd />
-              </main>
-            )}
-            {activeTab === "services" && (
-              <main className="p-6">
-                <ServicesList />
-              </main>
-            )}
-          </>
-        )}
+        <Header title="Dashboard" toggleSidebar={toggleSidebar} />
+        <div className="flex-1 overflow-y-auto">
+          {doctorId ? (
+            <OPDForm doctorId={doctorId} />
+          ) : (
+            <Routes>
+              <Route path="/" element={<DashboardHome />} />
+              <Route path="opd" element={<OPD />} />
+              <Route path="ipd" element={<Ipd />} />
+              <Route path="services" element={<ServicesList />} />
+            </Routes>
+          )}
+        </div>
       </div>
     </div>
-  </div>
   );
 }

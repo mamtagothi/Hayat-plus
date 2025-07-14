@@ -26,11 +26,17 @@ function App() {
              <SuperAdminDashboard />
           </ProtectedRoute>
         } />
-        <Route path="/sub-admin/dashboard" element={
+<Route path="/sub-admin/dashboard/*" element={
+  <ProtectedRoute allowedRole="staff">
+    <SubAdminDashboard />
+  </ProtectedRoute>
+} />
+
+        {/* <Route path="/sub-admin/dashboard" element={
           <ProtectedRoute allowedRole="staff">
             <SubAdminDashboard />
           </ProtectedRoute>
-        } />
+        } /> */}
 
       </Routes>
     </BrowserRouter>
