@@ -10,7 +10,7 @@ const Sidebar = React.memo(({ handleLogout, closeSidebar }) => {
     { label: "Home", path: "/sub-admin/dashboard" },
     { label: "OPD", path: "/sub-admin/dashboard/opd" },
     { label: "IPD", path: "/sub-admin/dashboard/ipd" },
-    // { label: "Services", path: "/sub-admin/dashboard/services" },
+    { label: "Scalp", path: "/sub-admin/dashboard/scalp"},
   ];
 
   const handleTabSelect = (path) => {

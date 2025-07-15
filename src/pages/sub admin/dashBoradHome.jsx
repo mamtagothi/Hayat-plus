@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
-import StatCard from "../components/StatCard.jsx";
-import RecentAppointmentsTable from "../components/RecentAppointmentsTable.jsx";
-import NotificationsList from "../components/NotificationsList.jsx";
+import StatCard from "../../components/StatCard.jsx";
+import RecentAppointmentsTable from "../../components/RecentAppointmentsTable.jsx";
+import NotificationsList from "../../components/NotificationsList.jsx";
 
 export default function DashboardHome() {
   const stats = useMemo(() => [

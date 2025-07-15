@@ -5,10 +5,10 @@ import {
   FiRepeat,
   FiClipboard,
 } from "react-icons/fi";
-import Loader from "../../components/Loader";
-import useIpdVM from "../../viewmodels/sub admin/useIpdVM";
+import Loader from "../../components/Loader.jsx";
+import useIpdVM from "../../viewmodels/sub admin/useIpdVM.js";
 import { useState } from "react";
-import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
+import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm.jsx";
 import UpdateIpdForm from "../../components/subadmin/ipd/form compo to update ipd/updateIpdForm.jsx";
 import SwitchForm from "../../components/subadmin/ipd/swtich form/swtichForm.jsx";
 import DischargeForm from "../../components/subadmin/ipd/discharge form/discharge.jsx";
