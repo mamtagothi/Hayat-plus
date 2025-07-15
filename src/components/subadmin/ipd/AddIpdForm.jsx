@@ -1,6 +1,5 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
-import { apiGet } from "../../../utils/apiUtils";
 import API_ENDPOINTS from "../../../api/apiConfig";
 import InputField from "../../../components/subadmin/input.jsx";
 import { IoMdArrowRoundBack } from "react-icons/io";
@@ -18,6 +17,7 @@ import Payments from "./form compo to update ipd/payment.jsx";
 import DischargeNote from "./form compo to update ipd/dischargeNotes.jsx";
 import { useDispatch, useSelector } from "react-redux"
 import { resetPatchReqFormData } from "../../../models/sub admin/ipdSlice.js"
+import useDoctorVM from "../../../viewmodels/sub admin/useDoctorVM.js";
 
 function AddIpdForm({ onBack, readOnly, heading }) {
   const {
@@ -31,26 +31,17 @@ function AddIpdForm({ onBack, readOnly, heading }) {
     updateIpdData
   } = useIpdVM();
   const { vacantBeds, removeBed, clearForm, allBeds, updateBedStatus } = useBedVM();
+  const { allDoctor} = useDoctorVM();
   const payload = useSelector((state) => state.ipd.patchReqFormData);
   const id = useSelector((state) => state.ipd.existingData.id);
   const dispatch = useDispatch();
   
-  const [doctors, setDoctors] = useState([]);
   const [showBedForm, setShowBedForm] = useState(false);
 
   const onClose = () => {
     setShowBedForm(false);
     clearForm();
   };
-
-  useEffect(() => {
-    const fetchDoctors = async () => {
-      const res = await apiGet(API_ENDPOINTS.DOCTORS);
-      setDoctors(res.data || []);
-    };
-
-    fetchDoctors();
-  }, []);
 
   const handleSubmit = (e) => {
   e.preventDefault();
@@ -193,7 +184,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 disabled={readOnly}
               >
                 <option value="">Select a doctor</option>
-                {doctors.map((doc) => (
+                {allDoctor.map((doc) => (
                   <option key={doc.id} value={doc.id}>
                     {doc.doctor_name}
                   </option>

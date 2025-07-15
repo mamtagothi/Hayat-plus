@@ -3,11 +3,11 @@ import Sidebar from "../../components/subadmin/slidebar";
 import Header from "../../components/Header";
 import OPD from "../../pages/sub admin/opd.jsx";
 import Ipd from "../../pages/sub admin/ipd.jsx";
-import ServicesList from "../super-admin/ServicesList";
 import OPDForm from "../super-admin/OPDForm";
 import DashboardHome from "../../pages/sub admin/dashBoradHome.jsx"; // create this component separately (step 2)
 import { useState } from "react";
 import { useAuthVM } from "../../viewmodels/useAuthVM";
+import Scalp from "../../pages/sub admin/scalp.jsx";
 
 export default function SubAdminDashboard() {
   const { doctorId } = useParams();
@@ -48,7 +48,7 @@ export default function SubAdminDashboard() {
               <Route path="/" element={<DashboardHome />} />
               <Route path="opd" element={<OPD />} />
               <Route path="ipd" element={<Ipd />} />
-              <Route path="scalp" element={<ServicesList />} />
+              <Route path="scalp" element={<Scalp />} />
             </Routes>
           )}
         </div>
