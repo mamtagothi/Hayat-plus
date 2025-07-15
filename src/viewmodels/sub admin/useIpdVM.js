@@ -15,7 +15,11 @@ import {
 function useIpdVM() {
   const dispatch = useDispatch();
   const status = useSelector(selectIpdStatus);
-  const patients = useSelector((state) => state.ipd.items);
+  const patientsData = useSelector((state) => state.ipd.items);
+
+  const patients = patientsData.filter((patient) => patient.datetime_discharge === null && patient.dd_note === null );
+
+  console.log(patients)
   const patchReqFormData = useSelector((state) => state.ipd.patchReqFormData )
 
   const formData = useSelector((state) => state.ipd.formData);

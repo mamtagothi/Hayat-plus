@@ -140,7 +140,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                   <option value="">Select a bed</option>
                   {(readOnly ? allBeds : vacantBeds).map((bed) => (
                     <option key={bed.id} value={bed.id}>
-                      {bed.name}
+                      {bed.name} {bed.bed_number}
                     </option>
                   ))}
                 </select>
@@ -276,7 +276,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 <DailyTreatment />
                 <GivenMedicine />
                 <Payments />
-                <DischargeNote />
+                {/* <DischargeNote /> */}
               </>
             )}
 

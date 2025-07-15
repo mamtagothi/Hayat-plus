@@ -11,12 +11,16 @@ import { useState } from "react";
 import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm";
 import UpdateIpdForm from "../../components/subadmin/ipd/form compo to update ipd/updateIpdForm.jsx";
 import SwitchForm from "../../components/subadmin/ipd/swtich form/swtichForm.jsx";
+import DischargeForm from "../../components/subadmin/ipd/discharge form/discharge.jsx";
+import useBedVM from "../../viewmodels/sub admin/useBedVM.js";
 
 const Ipd = () => {
   const { patients, loading, error, handleDelete, clearFormData } = useIpdVM();
+  const { updateBedStatus } = useBedVM();
   const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
   const [toggleSwitchBed, setToggleSwitchBed] = useState(false);
+  const [toggleDischargeForm, setToggleDischargeForm] = useState(false);
 
   const onBack = () => {
     setActiveView("list");
@@ -30,7 +34,8 @@ const Ipd = () => {
   if (activeView === "add") return <AddIpdForm onBack={onBack} heading="Add IPD" />;
   if (activeView === "update") return <UpdateIpdForm patient={selectedPatient} onBack={onBack} />;
 
-  return (<>    
+  return (<>
+  {toggleDischargeForm && <DischargeForm patient={selectedPatient} setToggleDischargeForm={setToggleDischargeForm}/>}
   {toggleSwitchBed && <SwitchForm onBack={onBack} patient={selectedPatient} setToggleSwitchBed={setToggleSwitchBed}/>}
   <div className="p-4 h-[calc(100vh-120px)] overflow-auto">
       <div className="max-w-7xl mx-auto">
@@ -73,7 +78,7 @@ const Ipd = () => {
                 {patients.map((patient, index) => (
                   <tr key={patient.id || index} className="hover:bg-gray-50">
                     <td className="px-4 py-3">{index + 1}</td>
-                    <td className="px-4 py-3">{patient.sr_no || "N/A"}</td>
+                    <td className="px-4 py-3">{patient.id || "N/A"}</td>
                     <td className="px-4 py-3">
                       {patient.bed_data?.name || "N/A"}
                     </td>
@@ -104,6 +109,10 @@ const Ipd = () => {
                         <button
                           className="bg-green-600 hover:bg-green-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Discharged"
+                          onClick={() => {
+                            setToggleDischargeForm(true);
+                            setSelectedPatient(patient);
+                          }}
                         >
                           <FiArrowRightCircle className="text-sm" />
                           <span className="hidden sm:inline">Discharged</span>
@@ -130,7 +139,7 @@ const Ipd = () => {
                         <button
                           className="bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                           title="Delete"
-                          onClick={() => handleDelete(patient.id)}
+                          onClick={() => {handleDelete(patient.id); updateBedStatus({id: patient.bed_data.id, data: {status: "vacant"}})} }
                         >
                           <FiTrash2 className="text-sm" />
                           <span className="hidden sm:inline">Delete</span>
