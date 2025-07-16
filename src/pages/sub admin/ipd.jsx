@@ -15,7 +15,7 @@ import DischargeForm from "../../components/subadmin/ipd/discharge form/discharg
 import useBedVM from "../../viewmodels/sub admin/useBedVM.js";
 
 const Ipd = () => {
-  const { patients, loading, error, handleDelete, clearFormData } = useIpdVM();
+  const { patients, loading, error, handleDelete, clearFormData, updateIpdData } = useIpdVM();
   const { updateBedStatus } = useBedVM();
   const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
@@ -35,7 +35,56 @@ const Ipd = () => {
   if (activeView === "update") return <UpdateIpdForm patient={selectedPatient} onBack={onBack} />;
 
   return (<>
-  {toggleDischargeForm && <DischargeForm patient={selectedPatient} setToggleDischargeForm={setToggleDischargeForm}/>}
+  {toggleDischargeForm && <DischargeForm
+  title="Discharge Patient"
+  onClose={() => setToggleDischargeForm(false)}
+  fields={[
+    {
+      label: "Patient ID",
+      name: "patientId",
+      type: "number",
+      defaultValue: selectedPatient?.id,
+      required: true,
+      inputMode: "numeric",
+    },
+    {
+      label: "Discharge Date & Time",
+      name: "dischargeDateTime",
+      type: "datetime-local",
+      required: true,
+    },
+    {
+      label: "Discharge Note",
+      name: "dischargeNote",
+      type: "text",
+      placeholder: "Enter discharge notes...",
+      required: true,
+    },
+  ]}
+  onSubmit={async (form) => {
+    if (Number(form.patientId) !== selectedPatient.id) {
+      alert("Incorrect Patient ID!");
+      return;
+    }
+
+    await updateIpdData({
+      id: selectedPatient.id,
+      data: {
+        datetime_discharge: form.dischargeDateTime,
+        dd_note: form.dischargeNote,
+      },
+    });
+
+    await updateBedStatus({
+      id: selectedPatient.bed_data.id,
+      data: { status: "vacant" },
+    });
+
+    setToggleDischargeForm(false);
+  }}
+/>
+}
+  {/* {toggleDischargeForm && <DischargeForm patient={selectedPatient} setToggleDischargeForm={setToggleDischargeForm}/>} */}
   {toggleSwitchBed && <SwitchForm onBack={onBack} patient={selectedPatient} setToggleSwitchBed={setToggleSwitchBed}/>}
   <div className="p-4 h-[calc(100vh-120px)] overflow-auto">
       <div className="max-w-7xl mx-auto">

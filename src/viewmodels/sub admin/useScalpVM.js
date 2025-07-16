@@ -1,5 +1,5 @@
 import { useSelector, useDispatch } from "react-redux";
-import { selectAllScalp, selectScalpStatus, fetchScalp, updateFormField, createScalp } from "../../models/sub admin/scalpSlice";
+import { selectAllScalp, selectScalpStatus, fetchScalp, updateFormField, createScalp, updateScalp } from "../../models/sub admin/scalpSlice";
 import { useEffect } from "react";
 
 function useScalpVM () {
@@ -8,7 +8,9 @@ function useScalpVM () {
 
     const status = useSelector(selectScalpStatus);
 
-    const allScalpData = useSelector(selectAllScalp);
+    const ScalpData = useSelector(selectAllScalp);
+
+    const allScalpData = ScalpData.filter((data) => data.fees === 0 && data.datetime_discharge === null);
 
     useEffect(() => {
         if(status === "idle") {
@@ -26,12 +28,17 @@ function useScalpVM () {
        return dispatch(createScalp(data))
     }
 
+    const updateScalpData = (id, data) => {
+        return dispatch(updateScalp({id, data}));
+    }
+
     return {
         allScalpData,
         loading: status === "loading",
         handleFormChange,
         formData,
-        createScalpData
+        createScalpData,
+        updateScalpData
     };
 }
 
