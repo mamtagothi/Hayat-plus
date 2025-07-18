@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AiFillPrinter } from "react-icons/ai";
 import { useOpdViewModel } from "../../viewmodels/sub admin/useOpdVM";
 import Loader from "../../components/Loader";
@@ -6,11 +6,25 @@ import AddOpdForm from "../../components/subadmin/opd/AddOpdForm";
 import ViewOpdDetails from "../../components/subadmin/opd/ViewOpdDetails";
 import PrintPrescription from "../../components/subadmin/opd/PrintPrescription";
 import PrintReceipt from "../../components/subadmin/opd/PrintReceipt";
+import { format, addDays, subDays, isSameDay } from "date-fns";
 
 const Opd = () => {
   const { patients, error, isLoading, isError } = useOpdViewModel();
-  const [activeView, setActiveView] = useState("list"); // 'list', 'add', 'view', 'prescription', 'receipt'
+  const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
+
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [filteredPatients, setFilteredPatients] = useState([]);
+
+  useEffect(() => {
+    const filtered = patients.filter((p) =>
+      isSameDay(new Date(p.date), currentDate)
+    );
+    setFilteredPatients(filtered);
+  }, [patients, currentDate]);
+
+  const handlePrevDate = () => setCurrentDate((prev) => subDays(prev, 1));
+  const handleNextDate = () => setCurrentDate((prev) => addDays(prev, 1));
 
   const handleViewChange = (view, patient = null) => {
     setSelectedPatient(patient);
@@ -50,12 +64,38 @@ const Opd = () => {
       />
     );
 
-  // Main OPD list view
   return (
     <div className="p-4 h-[calc(100vh-120px)]">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-4">
           <h4 className="text-2xl font-bold text-gray-800">Patient Records</h4>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handlePrevDate}
+                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+              >
+                Previous
+              </button>
+              <span className="text-gray-800 font-semibold text-lg px-2">
+                {format(currentDate, "dd MMM yyyy")}
+              </span>
+              <button
+                onClick={handleNextDate}
+                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+              >
+                Next
+              </button>
+            </div>
+
+            <div className="text-gray-700 text-sm sm:text-base font-medium">
+              Total Patients:{" "}
+              <span className="text-blue-600 font-semibold">
+                {patients?.length}
+              </span>
+            </div>
+          </div>
+
           <button
             className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow"
             onClick={() => handleViewChange("add")}
@@ -64,8 +104,10 @@ const Opd = () => {
           </button>
         </div>
 
-        {patients.length === 0 ? (
-          <p className="text-gray-500">No patients found.</p>
+        {filteredPatients.length === 0 ? (
+          <div className="bg-gray-50 rounded-lg p-8 text-center">
+            <p className="text-gray-500 text-lg">No patients found</p>
+          </div>
         ) : (
           <div className="overflow-x-auto shadow rounded-lg">
             <table className="min-w-full divide-y divide-gray-200 text-sm">
@@ -83,15 +125,26 @@ const Opd = () => {
                 </tr>
               </thead>
               <tbody className="bg-white divide-y divide-gray-200">
-                {patients.map((patient, index) => (
+                {filteredPatients.map((patient, index) => (
                   <tr key={patient.id || index} className="hover:bg-gray-50">
                     <td className="px-4 py-3">{index + 1}</td>
                     <td className="px-4 py-3">
-                      {patient.patient_name || "N/A"}
+                      {(patient.patient_name &&
+                        patient.patient_name
+                          .split(" ")
+                          .map(
+                            (word) =>
+                              word.charAt(0).toUpperCase() +
+                              word.slice(1).toLowerCase()
+                          )
+                          .join(" ")) ||
+                        "N/A"}
                     </td>
+
                     <td className="px-4 py-3">{patient.address || "N/A"}</td>
                     <td className="px-4 py-3">
-                      {patient.date?.split(/[T ]/)[0] || "N/A"}
+                      {/* {patient.date?.split(/[T ]/)[0] || "N/A"} */}
+                      {patient.date?.replace("T", " ") || "N/A"}
                     </td>
                     <td className="px-4 py-3">{patient.sr_no || "N/A"}</td>
                     <td className="px-4 py-3">{patient.age || "N/A"}</td>
@@ -104,23 +157,23 @@ const Opd = () => {
                         className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
                         onClick={() => handleViewChange("view", patient)}
                       >
-                        View OPD
+                        Update OPD
                       </button>
                       <button
                         className="bg-yellow-500 hover:bg-yellow-600 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
+                        onClick={() => handleViewChange("receipt", patient)}
+                      >
+                        <AiFillPrinter className="inline-block text-xl mr-1" />{" "}
+                        Print Receipt
+                      </button>
+                      <button
+                        className="bg-blue-600 hover:bg-blue-700 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
                         onClick={() =>
                           handleViewChange("prescription", patient)
                         }
                       >
                         <AiFillPrinter className="inline-block text-xl mr-1" />{" "}
                         Prescription
-                      </button>
-                      <button
-                        className="bg-indigo-600 hover:bg-indigo-700 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
-                        onClick={() => handleViewChange("receipt", patient)}
-                      >
-                        <AiFillPrinter className="inline-block text-xl mr-1" />{" "}
-                        Print Receipt
                       </button>
                     </td>
                   </tr>

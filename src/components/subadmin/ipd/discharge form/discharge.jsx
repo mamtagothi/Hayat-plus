@@ -5,8 +5,8 @@ import { IoMdArrowRoundBack } from "react-icons/io";
 const DischargeForm = ({
   title = "Discharge Patient",
   fields = [],
-  onSubmit, // (form) => {}
-  onClose,  // () => {}
+  onSubmit,
+  onClose,  
 }) => {
   const initialState = fields.reduce((acc, field) => {
     acc[field.name] = field.defaultValue || "";
