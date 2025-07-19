@@ -49,20 +49,19 @@ const Ipd = () => {
   const handlePrevDate = () => setCurrentDate((prev) => subDays(prev, 1));
   const handleNextDate = () => setCurrentDate((prev) => addDays(prev, 1));
 
+  // Filter by search query
+  const searchedPatients = useMemo(() => {
+    if (!searchQuery.trim()) return filteredPatients;
 
-// Filter by search query
-const searchedPatients = useMemo(() => {
-  if (!searchQuery.trim()) return filteredPatients;
+    const lowerQuery = searchQuery.toLowerCase();
 
-  const lowerQuery = searchQuery.toLowerCase();
-
-  return filteredPatients.filter((p) => {
-    const nameMatch = p.patient_name?.toLowerCase().includes(lowerQuery);
-    const idMatch = p.id?.toString().includes(lowerQuery);
-    const mobileMatch = p.mobile?.toString().includes(lowerQuery);
-    return nameMatch || idMatch || mobileMatch;
-  });
-}, [searchQuery, filteredPatients]);
+    return filteredPatients.filter((p) => {
+      const nameMatch = p.patient_name?.toLowerCase().includes(lowerQuery);
+      const idMatch = p.id?.toString().includes(lowerQuery);
+      const mobileMatch = p.mobile?.toString().includes(lowerQuery);
+      return nameMatch || idMatch || mobileMatch;
+    });
+  }, [searchQuery, filteredPatients]);
 
   const handleSearch = (query) => {
     setSearchQuery(query);
@@ -149,23 +148,32 @@ const searchedPatients = useMemo(() => {
               onChange={(e) => handleSearch(e.target.value)}
               className="w-full sm:w-80 px-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
             />
-            <div className="flex items-center gap-3">
-                          <button
-                            onClick={handlePrevDate}
-                            className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
-                          >
-                            Previous
-                          </button>
-                          <span className="text-gray-800 font-semibold text-lg px-2">
-                            {format(currentDate, "dd MMM yyyy")}
-                          </span>
-                          <button
-                            onClick={handleNextDate}
-                            className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
-                          >
-                            Next
-                          </button>
-                        </div>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={handlePrevDate}
+                  className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+                >
+                  Previous
+                </button>
+                <span className="text-gray-800 font-semibold text-lg px-2">
+                  {format(currentDate, "dd MMM yyyy")}
+                </span>
+                <button
+                  onClick={handleNextDate}
+                  className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+                >
+                  Next
+                </button>
+              </div>
+
+              <div className="text-gray-700 text-sm sm:text-base font-medium">
+                Total Patients:{" "}
+                <span className="text-blue-600 font-semibold">
+                  {patients?.length}
+                </span>
+              </div>
+            </div>
             <button
               className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
               onClick={() => {
