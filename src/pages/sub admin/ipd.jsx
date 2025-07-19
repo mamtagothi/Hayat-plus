@@ -14,6 +14,7 @@ import SwitchForm from "../../components/subadmin/ipd/swtich form/swtichForm.jsx
 import DischargeForm from "../../components/subadmin/ipd/discharge form/discharge.jsx";
 import useBedVM from "../../viewmodels/sub admin/useBedVM.js";
 import { addDays, format, isSameDay, subDays } from "date-fns";
+import { AiOutlineSearch } from "react-icons/ai";
 
 const Ipd = () => {
   const {
@@ -142,12 +143,15 @@ const Ipd = () => {
             <h2 className="text-2xl font-bold text-gray-800">
               IPD Patient Records
             </h2>
-            <input
-              type="text"
-              placeholder="Search by name, ID, or mobile"
-              onChange={(e) => handleSearch(e.target.value)}
-              className="w-full sm:w-80 px-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
-            />
+            <div className="relative w-full sm:w-80">
+              <AiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg" />
+              <input
+                type="text"
+                placeholder="Search by name, ID, or mobile"
+                onChange={(e) => handleSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
+              />
+            </div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
               <div className="flex items-center gap-3">
                 <button
