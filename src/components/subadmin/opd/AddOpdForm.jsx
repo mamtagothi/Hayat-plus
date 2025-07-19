@@ -3,8 +3,9 @@ import { AiOutlinePlus, AiOutlineDelete } from "react-icons/ai";
 import { useOpdViewModel } from "../../../viewmodels/sub admin/useOpdVM";
 import Loader from "../../Loader";
 import InputField from "../input";
-import axios from "axios";
 import { IoMdArrowRoundBack } from "react-icons/io";
+import useMedicineVM from "../../../viewmodels/sub admin/useMedicineVM.js";
+import useComplaintVM from "../../../viewmodels/sub admin/useComplaintVM.js"
 import { addDays, addMonths, addWeeks, format } from "date-fns";
 
 const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
@@ -21,6 +22,9 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setAddedServices,
     updateExistingOpd,
   } = useOpdViewModel();
+
+  const { allMedicine, createNewMedicine } = useMedicineVM();
+  const { allComplaints, createNewComplaint } = useComplaintVM();
 
   const [form, setForm] = useState({
     sr_no: "",
@@ -94,7 +98,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           name: c.complaints_data.name,
           duration: c.duration,
         }));
-        setAllComplaints(flatComplaints);
+        setSelectedComplaints(flatComplaints);
       }
 
       setVitals(patient?.vitals || {});
@@ -108,7 +112,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           quantity: item.quantity,
           doses: item.doses,
         }));
-        setAllMedicine(flattened || []);
+        setSelectedMedicine(flattened || []);
       }
 
       setAllDietSuggestions(suggested_diet || []);
@@ -143,13 +147,16 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
   // Complaints
   const [chiefComplaints, setChiefComplaints] = useState([]);
-  const [allComplaints, setAllComplaints] = useState([]);
+  const [selectedComplaints, setSelectedComplaints] = useState([]);
   console.log(patient, chiefComplaints);
-  const [complaintSuggestions, setComplaintSuggestions] = useState([]);
 
   const [givenMedicine, setGivenMedicine] = useState([]);
-  const [allMedicine, setAllMedicine] = useState([]);
-  const [medicineSuggestions, setMedicineSuggestions] = useState([]);
+
+  const [selectedMedicine, setSelectedMedicine] = useState([]);
+
+  const handleRemoveMedicine = (index) => {
+    setSelectedMedicine((prev) => prev.filter((_, i) => i !== index));
+  };
 
   const [examination, setExamination] = useState({});
 
@@ -158,55 +165,52 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setExamination((prev) => ({ ...prev, [name]: value }));
   };
 
-  useEffect(() => {
-    axios
-      .get(`https://hayatplus.pythonanywhere.com/complaint/`)
-      .then((res) => setComplaintSuggestions(res.data.data));
-
-    axios.get(`https://hayatplus.pythonanywhere.com/medicine/`).then((res) => {
-      setMedicineSuggestions(res.data.data);
-    });
-  }, []);
-
   const handleComplaintInput = async (e) => {
     const value = e.target.value;
     setForm((prev) => ({ ...prev, complaintInput: value }));
   };
 
-  const handleAddComplaint = () => {
-    const selected = complaintSuggestions.find(
-      (c) => c.name === form.complaintInput
-    );
+  const handleAddComplaint = async () => {
+  let selected = allComplaints.find(
+    (c) => c.name === form.complaintInput
+  );
 
-    if (selected && form.complaintDuration) {
-      setChiefComplaints((prev) => [
-        ...prev,
-        {
-          id: selected.id,
-          name: selected.name,
-          duration: form.complaintDuration,
-        },
-      ]);
-      setAllComplaints((prev) => [
-        ...prev,
-        {
-          id: selected.id,
-          name: selected.name,
-          duration: form.complaintDuration,
-        },
-      ]);
-      setForm((prev) => ({
-        ...prev,
-        complaintInput: "",
-        complaintDuration: "",
-      }));
-    } else {
-      alert("Please select a valid complaint and duration.");
+  if (!selected) {
+    try {
+      const response = await createNewComplaint({ name: form.complaintInput });
+      
+      // Assuming the response contains the newly created complaint object
+      selected = response?.data || { name: form.complaintInput }; // fallback if needed
+
+      // Optionally update allComplaints here, if needed
+      // setAllComplaints(prev => [...prev, selected]);
+    } catch (error) {
+      console.error("Failed to create complaint:", error);
+      return; // stop execution if creation fails
     }
-  };
+  }
+
+  if (selected && form.complaintDuration) {
+    const complaintData = {
+      id: selected.id,
+      name: selected.name,
+      duration: form.complaintDuration,
+    };
+
+    setSelectedComplaints((prev) => [...prev, complaintData]);
+    setChiefComplaints((prev) => [...prev, complaintData]);
+    setForm((prev) => ({
+      ...prev,
+      complaintInput: "",
+      complaintDuration: "",
+    }));
+  } else {
+    // alert("Please select a valid complaint and duration.");
+  }
+};
 
   const handleRemoveComplaint = (index) => {
-    setChiefComplaints((prev) => prev.filter((_, i) => i !== index));
+    setSelectedComplaints((prev) => prev.filter((_, i) => i !== index));
   };
 
   const [vitals, setVitals] = useState({});
@@ -221,28 +225,41 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setForm((prev) => ({ ...prev, medicineInput: value }));
   };
 
-  const handleAddMedicine = () => {
-    const selected = medicineSuggestions.find(
+  const handleAddMedicine = async () => {
+    let selected = allMedicine.find(
       (m) => m.medicine_name === form.medicineInput
     );
 
-    console.log("Selected medicine:", selected);
+      if (!selected) {
+    try {
+      const response = await createNewMedicine({ medicine_name: form.medicineInput });
+      
+      selected = response?.data || { name: form.medicineInput }; // fallback if needed
+
+      console.log(selected, "from which i render list")
+
+    } catch (error) {
+      console.error("Failed to create complaint:", error);
+      return; // stop execution if creation fails
+    }
+  }
+
     if (selected && form.medicineQty && form.medicineDose) {
       setGivenMedicine((prev) => [
         ...prev,
         {
           id: selected.id,
-          name: selected.medicine_name,
+          name: selected.medicine_name || selected.name,
           quantity: form.medicineQty,
           doses: form.medicineDose,
         },
       ]);
 
-      setAllMedicine((prev) => [
+      setSelectedMedicine((prev) => [
         ...prev,
         {
           id: selected.id,
-          name: selected.medicine_name,
+          name: selected.medicine_name || selected.name,
           quantity: form.medicineQty,
           doses: form.medicineDose,
         },
@@ -255,13 +272,11 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         medicineDose: "",
       }));
     } else {
-      alert("Please complete medicine, quantity, and dose.");
+      // alert("Please complete medicine, quantity, and dose.");
     }
   };
 
-  const handleRemoveMedicine = (index) => {
-    setGivenMedicine((prev) => prev.filter((_, i) => i !== index));
-  };
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -619,7 +634,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     list="complaintSuggestions"
                   />
                   <datalist id="complaintSuggestions">
-                    {complaintSuggestions.map((c) => (
+                    {allComplaints.map((c) => (
                       <option key={c.id} value={c.name} />
                     ))}
                   </datalist>
@@ -650,7 +665,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 </div>
 
                 <ul className="divide-y border rounded-md overflow-hidden">
-                  {allComplaints.map((c, index) => (
+                  {selectedComplaints.map((c, index) => (
                     <li
                       key={index}
                       className="grid grid-cols-3 items-center p-3 bg-white hover:bg-gray-50 transition"
@@ -665,8 +680,9 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
                       {/* Delete button (right-aligned) */}
                       <button
+                      type="button"
                         onClick={() => handleRemoveComplaint(index)}
-                        className="text-red-500 hover:text-red-600 justify-self-end"
+                        className="text-red-500 hover:text-red-600 justify-self-end cursor-pointer"
                       >
                         <AiOutlineDelete />
                       </button>
@@ -674,15 +690,6 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   ))}
                 </ul>
               </div>
-              {/* {["BP", "PR", "SPO", "Sugar"].map((vital) => (
-                    <InputField
-                      key={vital}
-                      name={vital}
-                      value={vitals[vital] || ""}
-                      onChange={handleVitalsChange}
-                      placeholder={vital}
-                    />
-                  ))} */}
               {/* Vitals */}
               <div className="mt-8">
                 <h4 className="font-semibold text-gray-700 mb-4">Vitals</h4>
@@ -767,7 +774,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     list="medicineSuggestions"
                   />
                   <datalist id="medicineSuggestions">
-                    {medicineSuggestions.map((m) => (
+                    {allMedicine.map((m) => (
                       <option key={m.id} value={m.medicine_name} />
                     ))}
                   </datalist>
@@ -797,7 +804,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 </div>
 
                 <ul className="divide-y border rounded-md overflow-hidden">
-                  {allMedicine.map((m, index) => (
+                  {selectedMedicine.map((m, index) => (
                     <li
                       key={index}
                       className="grid grid-cols-[2fr_1fr_1fr_auto] items-center p-3 bg-white hover:bg-gray-50 transition"
@@ -818,6 +825,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       {/* Delete Button (right aligned) */}
                       <button
                         onClick={() => handleRemoveMedicine(index)}
+                        type="button"
                         className="text-red-500 hover:text-red-600 justify-self-end"
                       >
                         <AiOutlineDelete />

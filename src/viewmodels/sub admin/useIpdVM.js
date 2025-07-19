@@ -19,8 +19,13 @@ function useIpdVM() {
 
   const patients = patientsData.filter((patient) => patient.datetime_discharge === null && patient.dd_note === null );
 
-  console.log(patients)
-  const patchReqFormData = useSelector((state) => state.ipd.patchReqFormData )
+  useEffect(() => {
+    if (status === "idle") {
+      dispatch(fetchIpd());
+    }
+  }, [status, dispatch]);
+
+  const patchReqFormData = useSelector((state) => state.ipd.patchReqFormData)
 
   const formData = useSelector((state) => state.ipd.formData);
 
@@ -49,11 +54,7 @@ function useIpdVM() {
     }
   };
 
-  useEffect(() => {
-    if (status === "idle") {
-      dispatch(fetchIpd());
-    }
-  }, [status, dispatch]);
+
 
   const inputFieldsForNameAgeDataTime = [
     {

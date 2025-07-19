@@ -16,11 +16,14 @@ const Opd = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [filteredPatients, setFilteredPatients] = useState([]);
 
+  const [dateFilteredPatients, setDateFilteredPatients] = useState([]);
+
   useEffect(() => {
     const filtered = patients.filter((p) =>
       isSameDay(new Date(p.date), currentDate)
     );
-    setFilteredPatients(filtered);
+    setDateFilteredPatients(filtered);
+    setFilteredPatients(filtered); // initial table display
   }, [patients, currentDate]);
 
   const handlePrevDate = () => setCurrentDate((prev) => subDays(prev, 1));
@@ -64,11 +67,36 @@ const Opd = () => {
       />
     );
 
+  const handleSearch = (query) => {
+    const lowerQuery = query.toLowerCase();
+
+    if (!query) {
+      // If search input is cleared, reset to date-filtered list
+      setFilteredPatients(dateFilteredPatients);
+      return;
+    }
+
+    const searched = dateFilteredPatients.filter(
+      (p) =>
+        p.patient_name.toLowerCase().includes(lowerQuery) ||
+        p.address.toLowerCase().includes(lowerQuery) ||
+        p.sr_no.toLowerCase().includes(lowerQuery)
+    );
+
+    setFilteredPatients(searched);
+  };
+
   return (
     <div className="p-4 h-[calc(100vh-120px)]">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-4">
-          <h4 className="text-2xl font-bold text-gray-800">Patient Records</h4>
+          <h4 className="text-xl font-bold text-gray-800">Patient Records</h4>
+          <input
+            type="text"
+            placeholder="Search by name, address, or ID"
+            onChange={(e) => handleSearch(e.target.value)}
+            className="w-full sm:w-80 px-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
+          />
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
             <div className="flex items-center gap-3">
               <button

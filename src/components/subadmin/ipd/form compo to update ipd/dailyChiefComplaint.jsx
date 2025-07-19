@@ -13,7 +13,7 @@ const ChiefComplaintsInput = () => {
     removeToArray,
   } = useIpdVM();
 
-  const { allComplaints } = useComplaintVM();
+  const { allComplaints, createNewComplaint } = useComplaintVM();
 
   const [error, setError] = useState("");
 
@@ -43,8 +43,20 @@ const ChiefComplaintsInput = () => {
   const [selectedComplaint, setSelectedComplaint] = useState("");
   const { allStaff } = useStaffVM();
 
-  const handleAddComplaint = () => {
-    const matched = allComplaints.find((c) => c.name === selectedComplaint);
+  const handleAddComplaint = async () => {
+    let matched = allComplaints.find((c) => c.name === selectedComplaint);
+
+    if (!matched) {
+      try {
+        matched = await createNewComplaint({ name: selectedComplaint });
+
+        if (matched) {
+          matched = matched.payload;
+        }
+      } catch (error) {
+        console.log("getting error in creating new complaint :", error);
+      }
+    }
 
     if (!duration || !matched || !selectedStaff || !condition) {
       setError(
@@ -52,10 +64,11 @@ const ChiefComplaintsInput = () => {
       );
 
       setTimeout(() => {
-        setError("")
-      }, 2000)
+        setError("");
+      }, 2000);
       return;
     }
+
     setError("");
     const newEntry = {
       duration,

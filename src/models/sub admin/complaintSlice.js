@@ -48,11 +48,8 @@ export const {
 
 // Export selectors
 export const selectAllComplaint = state => state.complaint.items;
-// export const selectDoctorById = (state, doctorId) => 
-//   state.doctors.items.find(doctor => doctor.id === doctorId);
 export const selectComplaintStatus = state => state.complaint.status;
 export const selectComplaintError = state => state.complaint.error;
-// export const selectCurrentDoctor = state => state.doctors.currentItem;
 
 
 export default complaintSlice.reducer;

@@ -7,7 +7,7 @@ import InputField from "../../../../components/subadmin/input";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
 
 const GivenMedicine = () => {
-  const { allMedicine } = useMedicineVM();
+  const { allMedicine, createNewMedicine } = useMedicineVM();
   const { addToArray, removeToArray } = useIpdVM();
 
   const givenMedicines = useSelector(
@@ -26,27 +26,36 @@ const GivenMedicine = () => {
     doses: "",
   });
 
-    const [error, setError] = useState("");
+  const [error, setError] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleAdd = () => {
-    const selectedMedicine = allMedicine.find(
+  const handleAdd = async () => {
+    let selectedMedicine = allMedicine.find(
       (m) => m.medicine_name === form.medicineInput
     );
+
+    if (!selectedMedicine) {
+      try {
+        const res = await createNewMedicine({
+          medicine_name: form.medicineInput,
+        });
+        selectedMedicine = res.payload;
+      } catch (error) {
+        console.error("getting issue to create medicine", error);
+      }
+    }
     if (!selectedMedicine || !form.quantity || !form.doses) {
-            setError(
-        "Please fill all the fields correctly before adding."
-      );
+      setError("Please fill all the fields correctly before adding.");
 
       setTimeout(() => {
-        setError("")
-      }, 2000)
+        setError("");
+      }, 2000);
       return;
-    } 
+    }
 
     const newEntry = {
       medicine_data: selectedMedicine.id,
@@ -137,7 +146,7 @@ const GivenMedicine = () => {
           </div>
         </div>
 
-                {error && (
+        {error && (
           <p className="text-red-600 font-medium text-sm md:col-span-5">
             {error}
           </p>

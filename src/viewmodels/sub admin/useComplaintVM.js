@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { selectAllComplaint, selectComplaintStatus, fetchComplaint } from "../../models/sub admin/complaintSlice";
+import { selectAllComplaint, selectComplaintStatus, fetchComplaint, createComplaint } from "../../models/sub admin/complaintSlice";
 import { useSelector, useDispatch } from "react-redux";
 
 
@@ -14,9 +14,14 @@ const useComplaintVM = () => {
             dispatch(fetchComplaint());
         }
     }, [dispatch, status])
+
+    const createNewComplaint = async (data) => {
+        return dispatch(createComplaint(data));
+    }
     
     return({
-        allComplaints
+        allComplaints,
+        createNewComplaint
     })
 }
 

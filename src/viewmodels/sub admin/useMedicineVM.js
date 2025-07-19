@@ -1,5 +1,5 @@
 import { useSelector, useDispatch } from "react-redux";
-import { selectAllMedicine, selectMedicineStatus, fetchMedicine } from "../../models/sub admin/medicineSlice";
+import { selectAllMedicine, selectMedicineStatus, fetchMedicine, createMedicine } from "../../models/sub admin/medicineSlice";
 import { useEffect } from "react";
 
 function useMedicineVM () {
@@ -14,8 +14,13 @@ function useMedicineVM () {
         }
     }, [dispatch, status])
 
+    const createNewMedicine = async (data) => {
+       return dispatch(createMedicine(data))
+    }
+
     return {
-        allMedicine
+        allMedicine,
+        createNewMedicine
     };
 }
 
