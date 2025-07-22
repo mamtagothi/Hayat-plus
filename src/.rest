@@ -10,17 +10,17 @@
 
 
 
-# DELETE https://hayatplus.pythonanywhere.com/ipd/130/
+# DELETE https://hayatplus.pythonanywhere.com/opd/102/
 
 
-PATCH https://hayatplus.pythonanywhere.com/ipd/148/
-Content-Type: application/json
+# PATCH https://hayatplus.pythonanywhere.com/ipd/148/
+# Content-Type: application/json
 
-{
-  "past_historys": [
-    {
-      "duration": "3 days",
-      "past_history_data": 1
-    }
-  ]
-}
+# {
+#   "past_historys": [
+#     {
+#       "duration": "3 days",
+#       "past_history_data": 1
+#     }
+#   ]
+# }

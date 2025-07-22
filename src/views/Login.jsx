@@ -32,17 +32,30 @@
 
 import { useAuthVM } from "../viewmodels/useAuthVM";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Login() {
   const [form, setForm] = useState({ email: "", password: "", type: null });
+  const [error, setError] = useState(null);
   const navigate = useNavigate();
-  const { loading, error, login } = useAuthVM();
+  const { loading, login } = useAuthVM();
+
+    useEffect(() => {
+    const token = localStorage.getItem("accessToken");
+    const role = localStorage.getItem("userRole");
+
+    if (token && role === "superadmin") {
+      navigate("/super-admin/dashboard");
+    } else if (token && role === "staff") {
+      navigate("/sub-admin/dashboard");
+    }
+  }, []);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const res = await login(form);
-    if (res.meta.requestStatus === "fulfilled") {
+    console.log(res, 'user sign in');
+    if (res.payload.status === "success") {
       const { type } = res.payload.data;
       const { token } = res.payload;
 
@@ -56,9 +69,14 @@ export default function Login() {
         console.log("Navigating to /sub-admin/dashboard");
         navigate("/sub-admin/dashboard");
       }
+    } else {
+      setError("wrong credential")
     }
   };
 
+  if (localStorage.getItem("accessToken")) {
+  return null;
+  }
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-lg transform transition-all hover:shadow-2xl">

@@ -226,6 +226,14 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   };
 
   const handleAddMedicine = async () => {
+
+  const dosePattern = /^\d{1,2}-\d{1,2}-\d{1,2}$/;
+
+  if (!dosePattern.test(form.medicineDose)) {
+    alert("Please enter a valid dose format (e.g., 1-0-1).");
+    return;
+  }
+
     let selected = allMedicine.find(
       (m) => m.medicine_name === form.medicineInput
     );
@@ -389,9 +397,15 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-    const calculateNextVisit = (type) => {
-    const number = parseInt(visitOffset);
-    if (isNaN(number) || number < 0) return;
+    const calculateNextVisit = (type, num) => {
+    const number = parseInt(num);
+    if (isNaN(number) || number < 0) {
+      setForm((prev) => ({
+        ...prev,
+        next_visit: null,
+      }));
+      return;
+    }
 
     let nextDate = new Date();
 
@@ -400,11 +414,10 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     else if (type === "months") nextDate = addMonths(nextDate, number);
 
     const formatted = format  (nextDate, "yyyy-MM-dd");
-
-    setForm((prev) => ({
-      ...prev,
-      next_visit: formatted,
-    }));
+          setForm((prev) => ({
+        ...prev,
+        next_visit: formatted,
+      }));
   };
 
     const [visitOffset, setVisitOffset] = useState("");
@@ -413,6 +426,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     const value = e.target.value;
     if (!value || /^[0-9\b]+$/.test(value)) {
       setVisitOffset(value);
+      calculateNextVisit("days", value);
     }
   };
 
@@ -448,8 +462,8 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               },
               {
                 name: "date",
-                placeholder: "Date",
-                type: "date",
+                placeholder: "",
+                type: "datetime-local",
               },
               {
                 name: "patient_name",
@@ -792,6 +806,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     value={form.medicineDose || ""}
                     onChange={handleChange}
                     placeholder="Doses (e.g., 0-1-0)"
+                    pattern="^\d{1,2}-\d{1,2}-\d{1,2}$"
                   />
 
                   <button
@@ -807,7 +822,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   {selectedMedicine.map((m, index) => (
                     <li
                       key={index}
-                      className="grid grid-cols-[2fr_1fr_1fr_auto] items-center p-3 bg-white hover:bg-gray-50 transition"
+                      className="grid grid-cols-[1fr_1fr_1fr_auto] items-center p-3 bg-white hover:bg-gray-50 transition"
                     >
                       {/* Medicine Name (left, truncate if too long) */}
                       <span className="text-gray-700 truncate">{m.name}</span>
@@ -819,7 +834,13 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
                       {/* Doses (centered) */}
                       <span className="text-gray-700 text-center">
-                        {m.doses}
+                        {m.doses &&
+                          (() => {
+                            const [morning, afternoon, evening] = m.doses.split("-");
+                            return `${morning} morning ${afternoon} afternoon ${evening} evening`;
+                          })()
+                        }
+
                       </span>
 
                       {/* Delete Button (right aligned) */}
@@ -903,21 +924,21 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   <div className="flex gap-3">
                     <button
                       type="button"
-                      onClick={() => calculateNextVisit("days")}
+                      onClick={() => calculateNextVisit("days", visitOffset)}
                       className="px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-600"
                     >
                       Days
                     </button>
                     <button
                       type="button"
-                      onClick={() => calculateNextVisit("weeks")}
+                      onClick={() => calculateNextVisit("weeks", visitOffset)}
                       className="px-4 py-2 rounded-md bg-green-500 text-white hover:bg-green-600"
                     >
                       Weeks
                     </button>
                     <button
                       type="button"
-                      onClick={() => calculateNextVisit("months")}
+                      onClick={() => calculateNextVisit("months", visitOffset)}
                       className="px-4 py-2 rounded-md bg-purple-500 text-white hover:bg-purple-600"
                     >
                       Months
@@ -938,7 +959,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
             </>
           )}
           {/* Advice textarea */}
-          <div className="flex flex-col">
+          {/* <div className="flex flex-col">
             <label
               htmlFor="advice"
               className="mb-1 text-sm font-medium text-gray-700"
@@ -954,7 +975,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               required
             />
-          </div>
+          </div> */}
 
           {/* Submit */}
           <div className="pt-4">

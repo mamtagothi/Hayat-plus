@@ -12,32 +12,34 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
-        
-        <Route path="/super-admin/dashboard" element={
-          <ProtectedRoute allowedRole="superadmin">
-            <SuperAdminDashboard />
-            {/* <DoctorsList /> */}
-            {/* <StaffList /> */}
-          </ProtectedRoute>
-        } />
-        
-      <Route path="/super-admin/dashboard/doctorId/:doctorId" element={
-          <ProtectedRoute allowedRole="superadmin">
-             <SuperAdminDashboard />
-          </ProtectedRoute>
-        } />
-<Route path="/sub-admin/dashboard/*" element={
-  <ProtectedRoute allowedRole="staff">
-    <SubAdminDashboard />
-  </ProtectedRoute>
-} />
 
-        {/* <Route path="/sub-admin/dashboard" element={
-          <ProtectedRoute allowedRole="staff">
-            <SubAdminDashboard />
-          </ProtectedRoute>
-        } /> */}
+        <Route
+          path="/super-admin/dashboard"
+          element={
+            <ProtectedRoute allowedRole="superadmin">
+              <SuperAdminDashboard />
+              {/* <DoctorsList /> */}
+              {/* <StaffList /> */}
+            </ProtectedRoute>
+          }
+        />
 
+        <Route
+          path="/super-admin/dashboard/doctorId/:doctorId"
+          element={
+            <ProtectedRoute allowedRole="superadmin">
+              <SuperAdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/sub-admin/dashboard/*"
+          element={
+            <ProtectedRoute allowedRole="staff">
+              <SubAdminDashboard />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </BrowserRouter>
   );
