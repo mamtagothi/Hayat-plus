@@ -11,6 +11,7 @@ const Sidebar = React.memo(({ handleLogout, closeSidebar }) => {
     { label: "OPD", path: "/sub-admin/dashboard/opd" },
     { label: "IPD", path: "/sub-admin/dashboard/ipd" },
     { label: "Scalp", path: "/sub-admin/dashboard/scalp"},
+    { label: "FC", path: "/sub-admin/dashboard/fc"},
   ];
 
   const handleTabSelect = (path) => {

@@ -2,48 +2,60 @@ import React, { useState } from "react";
 import InputField from "../../../subadmin/input.jsx"; // adjust path as needed
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
 import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
-import useHistoryVM from "../../../../viewmodels/sub admin/useHIstoryVM.js";
+import { useDispatch } from "react-redux";
 
-const PastHistoryInput = () => {
+const PastHistoryInput = ({ mode, onAddPastHistoryToFc, currentComplaints, complaintOptions, heading, removeComplaint }) => {
   const [duration, setDuration] = useState("");
   const [pastHistoryData, setPastHistoryData] = useState("");
-  const { addToArray, patchReqFormData, removeToArray, existingPastHistorys } =
-    useIpdVM();
-  const { allHistory } = useHistoryVM();
+  const { addToArray, patchReqFormData, removeToArray, existingPastHistorys } = useIpdVM();
+  // const { complaintOptions } = useHistoryVM();
   const [showExisting, setShowExisting] = useState(false);
   const [error, setError] = useState("");
+  const dispatch = useDispatch();
 
   const handleAdd = () => {
-    if (!duration || !pastHistoryData) {
-      setError(
-        "Please fill all the fields correctly before adding."
-      );
+    // Find matching item by name
+    const selected = complaintOptions.find(
+      (item) => item.name.toLowerCase() === pastHistoryData.toLowerCase()
+    );
 
+    if (!selected) {
+      setError("Invalid past history name entered");
       setTimeout(() => {
         setError("");
       }, 2000);
       return;
     }
+    if (mode === "ipd") {
+      if (!duration || !pastHistoryData) {
+        setError("Please fill all the fields correctly before adding.");
 
-    // Find matching item by name
-    const selected = allHistory.find(
-      (item) => item.name.toLowerCase() === pastHistoryData.toLowerCase()
-    );
+        setTimeout(() => {
+          setError("");
+        }, 2000);
+        return;
+      }
+      addToArray(
+        {
+          duration,
+          past_history_data: Number(selected.id), // ✅ use id, not the name
+        },
+        "past_historys"
+      );
 
-    if (!selected) {
-      console.warn("Invalid past history name entered");
-      return;
+      setDuration("");
+    } else {
+      if (!pastHistoryData) {
+        setError("Please fill all the fields correctly before adding.");
+
+        setTimeout(() => {
+          setError("");
+        }, 2000);
+        return;
+      }
+      onAddPastHistoryToFc(selected.id);
     }
 
-    addToArray(
-      {
-        duration,
-        past_history_data: Number(selected.id), // ✅ use id, not the name
-      },
-      "past_historys"
-    );
-
-    setDuration("");
     setPastHistoryData("");
   };
 
@@ -53,7 +65,7 @@ const PastHistoryInput = () => {
       <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
         {/* Main Heading */}
         <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-          Past History
+          {heading}
         </h3>
 
         {/* Input & Action Row */}
@@ -72,7 +84,7 @@ const PastHistoryInput = () => {
               className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             />
             <datalist id="past-history-options">
-              {allHistory?.map((item, idx) => (
+              {complaintOptions?.map((item, idx) => (
                 <option key={item.id || idx} value={item.name}>
                   {item.name}
                 </option>
@@ -81,28 +93,30 @@ const PastHistoryInput = () => {
           </div>
 
           {/* Duration Dropdown */}
-          <div className="w-full md:w-48">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Duration
-            </label>
-            <select
-              name="duration"
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 transition"
-            >
-              <option value="" disabled>
-                e.g. 3 Mon...
-              </option>
-              <option value="1 day">1 Day</option>
-              <option value="2 days">2 Days</option>
-              <option value="3 days">3 Days</option>
-              <option value="4 days">4 Days</option>
-              <option value="5 days">5 Days</option>
-              <option value="6 days">6 Days</option>
-              <option value="1 week">1 Week</option>
-            </select>
-          </div>
+          {mode === "ipd" && (
+            <div className="w-full md:w-48">
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Duration
+              </label>
+              <select
+                name="duration"
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 transition"
+              >
+                <option value="" disabled>
+                  e.g. 3 Mon...
+                </option>
+                <option value="1 day">1 Day</option>
+                <option value="2 days">2 Days</option>
+                <option value="3 days">3 Days</option>
+                <option value="4 days">4 Days</option>
+                <option value="5 days">5 Days</option>
+                <option value="6 days">6 Days</option>
+                <option value="1 week">1 Week</option>
+              </select>
+            </div>
+          )}
 
           {/* Add Button */}
           <div>
@@ -123,14 +137,42 @@ const PastHistoryInput = () => {
         )}
 
         {/* New Entries */}
-        {patchReqFormData.past_historys?.length > 0 && (
+        {mode === "fc" && currentComplaints?.length > 0 && (
+          <div className="mb-8">
+            <h4 className="text-lg font-semibold text-green-700 mb-3">
+              To Be Submitted
+            </h4>
+            <ul className="space-y-3">
+              {currentComplaints.map((item, i) => {
+                return (
+                  <li
+                    key={`new-${i}`}
+                    className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
+                  >
+                    <span className="text-sm">
+                      {item?.name}
+                    </span>
+                    <FiTrash2
+                      onClick={() => dispatch({type: "fc/removeComplaintFromFc", payload: {id: item.id, name: removeComplaint}})}
+                      className="text-red-500 cursor-pointer hover:text-red-600 transition"
+                      title="Remove this entry"
+                    />
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+
+        {/* New Entries */}
+        {mode === "ipd" && patchReqFormData.past_historys?.length > 0 && (
           <div className="mb-8">
             <h4 className="text-lg font-semibold text-green-700 mb-3">
               To Be Submitted
             </h4>
             <ul className="space-y-3">
               {patchReqFormData.past_historys.map((item, i) => {
-                const matchedHistory = allHistory.find(
+                const matchedHistory = complaintOptions.find(
                   (his) => his.id === item.past_history_data
                 );
                 return (

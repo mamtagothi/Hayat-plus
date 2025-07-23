@@ -4,14 +4,20 @@ import useStaffVM from "../../../../viewmodels/sub admin/useStaffVM.js";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
 import useComplaintVM from "../../../../viewmodels/sub admin/useComplaintVM.js";
 import { FiChevronUp, FiChevronDown, FiTrash2 } from "react-icons/fi";
+import { useDispatch } from "react-redux";
+import useFcVM from "../../../../viewmodels/sub admin/useFcVM.js";
 
-const ChiefComplaintsInput = () => {
+const ChiefComplaintsInput = ({ mode, onAddComplaintToFc }) => {
   const {
     patchReqFormData,
     existingChiefComplaint,
     addChiefComplaintEntry,
     removeToArray,
   } = useIpdVM();
+
+  const { complaints } = useFcVM();
+
+  const dispatch = useDispatch();
 
   const { allComplaints, createNewComplaint } = useComplaintVM();
 
@@ -46,7 +52,7 @@ const ChiefComplaintsInput = () => {
   const handleAddComplaint = async () => {
     let matched = allComplaints.find((c) => c.name === selectedComplaint);
 
-    if (!matched) {
+    if (!matched && selectedComplaint !== "") {
       try {
         matched = await createNewComplaint({ name: selectedComplaint });
 
@@ -58,33 +64,48 @@ const ChiefComplaintsInput = () => {
       }
     }
 
-    if (!duration || !matched || !selectedStaff || !condition) {
-      setError(
-        "Please fill all the fields correctly before adding a complaint."
+    if (mode === "ipd") {
+      if (!duration || !matched || !selectedStaff || !condition) {
+        setError(
+          "Please fill all the fields correctly before adding a complaint."
+        );
+
+        setTimeout(() => {
+          setError("");
+        }, 2000);
+        return;
+      }
+
+      setError("");
+      const newEntry = {
+        duration,
+        complaints_data: matched.id,
+      };
+
+      addChiefComplaintEntry(
+        getStartOfDayISO(),
+        selectedStaff,
+        [newEntry],
+        condition
       );
 
-      setTimeout(() => {
-        setError("");
-      }, 2000);
-      return;
+      setDuration("");
+      setCondition("");
+    } else {
+      if (matched === undefined && selectedComplaint !== "") {
+        setError(
+          "Type a valid complaint"
+        );
+
+        setTimeout(() => {
+          setError("");
+        }, 2000);
+        return;
+      }
+      onAddComplaintToFc(matched.id);
     }
 
-    setError("");
-    const newEntry = {
-      duration,
-      complaints_data: matched.id,
-    };
-
-    addChiefComplaintEntry(
-      getStartOfDayISO(),
-      selectedStaff,
-      [newEntry],
-      condition
-    );
-
-    setDuration("");
     setSelectedComplaint("");
-    setCondition("");
   };
 
   return (
@@ -97,23 +118,25 @@ const ChiefComplaintsInput = () => {
         {/* Input Section */}
         <div className="flex flex-wrap md:flex-nowrap gap-4 items-end mb-8">
           {/* Staff */}
-          <div className="w-full md:w-48">
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Staff
-            </label>
-            <select
-              value={selectedStaff}
-              onChange={(e) => setSelectedStaff(e.target.value)}
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            >
-              <option value="">Select Staff</option>
-              {allStaff?.map((staff) => (
-                <option key={staff.id} value={staff.id}>
-                  {staff.staff_name}
-                </option>
-              ))}
-            </select>
-          </div>
+          {mode === "ipd" && (
+            <div className="w-full md:w-48">
+              <label className="text-sm font-medium text-gray-700 mb-1 block">
+                Staff
+              </label>
+              <select
+                value={selectedStaff}
+                onChange={(e) => setSelectedStaff(e.target.value)}
+                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              >
+                <option value="">Select Staff</option>
+                {allStaff?.map((staff) => (
+                  <option key={staff.id} value={staff.id}>
+                    {staff.staff_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {/* Complaint */}
           <div className="w-full md:w-48">
@@ -135,35 +158,39 @@ const ChiefComplaintsInput = () => {
           </div>
 
           {/* Condition */}
-          <div className="w-full md:w-48">
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Condition
-            </label>
-            <InputField
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-              placeholder="Current condition"
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            />
-          </div>
+          {mode === "ipd" && (
+            <div className="w-full md:w-48">
+              <label className="text-sm font-medium text-gray-700 mb-1 block">
+                Condition
+              </label>
+              <InputField
+                value={condition}
+                onChange={(e) => setCondition(e.target.value)}
+                placeholder="Current condition"
+                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              />
+            </div>
+          )}
 
           {/* Duration */}
-          <div className="w-full md:w-40">
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Duration
-            </label>
-            <select
-              value={duration}
-              onChange={(e) => setDuration(e.target.value)}
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            >
-              <option value="">Select</option>
-              <option value="1 day">1 Day</option>
-              <option value="2 days">2 Days</option>
-              <option value="3 days">3 Days</option>
-              <option value="4 days">4 Days</option>
-            </select>
-          </div>
+          {mode === "ipd" && (
+            <div className="w-full md:w-40">
+              <label className="text-sm font-medium text-gray-700 mb-1 block">
+                Duration
+              </label>
+              <select
+                value={duration}
+                onChange={(e) => setDuration(e.target.value)}
+                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              >
+                <option value="">Select</option>
+                <option value="1 day">1 Day</option>
+                <option value="2 days">2 Days</option>
+                <option value="3 days">3 Days</option>
+                <option value="4 days">4 Days</option>
+              </select>
+            </div>
+          )}
 
           {/* Add Button */}
           <div>
@@ -183,40 +210,68 @@ const ChiefComplaintsInput = () => {
           </p>
         )}
 
-        {/* To Be Submitted */}
-        {patchReqFormData.daily_chief_complaints?.length > 0 && (
-          <div className="mb-8">
-            <h4 className="text-lg font-semibold text-green-700 mb-3">
-              To Be Submitted
+        {mode === "fc" && complaints.length > 0 && (
+          <div className="mt-4">
+            <h4 className="text-lg font-semibold text-green-700 mb-2">
+              Complaints Added
             </h4>
-            {patchReqFormData.daily_chief_complaints.map((item, i) => (
+            {complaints.map((c, i) => (
               <div
                 key={i}
-                className="flex justify-between items-center bg-green-50 hover:bg-green-100 transition p-3 my-1 rounded-xl border border-green-200"
+                className="flex items-center justify-between p-2 border rounded-xl bg-green-50 mb-2"
               >
-                <span className="text-sm text-green-900">
-                  {item.chief_complaints.map((c, j) => {
-                    const matched = allComplaints.find(
-                      (cc) => cc.id === c.complaints_data
-                    );
-                    return (
-                      <span key={j}>
-                        {matched?.name || `ID: ${c.complaints_data}`} –{" "}
-                        {c.duration}
-                        {j < item.chief_complaints.length - 1 && ", "}
-                      </span>
-                    );
-                  })}
-                </span>
-                <FiTrash2
-                  className="text-red-500 cursor-pointer hover:text-red-600 transition"
-                  onClick={() => removeToArray(i, "daily_chief_complaints")}
-                  title="Remove this entry"
-                />
+                <span className="text-sm">{c.name}</span>
+                <button
+                  onClick={() =>
+                    dispatch({
+                      type: "fc/removeComplaintFromFc",
+                      payload: { id: c.id, name: "complaints" },
+                    })
+                  }
+                  className="text-red-500 hover:text-red-700 cursor-pointer"
+                >
+                  <FiTrash2 />
+                </button>
               </div>
             ))}
           </div>
         )}
+
+        {/* To Be Submitted */}
+        {mode === "ipd" &&
+          patchReqFormData.daily_chief_complaints?.length > 0 && (
+            <div className="mb-8">
+              <h4 className="text-lg font-semibold text-green-700 mb-3">
+                To Be Submitted
+              </h4>
+              {patchReqFormData.daily_chief_complaints.map((item, i) => (
+                <div
+                  key={i}
+                  className="flex justify-between items-center bg-green-50 hover:bg-green-100 transition p-3 my-1 rounded-xl border border-green-200"
+                >
+                  <span className="text-sm text-green-900">
+                    {item.chief_complaints.map((c, j) => {
+                      const matched = allComplaints.find(
+                        (cc) => cc.id === c.complaints_data
+                      );
+                      return (
+                        <span key={j}>
+                          {matched?.name || `ID: ${c.complaints_data}`} –{" "}
+                          {c.duration}
+                          {j < item.chief_complaints.length - 1 && ", "}
+                        </span>
+                      );
+                    })}
+                  </span>
+                  <FiTrash2
+                    className="text-red-500 cursor-pointer hover:text-red-600 transition"
+                    onClick={() => removeToArray(i, "daily_chief_complaints")}
+                    title="Remove this entry"
+                  />
+                </div>
+              ))}
+            </div>
+          )}
 
         {/* Previously Submitted with Dropdown */}
         <div>

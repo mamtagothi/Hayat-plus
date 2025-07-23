@@ -18,6 +18,7 @@ import DischargeNote from "./form compo to update ipd/dischargeNotes.jsx";
 import { useDispatch, useSelector } from "react-redux"
 import { resetPatchReqFormData } from "../../../models/sub admin/ipdSlice.js"
 import useDoctorVM from "../../../viewmodels/sub admin/useDoctorVM.js";
+import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 
 function AddIpdForm({ onBack, readOnly, heading }) {
   const {
@@ -32,6 +33,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
   } = useIpdVM();
   const { vacantBeds, removeBed, clearForm, allBeds, updateBedStatus } = useBedVM();
   const { allDoctor} = useDoctorVM();
+  const { allHistory } = useHistoryVM();
   const payload = useSelector((state) => state.ipd.patchReqFormData);
   const id = useSelector((state) => state.ipd.existingData.id);
   const dispatch = useDispatch();
@@ -259,8 +261,8 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {readOnly && (
               <>
-                <PastHistoryInput />
-                <ChiefComplaintsInput />
+                <PastHistoryInput mode="ipd" complaintOptions={allHistory} heading="Past History"/>
+                <ChiefComplaintsInput mode="ipd" />
                 <GenralExamination />
                 <SystematicExamination />
                 <DailyExamination />

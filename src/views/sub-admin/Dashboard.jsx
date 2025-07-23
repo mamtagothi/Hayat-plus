@@ -8,6 +8,7 @@ import DashboardHome from "../../pages/sub admin/dashBoradHome.jsx"; // create t
 import { useState } from "react";
 import { useAuthVM } from "../../viewmodels/useAuthVM";
 import Scalp from "../../pages/sub admin/scalp.jsx";
+import Fc from "../../pages/sub admin/fc.jsx"
 
 export default function SubAdminDashboard() {
   const { doctorId } = useParams();
@@ -49,6 +50,7 @@ export default function SubAdminDashboard() {
               <Route path="opd" element={<OPD />} />
               <Route path="ipd" element={<Ipd />} />
               <Route path="scalp" element={<Scalp />} />
+              <Route path="fc" element={<Fc />} />
             </Routes>
           )}
         </div>

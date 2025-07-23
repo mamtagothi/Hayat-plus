@@ -11,6 +11,8 @@ STAFF: `${BASE_URL}/staff/`,
 COMPLAINT: `${BASE_URL}/complaint/`,
 MEDICINE: `${BASE_URL}/medicine/`,
 SCALP: `${BASE_URL}/scalp/`,
+FC: `${BASE_URL}/fc/`,
+PERSNAL_HO: `${BASE_URL}/personal_ho/`
 };
 
 
