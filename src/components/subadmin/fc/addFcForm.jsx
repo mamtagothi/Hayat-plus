@@ -11,7 +11,14 @@ import usePersonalHoVm from "../../../viewmodels/sub admin/usePersonalHoVM.js";
 import PatientConditionForm from "./examination.jsx";
 import { setFcForm } from "../../../models/sub admin/fcSlice.js";
 
-const AddFcForm = ({ onBack }) => {
+const AddFcForm = ({
+  onBack,
+  readOnly,
+  id,
+  opinion,
+  patientCondition,
+  pastHistory,
+}) => {
   const dispatch = useDispatch();
   const {
     handleForm,
@@ -19,15 +26,62 @@ const AddFcForm = ({ onBack }) => {
     pastHistoryComplaint,
     personalHoComplaint,
     createFcPatient,
+    fcComplaintsPastHistory,
+    fcPastHistory,
+    hoPastHistory,
+    updateFcPatient,
   } = useFcVM();
   const { allHistory } = useHistoryVM();
   const { allPersonalHo } = usePersonalHoVm();
 
   const handleSubmitForm = async (e) => {
     e.preventDefault();
+    if (readOnly) {
+      try {
+        // Convert array of objects to array of IDs, and remove empty ones
+        const toIdArray = (arr) =>
+          Array.isArray(arr) && arr.length > 0
+            ? arr.map((item) => item.id)
+            : [];
+
+        const { complaints, past_history, personal_H_O, ...otherVitals } =
+          patientCondition;
+
+        const complaintsIds = toIdArray(pastHistory.complaints);
+        const pastHistoryIds = toIdArray(pastHistory.past_history);
+        const personalHOIds = toIdArray(pastHistory.personal_H_O);
+
+        //? combine previous compaints and newly added so that old one was not replaced by new one
+        complaints.map((n) => complaintsIds.push(n));
+        past_history.map((n) => pastHistoryIds.push(n));
+        personal_H_O.map((n) => personalHOIds.push(n));
+
+        const filteredPatientCondition = {
+          ...otherVitals,
+          ...(complaintsIds.length > 0 && { complaints: complaintsIds }),
+          ...(pastHistoryIds.length > 0 && { past_history: pastHistoryIds }),
+          ...(personalHOIds.length > 0 && { personal_H_O: personalHOIds }),
+        };
+
+        const payload = {
+          patient_condition: filteredPatientCondition,
+          Opinion: opinion,
+        };
+
+        const result = await updateFcPatient(id, payload);
+
+        if (result.meta.requestStatus === "fulfilled") {
+          onBack();
+        }
+      } catch (error) {
+        console.error("update error:", error);
+      }
+      return;
+    }
+
     try {
       await createFcPatient(initialValue);
-      onBack()
+      onBack();
     } catch (err) {
       console.error("Submission error:", err);
     }
@@ -61,6 +115,7 @@ const AddFcForm = ({ onBack }) => {
               onChange={handleForm}
               placeholder="doctor/Hospital"
               required
+              readOnly={readOnly}
             />
 
             <InputField
@@ -70,6 +125,7 @@ const AddFcForm = ({ onBack }) => {
               onChange={handleForm}
               placeholder="Patient Name"
               required
+              readOnly={readOnly}
             />
 
             <InputField
@@ -79,6 +135,7 @@ const AddFcForm = ({ onBack }) => {
               value={initialValue.date}
               onChange={handleForm}
               required
+              readOnly={readOnly}
             />
 
             <InputField
@@ -90,6 +147,7 @@ const AddFcForm = ({ onBack }) => {
               onChange={handleForm}
               placeholder="Age"
               required
+              readOnly={readOnly}
             />
 
             {/* Gender dropdown with icon */}
@@ -104,6 +162,7 @@ const AddFcForm = ({ onBack }) => {
                   onChange={handleForm}
                   className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 text-blue-500 appearance-none"
                   required
+                  disabled={readOnly}
                 >
                   <option value="">Select Gender</option>
                   <option value="Male">Male</option>
@@ -120,6 +179,7 @@ const AddFcForm = ({ onBack }) => {
               onChange={handleForm}
               placeholder="Address"
               required
+              readOnly={readOnly}
             />
 
             <InputField
@@ -131,6 +191,7 @@ const AddFcForm = ({ onBack }) => {
               value={initialValue.mobile_no || ""}
               onChange={handleForm}
               placeholder="Enter mobile number"
+              readOnly={readOnly}
             />
           </div>
           <ChiefComplaintsInput
@@ -141,6 +202,7 @@ const AddFcForm = ({ onBack }) => {
                 payload: { id, name: "complaints" },
               })
             }
+            fcComplaintsPastHistory={fcComplaintsPastHistory}
           />
           <PastHistoryInput
             mode="fc"
@@ -154,6 +216,7 @@ const AddFcForm = ({ onBack }) => {
             complaintOptions={allHistory}
             heading="Past History"
             removeComplaint="past_history"
+            PastHistory={fcPastHistory}
           />
           <PastHistoryInput
             mode="fc"
@@ -167,6 +230,7 @@ const AddFcForm = ({ onBack }) => {
             complaintOptions={allPersonalHo}
             heading="Personal H/O"
             removeComplaint="personal_H_O"
+            PastHistory={hoPastHistory}
           />
           <PatientConditionForm />
           <div className="mt-6 bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
@@ -195,7 +259,7 @@ const AddFcForm = ({ onBack }) => {
               type="submit"
               className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-md font-medium shadow"
             >
-              Add IPD
+              {readOnly ? "Update FC" : "Add FC"}
             </button>
           </div>
         </form>

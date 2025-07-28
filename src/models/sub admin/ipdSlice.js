@@ -17,7 +17,7 @@ export const createIpd = createGenericThunk("ipd/createIpd", async (data) => {
 export const updateIpd = createGenericThunk(
   "ipd/updateIpd",
   async ({ id, data }) => {
-    console.log(id, "in the slice")
+    console.log(id, "in the slice");
     const res = await apiPatch(`${API_ENDPOINTS.IPD}/${id}/`, data);
     console.log("IPD created:", res);
     return res.data || [];
@@ -101,87 +101,89 @@ const ipdSlice = createEntitySlice({
         });
       }
     },
-updateExamination: (state, action) => {
-  const { entry, section } = action.payload; // `section` = 'general_examination' or 'systematic_examination'
-  const date = entry.date_time;
+    updateExamination: (state, action) => {
+      const { entry, section } = action.payload; // `section` = 'general_examination' or 'systematic_examination'
+      const date = entry.date_time;
 
-  if (!Array.isArray(state.patchReqFormData[section])) {
-    state.patchReqFormData[section] = [];
-  }
+      if (!Array.isArray(state.patchReqFormData[section])) {
+        state.patchReqFormData[section] = [];
+      }
 
-  const list = state.patchReqFormData[section];
+      const list = state.patchReqFormData[section];
 
-  const existingIndex = list.findIndex((item) => item.date_time === date);
+      const existingIndex = list.findIndex((item) => item.date_time === date);
 
-  if (existingIndex !== -1) {
-    list[existingIndex] = {
-      ...list[existingIndex],
-      ...entry,
-    };
-  } else {
-    list.push(entry);
-  }
-},
-updateOrAppendTreatment: (state, action) => {
-  const { staff_id, datetime, treatment } = action.payload;
+      if (existingIndex !== -1) {
+        list[existingIndex] = {
+          ...list[existingIndex],
+          ...entry,
+        };
+      } else {
+        list.push(entry);
+      }
+    },
+    updateOrAppendTreatment: (state, action) => {
+      const { staff_id, datetime, treatment } = action.payload;
 
-  if (!Array.isArray(state.patchReqFormData.daily_given_treatment)) {
-    state.patchReqFormData.daily_given_treatment = [];
-  }
+      if (!Array.isArray(state.patchReqFormData.daily_given_treatment)) {
+        state.patchReqFormData.daily_given_treatment = [];
+      }
 
-  const dateKey = new Date(datetime).toISOString().slice(0, 10);
-  const existingIndex = state.patchReqFormData.daily_given_treatment.findIndex(
-    (item) =>
-      new Date(item.datetime).toISOString().slice(0, 10) === dateKey &&
-      Number(item.staff_id) === Number(staff_id)
-  );
+      const dateKey = new Date(datetime).toISOString().slice(0, 10);
+      const existingIndex =
+        state.patchReqFormData.daily_given_treatment.findIndex(
+          (item) =>
+            new Date(item.datetime).toISOString().slice(0, 10) === dateKey &&
+            Number(item.staff_id) === Number(staff_id)
+        );
 
-  if (existingIndex !== -1) {
-    state.patchReqFormData.daily_given_treatment[existingIndex].given_treatment.push(treatment);
-  } else {
-    state.patchReqFormData.daily_given_treatment.push({
-      datetime,
-      staff_id,
-      given_treatment: [treatment],
-    });
-  }
-},
-removeTreatmentItem: (state, action) => {
-  const { mainIndex, subIndex } = action.payload;
+      if (existingIndex !== -1) {
+        state.patchReqFormData.daily_given_treatment[
+          existingIndex
+        ].given_treatment.push(treatment);
+      } else {
+        state.patchReqFormData.daily_given_treatment.push({
+          datetime,
+          staff_id,
+          given_treatment: [treatment],
+        });
+      }
+    },
+    removeTreatmentItem: (state, action) => {
+      const { mainIndex, subIndex } = action.payload;
 
-  const list = state.patchReqFormData.daily_given_treatment;
+      const list = state.patchReqFormData.daily_given_treatment;
 
-  if (
-    Array.isArray(list) &&
-    list[mainIndex] &&
-    Array.isArray(list[mainIndex].given_treatment)
-  ) {
-    list[mainIndex].given_treatment.splice(subIndex, 1);
+      if (
+        Array.isArray(list) &&
+        list[mainIndex] &&
+        Array.isArray(list[mainIndex].given_treatment)
+      ) {
+        list[mainIndex].given_treatment.splice(subIndex, 1);
 
-    // Optionally remove the entire entry if no treatment left
-    if (list[mainIndex].given_treatment.length === 0) {
-      list.splice(mainIndex, 1);
-    }
-  }
-},
-updatePatchFormField: (state, action) => {
+        // Optionally remove the entire entry if no treatment left
+        if (list[mainIndex].given_treatment.length === 0) {
+          list.splice(mainIndex, 1);
+        }
+      }
+    },
+    updatePatchFormField: (state, action) => {
       const { name, value } = action.payload;
       state.patchReqFormData[name] = value;
     },
-resetPatchReqFormData: (state) => {
-    state.patchReqFormData = {
-      past_historys: [],
-      daily_chief_complaints: [],
-      general_examination: [],
-      systemetic_examination: [],
-      daily_examination: [],
-      daily_given_treatment: [],
-      given_medicine: [],
-      payment_details: [],
-      dd_note: "",
-    };
-  },
-
+    resetPatchReqFormData: (state) => {
+      state.patchReqFormData = {
+        past_historys: [],
+        daily_chief_complaints: [],
+        general_examination: [],
+        systemetic_examination: [],
+        daily_examination: [],
+        daily_given_treatment: [],
+        given_medicine: [],
+        payment_details: [],
+        dd_note: "",
+      };
+    },
   },
   initialStateOverrides: {
     items: [], // Will store ipd list
@@ -237,7 +239,7 @@ export const {
   updateOrAppendTreatment,
   removeTreatmentItem,
   updatePatchFormField,
-  resetPatchReqFormData
+  resetPatchReqFormData,
 } = ipdSlice.actions;
 
 // Export selectors

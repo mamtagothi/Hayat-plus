@@ -5,20 +5,22 @@ import { format, subDays, addDays, isSameDay } from "date-fns";
 import Loader from "../../components/Loader";
 import useFcVM from "../../viewmodels/sub admin/useFcVM";
 import AddFcForm from "../../components/subadmin/fc/addFcForm";
+import UpdateFcForm from "../../components/subadmin/fc/updateFcForm";
 
 function Fc() {
-  const { isLoading, allPatient, isError } = useFcVM();
+  const { isLoading, allPatient, isError, clearFormData } = useFcVM();
   const [searchQuery, setSearchQuery] = useState("");
   const [currentDate, setCurrentDate] = useState(new Date());
   const [filteredPatients, setFilteredPatients] = useState([]);
   const [activeTab, setActiveTab] = useState("list");
+  const [patientData, setPatientData] = useState(null);
 
-    useEffect(() => {
-      const filtered = allPatient.filter((p) =>
-        isSameDay(new Date(p.date), currentDate)
-      );
-      setFilteredPatients(filtered);
-    }, [allPatient, currentDate]);
+  useEffect(() => {
+    const filtered = allPatient.filter((p) =>
+      isSameDay(new Date(p.date), currentDate)
+    );
+    setFilteredPatients(filtered);
+  }, [allPatient, currentDate]);
 
   const handleSearch = (query) => setSearchQuery(query);
   const handlePrevDate = () => setCurrentDate((prev) => subDays(prev, 1));
@@ -37,11 +39,14 @@ function Fc() {
 
   const onBack = () => {
     setActiveTab("list");
-  }
+  };
 
   if (isLoading) return <Loader />;
-  if (isError) return <div className="p-4 text-red-600">Error loading FC data.</div>;
-  if(activeTab === "add") return <AddFcForm onBack={onBack} />
+  if (isError)
+    return <div className="p-4 text-red-600">Error loading FC data.</div>;
+  if (activeTab === "add") return <AddFcForm onBack={onBack} />;
+  if (activeTab === "update")
+    return <UpdateFcForm onBack={onBack} patientData={patientData} />;
 
   return (
     <div className="p-4 h-[calc(100vh-120px)] overflow-auto">
@@ -92,7 +97,13 @@ function Fc() {
             </div>
           </div>
 
-          <button onClick={() => setActiveTab("add")} className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors">
+          <button
+            onClick={() => {
+              setActiveTab("add");
+              clearFormData();
+            }}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
+          >
             + Add FC
           </button>
         </div>
@@ -150,7 +161,13 @@ function Fc() {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <div className="flex justify-center items-center space-x-2">
-                        <button className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs">
+                        <button
+                          className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
+                          onClick={() => {
+                            setActiveTab("update");
+                            setPatientData(patient);
+                          }}
+                        >
                           <FiEdit className="text-sm" />
                           <span className="hidden sm:inline">Update</span>
                         </button>

@@ -4,10 +4,19 @@ import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
 import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 
-const PastHistoryInput = ({ mode, onAddPastHistoryToFc, currentComplaints, complaintOptions, heading, removeComplaint }) => {
+const PastHistoryInput = ({
+  mode,
+  onAddPastHistoryToFc,
+  currentComplaints,
+  complaintOptions,
+  heading,
+  removeComplaint,
+  PastHistory,
+}) => {
   const [duration, setDuration] = useState("");
   const [pastHistoryData, setPastHistoryData] = useState("");
-  const { addToArray, patchReqFormData, removeToArray, existingPastHistorys } = useIpdVM();
+  const { addToArray, patchReqFormData, removeToArray, existingPastHistorys } =
+    useIpdVM();
   // const { complaintOptions } = useHistoryVM();
   const [showExisting, setShowExisting] = useState(false);
   const [error, setError] = useState("");
@@ -149,11 +158,14 @@ const PastHistoryInput = ({ mode, onAddPastHistoryToFc, currentComplaints, compl
                     key={`new-${i}`}
                     className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
                   >
-                    <span className="text-sm">
-                      {item?.name}
-                    </span>
+                    <span className="text-sm">{item?.name}</span>
                     <FiTrash2
-                      onClick={() => dispatch({type: "fc/removeComplaintFromFc", payload: {id: item.id, name: removeComplaint}})}
+                      onClick={() =>
+                        dispatch({
+                          type: "fc/removeComplaintFromFc",
+                          payload: { id: item.id, name: removeComplaint },
+                        })
+                      }
                       className="text-red-500 cursor-pointer hover:text-red-600 transition"
                       title="Remove this entry"
                     />
@@ -211,7 +223,7 @@ const PastHistoryInput = ({ mode, onAddPastHistoryToFc, currentComplaints, compl
             )}
           </button>
 
-          {showExisting && (
+          {mode === "ipd" && showExisting && (
             <>
               {existingPastHistorys.length === 0 ? (
                 <p className="text-sm text-gray-500 ml-1">
@@ -227,6 +239,31 @@ const PastHistoryInput = ({ mode, onAddPastHistoryToFc, currentComplaints, compl
                       <span className="text-sm">
                         {item.duration} ({item.past_history_data.name})
                       </span>
+                      <FiTrash2
+                        className="text-gray-400 cursor-not-allowed"
+                        title="Cannot delete existing entry"
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          )}
+
+          {mode === "fc" && showExisting && (
+            <>
+              {PastHistory.length === 0 ? (
+                <p className="text-sm text-gray-500 ml-1">
+                  No past history found.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {PastHistory.map((item, i) => (
+                    <li
+                      key={`existing-${i}`}
+                      className="flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition p-3 rounded-xl border border-gray-200"
+                    >
+                      <span className="text-sm">{item.name}</span>
                       <FiTrash2
                         className="text-gray-400 cursor-not-allowed"
                         title="Cannot delete existing entry"

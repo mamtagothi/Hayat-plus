@@ -34,7 +34,6 @@ function UpdateIpdForm({ patient, onBack }) {
 
   return (<>
     <AddIpdForm onBack={onBack} readOnly={true} heading="Update IPD"/>
-
   </>)
 }
 

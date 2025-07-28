@@ -1,35 +1,3 @@
-// import { useDispatch, useSelector } from "react-redux";
-// import { loginUser } from "../viewmodels/authSlice";
-// import { useNavigate } from "react-router-dom";
-// import { useState } from "react";
-
-// export default function Login() {
-//   const [form, setForm] = useState({ username: "", password: "" });
-//   const dispatch = useDispatch();
-//   const navigate = useNavigate();
-//   const { loading, error } = useSelector((state) => state.auth);
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     const res = await dispatch(loginUser(form));
-//     if (res.meta.requestStatus === "fulfilled") {
-//       const role = res.payload.user.role;
-//       navigate(role === "superadmin" ? "/super-admin/dashboard" : "/sub-admin/dashboard");
-//     }
-//   };
-
-//   return (
-//     <form onSubmit={handleSubmit} className="max-w-md mx-auto mt-20 space-y-4">
-//       <input type="text" name="username" placeholder="Username" onChange={(e) => setForm({ ...form, username: e.target.value })} className="border p-2 w-full" />
-//       <input type="password" name="password" placeholder="Password" onChange={(e) => setForm({ ...form, password: e.target.value })} className="border p-2 w-full" />
-//       <button type="submit" className="bg-blue-600 text-white w-full p-2 rounded">
-//         {loading ? "Logging in..." : "Login"}
-//       </button>
-//       {error && <p className="text-red-500">{error}</p>}
-//     </form>
-//   );
-// }
-
 import { useAuthVM } from "../viewmodels/useAuthVM";
 import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";

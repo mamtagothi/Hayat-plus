@@ -63,6 +63,11 @@ const fcSlice = createEntitySlice({
       },
       Opinion: "",
     },
+    pastHistory: {
+      complaints: [],
+      past_history: [],
+      personal_H_O: [],
+    },
   },
   customReducers: {
     setFcForm: (state, action) => {
@@ -100,15 +105,56 @@ const fcSlice = createEntitySlice({
     },
 
     addComplaintToFc: (state, action) => {
-      const {id, name} = action.payload;
+      const { id, name } = action.payload;
       if (!state.fcForm.patient_condition[name].includes(id)) {
         state.fcForm.patient_condition[name].push(id);
       }
     },
     removeComplaintFromFc: (state, action) => {
-      const {id, name} = action.payload;
-      state.fcForm.patient_condition[name] =
-        state.fcForm.patient_condition[name].filter((c) => c !== id);
+      const { id, name } = action.payload;
+      state.fcForm.patient_condition[name] = state.fcForm.patient_condition[
+        name
+      ].filter((c) => c !== id);
+    },
+    setFcFormFromPatientData: (state, action) => {
+      const data = action.payload;
+
+      // Top-level fields
+      state.fcForm.id = data.id || "";
+      state.fcForm.referrer = data.referrer || "";
+      state.fcForm.patient_name = data.patient_name || "";
+      state.fcForm.date = data.date || "";
+      state.fcForm.age = data.age || null;
+      state.fcForm.gender = data.gender || "";
+      state.fcForm.address = data.address || "";
+      state.fcForm.mobile_no = data.mobile_no || "";
+      state.fcForm.Opinion = data.Opinion || "";
+
+      // Nested fields (excluding arrays)
+      const cond = data.patient_condition || {};
+      state.fcForm.patient_condition.blood_pressure = cond.blood_pressure || "";
+      state.fcForm.patient_condition.pulse = cond.pulse || "";
+      state.fcForm.patient_condition.blood_sugar = cond.blood_sugar || "";
+      state.fcForm.patient_condition.ECG = cond.ECG || "";
+      state.fcForm.patient_condition.temperature = cond.temperature || "";
+      state.fcForm.patient_condition.poller = cond.poller || false;
+      state.fcForm.patient_condition.icterus = cond.icterus || false;
+      state.fcForm.patient_condition.LAP = cond.LAP || false;
+      state.fcForm.patient_condition.edema_feet = cond.edema_feet || false;
+      state.fcForm.patient_condition.clubbing = cond.clubbing || false;
+      state.fcForm.patient_condition.cyanosis = cond.cyanosis || false;
+
+      // Skip complaints, past_history, personal_H_O (leave empty)
+      state.fcForm.patient_condition.complaints = [];
+      state.fcForm.patient_condition.past_history = [];
+      state.fcForm.patient_condition.personal_H_O = [];
+    },
+    setPastHistoryFromPatientData: (state, action) => {
+      const condition = action.payload?.patient_condition || {};
+
+      state.pastHistory.complaints = condition.complaints || [];
+      state.pastHistory.past_history = condition.past_history || [];
+      state.pastHistory.personal_H_O = condition.personal_H_O || [];
     },
   },
 });

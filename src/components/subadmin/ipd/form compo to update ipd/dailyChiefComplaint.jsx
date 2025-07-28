@@ -7,7 +7,12 @@ import { FiChevronUp, FiChevronDown, FiTrash2 } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 import useFcVM from "../../../../viewmodels/sub admin/useFcVM.js";
 
-const ChiefComplaintsInput = ({ mode, onAddComplaintToFc }) => {
+const ChiefComplaintsInput = ({
+  mode,
+  onAddComplaintToFc,
+  fcComplaintsPastHistory,
+}) => {
+
   const {
     patchReqFormData,
     existingChiefComplaint,
@@ -93,9 +98,7 @@ const ChiefComplaintsInput = ({ mode, onAddComplaintToFc }) => {
       setCondition("");
     } else {
       if (matched === undefined && selectedComplaint !== "") {
-        setError(
-          "Type a valid complaint"
-        );
+        setError("Type a valid complaint");
 
         setTimeout(() => {
           setError("");
@@ -288,7 +291,8 @@ const ChiefComplaintsInput = ({ mode, onAddComplaintToFc }) => {
             )}
           </button>
 
-          {showExistingChief && (
+          {/* only show complaint of ipd */}
+          {mode === "ipd" && showExistingChief && (
             <>
               {existingChiefComplaint?.length === 0 ? (
                 <p className="text-sm text-gray-500 ml-1">
@@ -334,6 +338,40 @@ const ChiefComplaintsInput = ({ mode, onAddComplaintToFc }) => {
                     </ul>
                   </div>
                 ))
+              )}
+            </>
+          )}
+
+          {/* only show complaint of fc*/}
+
+          {mode === "fc" && showExistingChief && (
+            <>
+              {fcComplaintsPastHistory?.length === 0 ? (
+                <p className="text-sm text-gray-500 ml-1">
+                  No complaints available.
+                </p>
+              ) : (
+                <div className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 hover:shadow transition">
+                  <div className="flex justify-between items-start mb-2">
+                    <div>
+                      <p className="text-sm text-gray-700 mb-1">
+                        <strong>Past Complaints</strong>
+                      </p>
+                    </div>
+                    <FiTrash2
+                      className="text-gray-400 cursor-not-allowed"
+                      title="Cannot delete existing entry"
+                    />
+                  </div>
+
+                  <ul className="ml-2 text-sm text-gray-800 space-y-2">
+                    {fcComplaintsPastHistory.map((complaint, i) => (
+                      <li key={i} className="pl-2 border-l-2 border-blue-500">
+                        <strong>Complaint:</strong> {complaint.name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </>
           )}
