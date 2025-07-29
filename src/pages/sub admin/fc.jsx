@@ -6,6 +6,7 @@ import Loader from "../../components/Loader";
 import useFcVM from "../../viewmodels/sub admin/useFcVM";
 import AddFcForm from "../../components/subadmin/fc/addFcForm";
 import UpdateFcForm from "../../components/subadmin/fc/updateFcForm";
+import PrintFc from "../../components/subadmin/fc/printFc";
 
 function Fc() {
   const { isLoading, allPatient, isError, clearFormData } = useFcVM();
@@ -47,6 +48,7 @@ function Fc() {
   if (activeTab === "add") return <AddFcForm onBack={onBack} />;
   if (activeTab === "update")
     return <UpdateFcForm onBack={onBack} patientData={patientData} />;
+  if (activeTab === "print") return <PrintFc patient={patientData} onBack={onBack} />;
 
   return (
     <div className="p-4 h-[calc(100vh-120px)] overflow-auto">
@@ -171,7 +173,13 @@ function Fc() {
                           <FiEdit className="text-sm" />
                           <span className="hidden sm:inline">Update</span>
                         </button>
-                        <button className="bg-yellow-500 hover:bg-yellow-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs">
+                        <button
+                          className="bg-yellow-500 hover:bg-yellow-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
+                          onClick={() => {
+                            setActiveTab("print");
+                            setPatientData(patient);
+                          }}
+                        >
                           <FiPrinter className="text-sm" />
                           <span className="hidden sm:inline">Print</span>
                         </button>

@@ -95,7 +95,7 @@ const Opd = () => {
             <AiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg" />
             <input
               type="text"
-              placeholder="Search by name, ID, or mobile"
+              placeholder="Search by Name, ID, or Address"
               onChange={(e) => handleSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
             />

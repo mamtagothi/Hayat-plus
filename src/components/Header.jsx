@@ -1,7 +1,7 @@
 import React from 'react';
 
-const Header = React.memo(({ title, toggleSidebar }) => (
-  <header className="bg-white shadow-sm p-4 flex justify-between items-center">
+const Header = React.memo(({ title, toggleSidebar, className = "" }) => (
+  <header className={`bg-white shadow-sm p-4 flex justify-between items-center ${className}`}>
     {/* Burger Menu for Mobile */}
     <button 
       className="lg:hidden text-gray-600 focus:outline-none"

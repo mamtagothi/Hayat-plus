@@ -40,7 +40,7 @@ export default function SubAdminDashboard() {
       </div>
 
       <div className="flex flex-col flex-1 overflow-hidden">
-        <Header title="Dashboard" toggleSidebar={toggleSidebar} />
+        <Header title="Dashboard" toggleSidebar={toggleSidebar} className="print:hidden"/>
         <div className="flex-1 overflow-y-auto">
           {doctorId ? (
             <OPDForm doctorId={doctorId} />
