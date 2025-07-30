@@ -118,7 +118,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {/* Bed */}
             <div>
-              <label className="block text-gray-600 mb-1 font-medium">
+              <label className="block text-gray-600 mb-1">
                 Bed
               </label>
               <div className="flex items-center gap-2">
@@ -174,7 +174,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {/* Doctor */}
             <div>
-              <label className="block text-gray-600 mb-1 font-medium">
+              <label className="block text-gray-600 mb-1">
                 Doctor
               </label>
               <select
@@ -210,7 +210,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               ))}
               {/* Gender */}
               <div>
-                <label className="block text-gray-600 mb-1 font-medium">
+                <label className="block text-gray-600 mb-1">
                   Gender
                 </label>
                 <select
@@ -244,7 +244,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {/* Address */}
             <div>
-              <label className="block mb-1 text-gray-600 font-medium">
+              <label className="block mb-1 text-gray-600">
                 Address
               </label>
               <textarea

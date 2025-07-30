@@ -5,7 +5,7 @@ import Loader from "../../Loader";
 import InputField from "../input";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import useMedicineVM from "../../../viewmodels/sub admin/useMedicineVM.js";
-import useComplaintVM from "../../../viewmodels/sub admin/useComplaintVM.js"
+import useComplaintVM from "../../../viewmodels/sub admin/useComplaintVM.js";
 import { addDays, addMonths, addWeeks, format } from "date-fns";
 
 const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
@@ -171,43 +171,43 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   };
 
   const handleAddComplaint = async () => {
-  let selected = allComplaints.find(
-    (c) => c.name === form.complaintInput
-  );
+    let selected = allComplaints.find((c) => c.name === form.complaintInput);
 
-  if (!selected) {
-    try {
-      const response = await createNewComplaint({ name: form.complaintInput });
-      
-      // Assuming the response contains the newly created complaint object
-      selected = response?.data || { name: form.complaintInput }; // fallback if needed
+    if (!selected) {
+      try {
+        const response = await createNewComplaint({
+          name: form.complaintInput,
+        });
 
-      // Optionally update allComplaints here, if needed
-      // setAllComplaints(prev => [...prev, selected]);
-    } catch (error) {
-      console.error("Failed to create complaint:", error);
-      return; // stop execution if creation fails
+        // Assuming the response contains the newly created complaint object
+        selected = response?.data || { name: form.complaintInput }; // fallback if needed
+
+        // Optionally update allComplaints here, if needed
+        // setAllComplaints(prev => [...prev, selected]);
+      } catch (error) {
+        console.error("Failed to create complaint:", error);
+        return; // stop execution if creation fails
+      }
     }
-  }
 
-  if (selected && form.complaintDuration) {
-    const complaintData = {
-      id: selected.id,
-      name: selected.name,
-      duration: form.complaintDuration,
-    };
+    if (selected && form.complaintDuration) {
+      const complaintData = {
+        id: selected.id,
+        name: selected.name,
+        duration: form.complaintDuration,
+      };
 
-    setSelectedComplaints((prev) => [...prev, complaintData]);
-    setChiefComplaints((prev) => [...prev, complaintData]);
-    setForm((prev) => ({
-      ...prev,
-      complaintInput: "",
-      complaintDuration: "",
-    }));
-  } else {
-    // alert("Please select a valid complaint and duration.");
-  }
-};
+      setSelectedComplaints((prev) => [...prev, complaintData]);
+      setChiefComplaints((prev) => [...prev, complaintData]);
+      setForm((prev) => ({
+        ...prev,
+        complaintInput: "",
+        complaintDuration: "",
+      }));
+    } else {
+      // alert("Please select a valid complaint and duration.");
+    }
+  };
 
   const handleRemoveComplaint = (index) => {
     setSelectedComplaints((prev) => prev.filter((_, i) => i !== index));
@@ -226,31 +226,31 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   };
 
   const handleAddMedicine = async () => {
+    const dosePattern = /^\d{1,2}-\d{1,2}-\d{1,2}$/;
 
-  const dosePattern = /^\d{1,2}-\d{1,2}-\d{1,2}$/;
-
-  if (!dosePattern.test(form.medicineDose)) {
-    alert("Please enter a valid dose format (e.g., 1-0-1).");
-    return;
-  }
+    if (!dosePattern.test(form.medicineDose)) {
+      alert("Please enter a valid dose format (e.g., 1-0-1).");
+      return;
+    }
 
     let selected = allMedicine.find(
       (m) => m.medicine_name === form.medicineInput
     );
 
-      if (!selected) {
-    try {
-      const response = await createNewMedicine({ medicine_name: form.medicineInput });
-      
-      selected = response?.data || { name: form.medicineInput }; // fallback if needed
+    if (!selected) {
+      try {
+        const response = await createNewMedicine({
+          medicine_name: form.medicineInput,
+        });
 
-      console.log(selected, "from which i render list")
+        selected = response?.data || { name: form.medicineInput }; // fallback if needed
 
-    } catch (error) {
-      console.error("Failed to create complaint:", error);
-      return; // stop execution if creation fails
+        console.log(selected, "from which i render list");
+      } catch (error) {
+        console.error("Failed to create complaint:", error);
+        return; // stop execution if creation fails
+      }
     }
-  }
 
     if (selected && form.medicineQty && form.medicineDose) {
       setGivenMedicine((prev) => [
@@ -283,8 +283,6 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       // alert("Please complete medicine, quantity, and dose.");
     }
   };
-
-
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -361,9 +359,9 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       payloadForUpdate.next_visit = form.next_visit;
     }
 
-      const idArray = addedServices?.map((s) => s.id);
-      payloadForUpdate.service_id = idArray
-      payloadForUpdate.total_amount = totalAmount
+    const idArray = addedServices?.map((s) => s.id);
+    payloadForUpdate.service_id = idArray;
+    payloadForUpdate.total_amount = totalAmount;
 
     const payloadForCreate = {
       ...form,
@@ -397,7 +395,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
-    const calculateNextVisit = (type, num) => {
+  const calculateNextVisit = (type, num) => {
     const number = parseInt(num);
     if (isNaN(number) || number < 0) {
       setForm((prev) => ({
@@ -413,14 +411,14 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     else if (type === "weeks") nextDate = addWeeks(nextDate, number);
     else if (type === "months") nextDate = addMonths(nextDate, number);
 
-    const formatted = format  (nextDate, "yyyy-MM-dd");
-          setForm((prev) => ({
-        ...prev,
-        next_visit: formatted,
-      }));
+    const formatted = format(nextDate, "yyyy-MM-dd");
+    setForm((prev) => ({
+      ...prev,
+      next_visit: formatted,
+    }));
   };
 
-    const [visitOffset, setVisitOffset] = useState("");
+  const [visitOffset, setVisitOffset] = useState("");
 
   const handleNumberChange = (e) => {
     const value = e.target.value;
@@ -459,21 +457,25 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 name: "sr_no",
                 placeholder: "Sr. No",
                 type: "number",
+                label: "Sr. No",
               },
               {
                 name: "date",
                 placeholder: "",
                 type: "datetime-local",
+                label: "Date",
               },
               {
                 name: "patient_name",
                 placeholder: "Patient Name",
                 type: "text",
+                label: "Paitent Name",
               },
               {
                 name: "age",
                 placeholder: "Age",
                 type: "number",
+                label: "Age",
               },
             ].map((field) => (
               <InputField
@@ -484,25 +486,33 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 value={form[field.name]}
                 readOnly={isReadOnly}
                 onChange={handleChange}
+                label={field.label}
               />
             ))}
 
             {/* Select remains as is since it's not an input */}
-            <select
-              name="gender"
-              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={form.gender}
-              disabled={isReadOnly}
-              onChange={handleChange}
-            >
-              <option value="">Select Gender</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
+            <div className="flex flex-col">
+              <label htmlFor="gender" className="mb-1 text-sm text-gray-600">
+                Gender
+              </label>
+              <select
+                id="gender"
+                name="gender"
+                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={form.gender}
+                disabled={isReadOnly}
+                onChange={handleChange}
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+              </select>
+            </div>
 
             <InputField
               name="mobile"
               placeholder="Mobile No"
+              label="Mobile No"
               value={form.mobile_no}
               readOnly={isReadOnly}
               inputMode="numeric"
@@ -519,6 +529,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               <InputField
                 name="address"
                 placeholder="Address"
+                label="Address"
                 value={form.address}
                 readOnly={isReadOnly}
                 onChange={handleChange}
@@ -527,24 +538,33 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           </div>
 
           {/* Service Selection */}
-          <div
-            className={`grid grid-cols-1 md:grid-cols-3 gap-4 items-end`}
-          >
-            {/* Select remains as is */}
-            <select
-              value={selectedServiceId}
-              readOnly={isReadOnly}
-              onChange={(e) => setSelectedServiceId(e.target.value)}
-              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="">Select Service</option>
-              {services?.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.service_name}
-                </option>
-              ))}
-            </select>
 
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            {/* Label and Select */}
+            <div className="flex flex-col">
+              <label
+                htmlFor="serviceSelect"
+                className="mb-1 text-sm text-gray-600"
+              >
+                Service
+              </label>
+              <select
+                id="serviceSelect"
+                value={selectedServiceId}
+                readOnly={isReadOnly}
+                onChange={(e) => setSelectedServiceId(e.target.value)}
+                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="">Select Service</option>
+                {services?.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.service_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Price input (read-only) */}
             <InputField
               value={
                 services?.find((s) => s.id === parseInt(selectedServiceId))
@@ -555,6 +575,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               className="bg-gray-100 text-gray-700"
             />
 
+            {/* Add button */}
             <button
               type="button"
               onClick={handleAddService}
@@ -594,7 +615,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
           {/* Total */}
           <InputField
-            value={`Total: ₹${ totalAmount || patient?.total_amount}`}
+            value={`Total: ₹${totalAmount || patient?.total_amount || 0}`}
             readOnly
             className="w-full bg-gray-100 text-gray-700"
           />
@@ -602,33 +623,51 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           {/* Doctor & Payment */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {/* Selects remain as is */}
-            <select
-              name="doctor_data"
-              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={form.doctor_data}
-              disabled={isReadOnly}
-              onChange={handleChange}
-            >
-              <option value="">Select Doctor</option>
-              {doctors?.map((doc) => (
-                <option key={doc.id} value={doc.id}>
-                  {doc.doctor_name}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-col">
+              <label
+                htmlFor="doctor_data"
+                className="mb-1 text-sm text-gray-600"
+              >
+                Doctor
+              </label>
+              <select
+                name="doctor_data"
+                id="doctor_data"
+                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={form.doctor_data}
+                disabled={isReadOnly}
+                onChange={handleChange}
+              >
+                <option value="">Select Doctor</option>
+                {doctors?.map((doc) => (
+                  <option key={doc.id} value={doc.id}>
+                    {doc.doctor_name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <select
-              name="payment_mode"
-              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              value={form.payment_mode}
-              disabled={isReadOnly}
-              onChange={handleChange}
-            >
-              <option value="">Payment Mode</option>
-              <option value="Cash">Cash</option>
-              <option value="Card">Card</option>
-              <option value="UPI">UPI</option>
-            </select>
+            <div className="flex flex-col">
+              <label
+                htmlFor="payment_mode"
+                className="mb-1 text-sm text-gray-600"
+              >
+                Payment mode
+              </label>
+              <select
+                id="payment_mode"
+                name="payment_mode"
+                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                value={form.payment_mode}
+                disabled={isReadOnly}
+                onChange={handleChange}
+              >
+                <option value="">Payment Mode</option>
+                <option value="Cash">Cash</option>
+                <option value="Card">Card</option>
+                <option value="UPI">UPI</option>
+              </select>
+            </div>
           </div>
 
           {isDoctor && (
@@ -694,7 +733,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
                       {/* Delete button (right-aligned) */}
                       <button
-                      type="button"
+                        type="button"
                         onClick={() => handleRemoveComplaint(index)}
                         className="text-red-500 hover:text-red-600 justify-self-end cursor-pointer"
                       >
@@ -836,18 +875,17 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       <span className="text-gray-700 text-center">
                         {m.doses &&
                           (() => {
-                            const [morning, afternoon, evening] = m.doses.split("-");
+                            const [morning, afternoon, evening] =
+                              m.doses.split("-");
                             return `${morning} morning ${afternoon} afternoon ${evening} evening`;
-                          })()
-                        }
-
+                          })()}
                       </span>
 
                       {/* Delete Button (right aligned) */}
                       <button
                         onClick={() => handleRemoveMedicine(index)}
                         type="button"
-                        className="text-red-500 hover:text-red-600 justify-self-end"
+                        className="text-red-500 hover:text-red-600 justify-self-end cursor-no-drop"
                       >
                         <AiOutlineDelete />
                       </button>
