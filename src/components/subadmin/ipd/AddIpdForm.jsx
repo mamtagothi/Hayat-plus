@@ -15,8 +15,8 @@ import DailyTreatment from "./form compo to update ipd/dailyTreatment.jsx";
 import GivenMedicine from "./form compo to update ipd/givenMedicine.jsx";
 import Payments from "./form compo to update ipd/payment.jsx";
 import DischargeNote from "./form compo to update ipd/dischargeNotes.jsx";
-import { useDispatch, useSelector } from "react-redux"
-import { resetPatchReqFormData } from "../../../models/sub admin/ipdSlice.js"
+import { useDispatch, useSelector } from "react-redux";
+import { resetPatchReqFormData } from "../../../models/sub admin/ipdSlice.js";
 import useDoctorVM from "../../../viewmodels/sub admin/useDoctorVM.js";
 import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 
@@ -29,10 +29,11 @@ function AddIpdForm({ onBack, readOnly, heading }) {
     inputFieldsForReferByReferDate,
     inputFieldsForSr_noDate,
     handleChange,
-    updateIpdData
+    updateIpdData,
   } = useIpdVM();
-  const { vacantBeds, removeBed, clearForm, allBeds, updateBedStatus } = useBedVM();
-  const { allDoctor} = useDoctorVM();
+  const { vacantBeds, removeBed, clearForm, allBeds, updateBedStatus } =
+    useBedVM();
+  const { allDoctor } = useDoctorVM();
   const { allHistory } = useHistoryVM();
   const payload = useSelector((state) => state.ipd.patchReqFormData);
   const id = useSelector((state) => state.ipd.existingData.id);
@@ -46,38 +47,40 @@ function AddIpdForm({ onBack, readOnly, heading }) {
   };
 
   const handleSubmit = (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  if (readOnly) {
-    // Remove empty fields from the patch payload
-    const filteredPayload = Object.fromEntries(
-      Object.entries(payload).filter(([key, value]) => {
-        if (Array.isArray(value)) return value.length > 0;
-        if (typeof value === "string") return value.trim() !== "";
-        return value !== null && value !== undefined;
-      })
-    );
+    if (readOnly) {
+      // Remove empty fields from the patch payload
+      const filteredPayload = Object.fromEntries(
+        Object.entries(payload).filter(([, value]) => {
+          if (Array.isArray(value)) return value.length > 0;
+          if (typeof value === "string") return value.trim() !== "";
+          return value !== null && value !== undefined;
+        })
+      );
 
-    updateIpdData({ id, data: filteredPayload });
-    dispatch(resetPatchReqFormData());
-    onBack();
-    return;
-  }
-
-  // For create flow
-  addIpd(formData)
-    .unwrap()
-    .then(() => {
-      updateBedStatus({id: Number(formData.bed_data), data: {status: "occupied"}});
-      clearFormData();
+      updateIpdData({ id, data: filteredPayload });
+      dispatch(resetPatchReqFormData());
       onBack();
-    })
-    .catch((err) => {
-      console.error("Error:", err);
-    });
-};
+      return;
+    }
 
-
+    // For create flow
+    addIpd(formData)
+      .unwrap()
+      .then(() => {
+        updateBedStatus({
+          id: Number(formData.bed_data),
+          data: { status: "occupied" },
+        });
+        clearFormData();
+        onBack();
+      })
+      .catch((err) => {
+        console.error("Error:", err);
+      });
+  };
+ 
   return (
     <>
       {showBedForm && <AddBedModal onClose={onClose} />}
@@ -118,9 +121,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {/* Bed */}
             <div>
-              <label className="block text-gray-600 mb-1">
-                Bed
-              </label>
+              <label className="block text-gray-600 mb-1">Bed</label>
               <div className="flex items-center gap-2">
                 <select
                   name="bed_data"
@@ -174,9 +175,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {/* Doctor */}
             <div>
-              <label className="block text-gray-600 mb-1">
-                Doctor
-              </label>
+              <label className="block text-gray-600 mb-1">Doctor</label>
               <select
                 name="doctor_data"
                 required={true}
@@ -210,9 +209,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               ))}
               {/* Gender */}
               <div>
-                <label className="block text-gray-600 mb-1">
-                  Gender
-                </label>
+                <label className="block text-gray-600 mb-1">Gender</label>
                 <select
                   name="gender"
                   required={true}
@@ -244,9 +241,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {/* Address */}
             <div>
-              <label className="block mb-1 text-gray-600">
-                Address
-              </label>
+              <label className="block mb-1 text-gray-600">Address</label>
               <textarea
                 name="address"
                 value={formData.address}
@@ -261,7 +256,11 @@ function AddIpdForm({ onBack, readOnly, heading }) {
 
             {readOnly && (
               <>
-                <PastHistoryInput mode="ipd" complaintOptions={allHistory} heading="Past History"/>
+                <PastHistoryInput
+                  mode="ipd"
+                  complaintOptions={allHistory}
+                  heading="Past History"
+                />
                 <ChiefComplaintsInput mode="ipd" />
                 <GenralExamination />
                 <SystematicExamination />

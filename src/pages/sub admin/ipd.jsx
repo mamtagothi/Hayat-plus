@@ -4,6 +4,7 @@ import {
   FiArrowRightCircle,
   FiRepeat,
   FiClipboard,
+  FiEye,
 } from "react-icons/fi";
 import Loader from "../../components/Loader.jsx";
 import useIpdVM from "../../viewmodels/sub admin/useIpdVM.js";
@@ -14,7 +15,9 @@ import SwitchForm from "../../components/subadmin/ipd/swtich form/swtichForm.jsx
 import DischargeForm from "../../components/subadmin/ipd/discharge form/discharge.jsx";
 import useBedVM from "../../viewmodels/sub admin/useBedVM.js";
 import { addDays, format, isSameDay, subDays } from "date-fns";
-import { AiOutlineSearch } from "react-icons/ai";
+import { AiFillPrinter, AiOutlineSearch } from "react-icons/ai";
+import ViewDetails from "../../components/subadmin/ipd/view patient details/viewDetails.jsx";
+import PrintReceipt from "../../components/subadmin/opd/PrintReceipt.jsx";
 
 const Ipd = () => {
   const {
@@ -37,6 +40,35 @@ const Ipd = () => {
     setActiveView("list");
     clearFormData();
   };
+  const demoPatientData = {
+  id: 1012,
+  patient_name: "Ravi Kumar",
+  age: 34,
+  gender: "Male",
+  date: "2025-08-08",
+  mobile_no: "9876543210",
+  address: "123, M.G. Road, Lucknow, UP",
+  total_amount: 1550,
+  payment_mode: "UPI",
+  doctor_data: {
+    doctor_name: "Dr. Neha Sharma"
+  },
+  service_id: [
+    {
+      service_name: "General Consultation",
+      service_price: 500
+    },
+    {
+      service_name: "Blood Test",
+      service_price: 350
+    },
+    {
+      service_name: "X-Ray Chest",
+      service_price: 700
+    }
+  ]
+};
+
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -76,6 +108,11 @@ const Ipd = () => {
     return <AddIpdForm onBack={onBack} heading="Add IPD" />;
   if (activeView === "update")
     return <UpdateIpdForm patient={selectedPatient} onBack={onBack} />;
+
+  if (activeView === "view")
+    return <ViewDetails patient={selectedPatient} onBack={onBack} />;
+
+  if(activeView === "bill") return <PrintReceipt patient={demoPatientData} onBack={onBack}/>
 
   return (
     <>
@@ -254,7 +291,7 @@ const Ipd = () => {
 
                       <td className="px-4 py-3">
                         <div className="flex justify-center items-center space-x-1 flex-nowrap">
-                          <button
+                          {/* <button
                             className="bg-green-600 hover:bg-green-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                             title="Discharged"
                             onClick={() => {
@@ -264,7 +301,7 @@ const Ipd = () => {
                           >
                             <FiArrowRightCircle className="text-sm" />
                             <span className="hidden sm:inline">Discharged</span>
-                          </button>
+                          </button> */}
                           <button
                             className="bg-yellow-500 hover:bg-yellow-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
                             title="Switch Bed"
@@ -286,6 +323,24 @@ const Ipd = () => {
                           >
                             <FiEdit className="text-sm" />
                             <span className="hidden sm:inline">Update</span>
+                          </button>
+                          <button
+                            className="bg-blue-500 hover:bg-blue-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
+                            title="View"
+                            onClick={() => {
+                              setActiveView("view");
+                              setSelectedPatient(patient);
+                            }}
+                          >
+                            <FiEye className="text-sm" />
+                            <span className="hidden sm:inline">View</span>
+                          </button>
+                          <button
+                            className="bg-green-600 hover:bg-green-700 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
+                            onClick={() => {setActiveView("bill"); selectedPatient(patient)}}
+                          >
+                            <AiFillPrinter className="inline-block text-xl mr-1" />
+                            Print Receipt
                           </button>
                           <button
                             className="bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"

@@ -87,7 +87,7 @@ const Opd = () => {
   };
 
   return (
-    <div className="p-4 h-[calc(100vh-120px)]">
+    <div className="p-4">
       <div className="max-w-7xl mx-auto">
         <div className="flex justify-between items-center mb-4">
           <h4 className="text-xl font-bold text-gray-800">Patient Records</h4>
@@ -137,15 +137,15 @@ const Opd = () => {
             + Add Data
           </button>
         </div>
-
         {filteredPatients.length === 0 ? (
           <div className="bg-gray-50 rounded-lg p-8 text-center">
             <p className="text-gray-500 text-lg">No patients found</p>
           </div>
         ) : (
-          <div className="overflow-x-auto shadow rounded-lg">
+          // Scrollable table wrapper
+          <div className="h-[calc(100vh-220px)] overflow-y-auto rounded-lg border border-gray-200 shadow-sm">
             <table className="min-w-full divide-y divide-gray-200 text-sm">
-              <thead className="bg-white">
+              <thead className="sticky top-0 bg-white z-10 shadow-sm">
                 <tr className="text-left text-gray-700 font-semibold">
                   <th className="px-4 py-3">Sr. No</th>
                   <th className="px-4 py-3">Name</th>
@@ -174,10 +174,8 @@ const Opd = () => {
                           .join(" ")) ||
                         "N/A"}
                     </td>
-
                     <td className="px-4 py-3">{patient.address || "N/A"}</td>
                     <td className="px-4 py-3">
-                      {/* {patient.date?.split(/[T ]/)[0] || "N/A"} */}
                       {patient.date?.replace("T", " ") || "N/A"}
                     </td>
                     <td className="px-4 py-3">{patient.sr_no || "N/A"}</td>
@@ -197,7 +195,7 @@ const Opd = () => {
                         className="bg-yellow-500 hover:bg-yellow-600 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
                         onClick={() => handleViewChange("receipt", patient)}
                       >
-                        <AiFillPrinter className="inline-block text-xl mr-1" />{" "}
+                        <AiFillPrinter className="inline-block text-xl mr-1" />
                         Print Receipt
                       </button>
                       <button
@@ -206,7 +204,7 @@ const Opd = () => {
                           handleViewChange("prescription", patient)
                         }
                       >
-                        <AiFillPrinter className="inline-block text-xl mr-1" />{" "}
+                        <AiFillPrinter className="inline-block text-xl mr-1" />
                         Prescription
                       </button>
                     </td>
