@@ -6,7 +6,10 @@ import InputField from "../input";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import useMedicineVM from "../../../viewmodels/sub admin/useMedicineVM.js";
 import useComplaintVM from "../../../viewmodels/sub admin/useComplaintVM.js";
+import useDiagnosisVM from "../../../viewmodels/sub admin/useDiagnosisVM.js";
 import { addDays, addMonths, addWeeks, format } from "date-fns";
+import PastHistoryInput from "../ipd/form compo to update ipd/pastHistoryForm.jsx";
+import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 
 const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const {
@@ -25,7 +28,151 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
   const { allMedicine, createNewMedicine } = useMedicineVM();
   const { allComplaints, createNewComplaint } = useComplaintVM();
+  const { allHistory } = useHistoryVM();
 
+  //! logic for the cheif complaints
+  //? ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  const [complaintDurationInput, setComplaintDurationInput] = useState("");
+
+  const handleComplaintDurationChange = (e) => {
+    const value = e.target.value;
+    setComplaintDurationInput(value);
+
+    // Check if value matches pattern like "4 Day", "3 Week", etc.
+    const match = value.match(/^(\d+)\s*(Day|Week|Month|Year)$/i);
+    if (match) {
+      const number = match[1];
+      const unit = match[2];
+      setForm((prev) => ({
+        ...prev,
+        complaintDuration: `${number} ${unit}`,
+      }));
+    } else {
+      setForm((prev) => ({
+        ...prev,
+        complaintDuration: "",
+      }));
+    }
+  };
+
+  const handleOpinionInput = (e) => {
+    const value = e.target.value;
+    setForm((prev) => ({ ...prev, opinionInput: value }));
+  };
+
+  //! logic for the cheif complaints ends here
+  //?-------------------------------------------------------------------------------------------------------------------------------------------------------
+
+  //! logic for the diagnosis
+  //? ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  const { diagnosisList } = useDiagnosisVM();
+  const [diagnosisDetail, setDiagnosisDetail] = useState([]);
+  const [existingDiagnosisDetail, setExistingDiagnosisDetail] = useState([]);
+
+  const [formDiagnosis, setFormDiagnosis] = useState({
+    diagnosis_data: "",
+    numberOfDays: "",
+    durationUnit: "",
+  });
+  const handleAddDiagnosis = () => {
+    const diagonsisIdToAdd = parseInt(formDiagnosis.diagnosis_data);
+
+    const isDuplicate = diagnosisDetail.some(
+      (data) => diagonsisIdToAdd === data.diagnosis_data
+    );
+
+    if (isDuplicate) {
+      alert("can not add duplicate data");
+      return;
+    }
+
+    if (!formDiagnosis.diagnosis_data) {
+      alert("not able to add the data");
+      return;
+    }
+
+    const entry = {
+      diagnosis_data: parseInt(formDiagnosis.diagnosis_data),
+    };
+
+    setDiagnosisDetail((prev) => [...prev, entry]);
+    setFormDiagnosis({
+      diagnosis_data: "",
+      numberOfDays: "",
+      durationUnit: "",
+    });
+  };
+
+  const handleRemoveDiagnosis = (index) => {
+    setDiagnosisDetail((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleChangeDiagnosis = (e) => {
+    const { name, value } = e.target;
+
+    // Find the full object by name
+    const selected = diagnosisList.find(
+      (data) => data.diagnosis_name === value
+    );
+
+    // If match found, store ID, else store as-is (e.g. user typing)
+    setFormDiagnosis((prev) => ({
+      ...prev,
+      [name]: selected ? selected.id : value,
+    }));
+  };
+
+  //! logic for the diagnosis ends here
+  //? ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  //? --------------------------------------------------------------------------------------------------------------------------------------------
+  //* logs for the debuging
+
+  // console.log(existingDiagnosisDetail, "this is the detials");
+
+  //? ---------------------------------------------------------------------------------------------------------------------------------------------
+
+  //! logics for the past history
+  //? -----------------------------------------------------------------------------------------------------------------------------------------
+
+  const [previousPastHistory, setPreviousPastHistory] = useState([]);
+
+  const [currentPastHistory, setCurrentPastHistory] = useState([]);
+
+  console.log(currentPastHistory,  "this is payload to send");
+  
+
+  const addToCurrentPastHistory = (name, duration) => {
+    // Find the matching item from the list
+    const nameToId = allHistory.find((item) => item.name === name)?.id;
+
+    if (!nameToId) {
+      console.warn(`Past history name "${name}" not found in the list.`);
+      return;
+    }
+
+    // Add the new entry
+    setCurrentPastHistory((prev) => [
+      ...prev,
+      {
+        past_history_data: nameToId, // contains both id and name
+        duration: duration,
+      },
+    ]); 
+  };
+
+  const removeCurrentPastHistoryOpd = (i) => {
+    const filterOutPastHistory = currentPastHistory.filter(
+      (data, idx) => i !== idx
+    );
+
+    setCurrentPastHistory(filterOutPastHistory);
+  };
+
+  //! logics for the past history ends here
+  //?-------------------------------------------------------------------------------------------------------------------------------------------------------
   const [form, setForm] = useState({
     sr_no: "",
     date: "",
@@ -74,9 +221,13 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         next_visit,
         advice,
         suggested_diet,
+        notes,
+        past_history,
       } = patient;
 
       setAddedServices(service_id || []);
+
+      setPreviousPastHistory(past_history);
 
       setForm({
         sr_no: sr_no || "",
@@ -90,6 +241,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         payment_mode: payment_mode || "",
         next_visit: next_visit || "",
         advice: advice || "",
+        notes: notes || "",
       });
 
       if (patient?.chief_complaints?.length) {
@@ -97,6 +249,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           id: c.complaints_data.id,
           name: c.complaints_data.name,
           duration: c.duration,
+          optional: c.optional,
         }));
         setSelectedComplaints(flatComplaints);
       }
@@ -111,11 +264,14 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           name: item.medicine_data.name,
           quantity: item.quantity,
           doses: item.doses,
+          intake: item.intake_type,
         }));
         setSelectedMedicine(flattened || []);
       }
 
       setAllDietSuggestions(suggested_diet || []);
+
+      setExistingDiagnosisDetail(patient?.diagnosis_detail || []);
     }
   }, [patient]);
 
@@ -148,7 +304,6 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   // Complaints
   const [chiefComplaints, setChiefComplaints] = useState([]);
   const [selectedComplaints, setSelectedComplaints] = useState([]);
-  console.log(patient, chiefComplaints);
 
   const [givenMedicine, setGivenMedicine] = useState([]);
 
@@ -195,6 +350,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         id: selected.id,
         name: selected.name,
         duration: form.complaintDuration,
+        optional: form.opinionInput,
       };
 
       setSelectedComplaints((prev) => [...prev, complaintData]);
@@ -203,7 +359,9 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         ...prev,
         complaintInput: "",
         complaintDuration: "",
+        opinionInput: "",
       }));
+      setComplaintDurationInput("");
     } else {
       // alert("Please select a valid complaint and duration.");
     }
@@ -214,6 +372,30 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   };
 
   const [vitals, setVitals] = useState({});
+
+  const [sugarValue, setSugarValue] = useState("");
+  const [sugarType, setSugarType] = useState("");
+
+  const handleAddSugar = () => {
+    if (!sugarValue || !sugarType) return;
+
+    const newEntry = `${sugarType}:${sugarValue}`;
+    setVitals((prev) => ({
+      ...prev,
+      Sugar: [...(prev.Sugar || []), newEntry],
+    }));
+
+    // Reset inputs
+    setSugarValue("");
+    setSugarType("");
+  };
+
+  const handleRemoveSugar = (indexToRemove) => {
+    setVitals((prev) => ({
+      ...prev,
+      Sugar: prev.Sugar.filter((_, idx) => idx !== indexToRemove),
+    }));
+  };
 
   const handleVitalsChange = (e) => {
     const { name, value } = e.target;
@@ -244,8 +426,6 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         });
 
         selected = response?.data || { name: form.medicineInput }; // fallback if needed
-
-        console.log(selected, "from which i render list");
       } catch (error) {
         console.error("Failed to create complaint:", error);
         return; // stop execution if creation fails
@@ -260,6 +440,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           name: selected.medicine_name || selected.name,
           quantity: form.medicineQty,
           doses: form.medicineDose,
+          intake: form.mealTime,
         },
       ]);
 
@@ -270,6 +451,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           name: selected.medicine_name || selected.name,
           quantity: form.medicineQty,
           doses: form.medicineDose,
+          intake: form.mealTime,
         },
       ]);
 
@@ -283,6 +465,14 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       // alert("Please complete medicine, quantity, and dose.");
     }
   };
+
+
+
+
+
+
+
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -316,6 +506,18 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       payloadForUpdate.vitals = vitals;
     }
 
+    if(currentPastHistory.length >  0) {
+      payloadForUpdate.past_history = currentPastHistory;
+    }
+
+    if (form.notes !== "") {
+      payloadForUpdate.notes = form.notes;
+    }
+
+    if (form.advise !== "") {
+      payloadForUpdate.advice = form.advise;
+    }
+
     if (
       JSON.stringify(examination) !==
       JSON.stringify(initialData.examination || {})
@@ -335,6 +537,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       payloadForUpdate.chief_complaints = chiefComplaints.map((c) => ({
         complaints_data: c.id,
         duration: c.duration,
+        optional: c.optional,
       }));
     }
 
@@ -348,6 +551,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         medicine_data: m.id,
         quantity: Number(m.quantity),
         doses: m.doses,
+        intake_type: m.intake,
       }));
     }
 
@@ -357,6 +561,10 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
     if (form.next_visit?.trim() !== (initialData.next_visit || "").trim()) {
       payloadForUpdate.next_visit = form.next_visit;
+    }
+
+    if (diagnosisDetail.length > 0) {
+      payloadForUpdate.diagnosis_detail = diagnosisDetail;
     }
 
     const idArray = addedServices?.map((s) => s.id);
@@ -374,11 +582,14 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
     try {
       if (patchreq) {
+        console.log(payloadForUpdate, "payload to patch the data");
+
         const id = patient?.id;
         console.log("calling updateExistingOpd with id:", id, payloadForUpdate);
         await updateExistingOpd({ id, data: payloadForUpdate });
       } else {
         const res = await createNewOpd(payloadForCreate);
+        console.log(res, "responnse of the create opd patient");
       }
       onBack();
       console.log(payloadForCreate, "OPD payload");
@@ -389,10 +600,28 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     }
   };
 
-  //? copy paste section ends here
-
   const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    // Create a temporary updated form
+    const updatedForm = {
+      ...form,
+      [name]: value,
+    };
+
+    // If number and unit are present, combine
+    if (name === "numberOfDays" || name === "durationUnit") {
+      const number = name === "numberOfDays" ? value : updatedForm.numberOfDays;
+      const unit = name === "durationUnit" ? value : updatedForm.durationUnit;
+
+      if (number && unit) {
+        updatedForm.complaintDuration = `${number} ${unit}`;
+      } else {
+        updatedForm.complaintDuration = "";
+      }
+    }
+
+    setForm(updatedForm);
   };
 
   const calculateNextVisit = (type, num) => {
@@ -677,12 +906,12 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 <label className="block font-semibold text-gray-700 mb-2">
                   Chief Complaints
                 </label>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                   <InputField
                     type="text"
                     name="complaintInput"
-                    value={form.complaintInput || ""}
                     onChange={handleComplaintInput}
+                    value={form.complaintInput || ""}
                     placeholder="Type complaint..."
                     list="complaintSuggestions"
                   />
@@ -692,21 +921,33 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     ))}
                   </datalist>
 
-                  <select
-                    name="complaintDuration"
-                    value={form.complaintDuration || ""}
-                    onChange={handleChange}
-                    className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                  >
-                    <option value="">Select Duration</option>
-                    <option value="1">1 day</option>
-                    <option value="2">2 days</option>
-                    <option value="3">3 days</option>
-                    <option value="4">4 days</option>
-                    <option value="5">5 days</option>
-                    <option value="6">6 days</option>
-                    <option value="7">1 week</option>
-                  </select>
+                  <div className="relative">
+                    <InputField
+                      name="complaintDuration"
+                      placeholder="e.g., 4 Day / 4 Week"
+                      value={complaintDurationInput}
+                      onChange={handleComplaintDurationChange}
+                      list="duration-suggestions"
+                      type="text"
+                    />
+                    <datalist id="duration-suggestions">
+                      {["Day", "Week", "Month", "Year"].map((unit) => {
+                        const number = parseInt(complaintDurationInput);
+                        return !isNaN(number) ? (
+                          <option key={unit} value={`${number} ${unit}`} />
+                        ) : null;
+                      })}
+                    </datalist>
+                  </div>
+
+                  {/* Opinion Input */}
+                  <InputField
+                    type="text"
+                    name="opinionInput"
+                    value={form.opinionInput || ""}
+                    onChange={handleOpinionInput}
+                    placeholder="Enter Severity (optional)..."
+                  />
 
                   <button
                     type="button"
@@ -721,14 +962,18 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   {selectedComplaints.map((c, index) => (
                     <li
                       key={index}
-                      className="grid grid-cols-3 items-center p-3 bg-white hover:bg-gray-50 transition"
+                      className="grid grid-cols-4 items-center p-3 bg-white hover:bg-gray-50 transition"
                     >
                       {/* Complaint name (left-aligned, truncated if long) */}
                       <span className="text-gray-700 truncate">{c.name}</span>
 
                       {/* Duration (center-aligned) */}
                       <span className="text-gray-700 text-center">
-                        {c.duration} {c.duration === "1" ? "day" : "days"}
+                        {c.duration}
+                      </span>
+
+                      <span className="text-gray-700 text-center">
+                        {c.optional}
                       </span>
 
                       {/* Delete button (right-aligned) */}
@@ -744,54 +989,86 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 </ul>
               </div>
               {/* Vitals */}
-              <div className="mt-8">
-                <h4 className="font-semibold text-gray-700 mb-4">Vitals</h4>
+              <div className="mt-10 bg-white p-6 rounded-lg shadow-sm">
+                <h4 className="text-lg font-semibold text-gray-800 mb-6 border-b pb-2">
+                  Vitals
+                </h4>
+
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  {["BP", "PR", "SPO", "Sugar"].map((vital) =>
-                    vital === "Sugar" ? (
-                      <div key={vital} className="flex items-center gap-2">
-                        <InputField
-                          name="Sugar"
-                          value={vitals.Sugar?.split(" ")[0] || ""}
-                          onChange={(e) => {
-                            const type = vitals.Sugar?.split(" ")[1] || "";
-                            setVitals((prev) => ({
-                              ...prev,
-                              Sugar: `${e.target.value} ${type}`.trim(),
-                            }));
-                          }}
-                          placeholder="Sugar"
-                          className="w-30"
-                        />
-                        <select
-                          name="SugarType"
-                          value={vitals.Sugar?.split(" ")[1] || ""}
-                          onChange={(e) => {
-                            const value = vitals.Sugar?.split(" ")[0] || "";
-                            setVitals((prev) => ({
-                              ...prev,
-                              Sugar: `${value} ${e.target.value}`.trim(),
-                            }));
-                          }}
-                          className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        >
-                          <option value="">Type</option>
-                          <option value="R">R</option>
-                          <option value="P">P</option>
-                          <option value="F">F</option>
-                        </select>
-                      </div>
-                    ) : (
+                  {["BP", "PR", "SPO", "Weight"].map((vital) => (
+                    <InputField
+                      key={vital}
+                      name={vital}
+                      value={vitals[vital] || ""}
+                      onChange={handleVitalsChange}
+                      placeholder={vital}
+                      label={vital}
+                    />
+                  ))}
+
+                  {/* Sugar Field with Add */}
+                  <div className="col-span-1 md:col-span-2 flex flex-col gap-2">
+                    <label className="text-sm text-gray-700 font-medium">
+                      Sugar
+                    </label>
+
+                    <div className="flex flex-col md:flex-row items-start md:items-center gap-3">
                       <InputField
-                        key={vital}
-                        name={vital}
-                        value={vitals[vital] || ""}
-                        onChange={handleVitalsChange}
-                        placeholder={vital}
+                        name="SugarValue"
+                        value={sugarValue}
+                        onChange={(e) => setSugarValue(e.target.value)}
+                        placeholder="Value"
+                        className="w-full md:w-28"
                       />
-                    )
-                  )}
+
+                      <select
+                        id="SugarType"
+                        value={sugarType}
+                        onChange={(e) => setSugarType(e.target.value)}
+                        className="border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      >
+                        <option value="">Type</option>
+                        <option value="R">R</option>
+                        <option value="P">P</option>
+                        <option value="F">F</option>
+                      </select>
+
+                      <button
+                        type="button"
+                        onClick={handleAddSugar}
+                        className="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-blue-700 transition"
+                      >
+                        Add
+                      </button>
+                    </div>
+                  </div>
                 </div>
+
+                {/* Display Sugar Entries */}
+                {vitals.Sugar?.length > 0 && (
+                  <div className="mt-6">
+                    <h5 className="text-gray-700 font-medium mb-2">
+                      Sugar Entries
+                    </h5>
+                    <ul className="space-y-2">
+                      {vitals.Sugar.map((entry, idx) => (
+                        <li
+                          key={idx}
+                          className="flex justify-between items-center bg-gray-50 px-4 py-2 rounded-md border border-gray-200"
+                        >
+                          <span className="text-sm text-gray-800">{entry}</span>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSugar(idx)}
+                            className="text-red-500 hover:text-red-600 justify-self-end cursor-pointer"
+                          >
+                            <AiOutlineDelete />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               {/* Examination */}
@@ -799,25 +1076,167 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 <h4 className="font-semibold text-gray-700 mb-4">
                   Examination
                 </h4>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  {["RS", "CVS", "PA", "CNS"].map((exam) => (
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                  {["RS", "CVS", "PA", "CNS", "opinion"].map((exam) => (
                     <InputField
                       key={exam}
                       name={exam}
                       value={examination[exam] || ""}
                       onChange={handleExaminationChange}
                       placeholder={exam}
+                      label={exam}
                     />
                   ))}
                 </div>
               </div>
 
+              <div className="bg-white p-6 rounded-lg shadow-sm mt-10">
+                <div className="flex justify-between items-center border-b pb-3 mb-4">
+                  <h4 className="text-lg font-semibold text-gray-800">
+                    Diagnosis Details
+                  </h4>
+                  <button
+                    className="text-gray-500 hover:text-gray-700 text-xl"
+                    type="button"
+                  >
+                    ↑
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+                  {/* Diagnosis Input with Datalist */}
+                  <div className="relative">
+                    <InputField
+                      name="diagnosis_data"
+                      placeholder="e.g., Sepsis"
+                      value={
+                        // Find the name from diagnosisList using stored ID
+                        diagnosisList.find(
+                          (d) => d.id === formDiagnosis.diagnosis_data
+                        )?.diagnosis_name || ""
+                      }
+                      onChange={handleChangeDiagnosis}
+                      list="diagnosis-options"
+                    />
+
+                    <datalist id="diagnosis-options">
+                      {diagnosisList.map((d) => (
+                        <option key={d.id} value={d.name}>
+                          {d.diagnosis_name}
+                        </option>
+                      ))}
+                    </datalist>
+                  </div>
+
+                  {/* Number Input */}
+                  {/* <InputField
+                    type="number"
+                    name="numberOfDays"
+                    placeholder="Number"
+                    value={formDiagnosis.numberOfDays}
+                    onChange={handleChangeDiagnosis}
+                  /> */}
+
+                  {/* Duration Select */}
+                  {/* <div className="flex flex-col space-y-1">
+                    <select
+                      name="durationUnit"
+                      value={formDiagnosis.durationUnit}
+                      onChange={handleChangeDiagnosis}
+                      className="border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-blue-500"
+                    >
+                      <option value="">Select Duration</option>
+                      <option value="day">Day</option>
+                      <option value="week">Week</option>
+                      <option value="month">Month</option>
+                      <option value="year">Year</option>
+                    </select>
+                  </div> */}
+                </div>
+
+                {/* Add Button */}
+                <button
+                  type="button"
+                  onClick={handleAddDiagnosis}
+                  className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-2 rounded transition"
+                >
+                  +
+                </button>
+
+                {/* Recently Added */}
+                {diagnosisDetail.length > 0 && (
+                  <div className="mt-6">
+                    <h5 className="text-gray-700 font-medium mb-2">
+                      Recently Added
+                    </h5>
+                    <ul className="space-y-2">
+                      {diagnosisDetail.map((item, idx) => {
+                        const name =
+                          diagnosisList.find(
+                            (d) => d.id === item.diagnosis_data
+                          )?.diagnosis_name || item.diagnosis_data;
+                        return (
+                          <li
+                            key={idx}
+                            className="flex justify-between items-center bg-gray-50 px-4 py-2 rounded-md border border-gray-200"
+                          >
+                            <span className="text-sm text-gray-800">
+                              {name}
+                            </span>
+                            <button
+                              onClick={() => handleRemoveDiagnosis(idx)}
+                              className="text-red-500 text-xs font-medium hover:underline cursor-pointer"
+                              type="button"
+                            >
+                              Remove
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Previously Saved */}
+                {existingDiagnosisDetail.length > 0 && (
+                  <div className="mt-6">
+                    <h5 className="text-gray-700 font-medium mb-2">
+                      Previous Diagnosis
+                    </h5>
+                    <ul className="space-y-2">
+                      {existingDiagnosisDetail.map((item, idx) => {
+                        const diagnosisId =
+                          typeof item.diagnosis_data === "object"
+                            ? item.diagnosis_data.id
+                            : item.diagnosis_data;
+
+                        const name =
+                          diagnosisList.find((d) => d.id === diagnosisId)
+                            ?.diagnosis_name ??
+                          (typeof item.diagnosis_data === "string"
+                            ? item.diagnosis_data
+                            : "Unknown");
+
+                        return (
+                          <li
+                            key={idx}
+                            className="bg-gray-100 px-4 py-2 rounded-md border border-gray-300 text-sm text-gray-700"
+                          >
+                            {name}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
               {/* Medicines */}
               <div className="mt-8">
                 <label className="block font-semibold text-gray-700 mb-2">
-                  Medicine
+                  RX
                 </label>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
                   <InputField
                     type="text"
                     name="medicineInput"
@@ -846,7 +1265,35 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     onChange={handleChange}
                     placeholder="Doses (e.g., 0-1-0)"
                     pattern="^\d{1,2}-\d{1,2}-\d{1,2}$"
+                    list="doseSuggestions"
                   />
+
+                  <datalist id="doseSuggestions">
+                    {[
+                      "0-0-1",
+                      "0-1-0",
+                      "0-1-1",
+                      "1-0-0",
+                      "1-0-1",
+                      "1-1-0",
+                      "1-1-1",
+                    ].map((dose) => (
+                      <option key={dose} value={dose} />
+                    ))}
+                  </datalist>
+
+                  <div className="flex flex-col space-y-1">
+                    <select
+                      name="mealTime"
+                      value={form.mealTime || ""}
+                      onChange={handleChange}
+                      className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-blue-500"
+                    >
+                      <option value="">Select...</option>
+                      <option value="before_meal">Before Meal</option>
+                      <option value="after_meal">After Meal</option>
+                    </select>
+                  </div>
 
                   <button
                     type="button"
@@ -857,41 +1304,90 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   </button>
                 </div>
 
-                <ul className="divide-y border rounded-md overflow-hidden">
+                <ul className="divide-y border rounded-md overflow-hidden shadow-sm">
                   {selectedMedicine.map((m, index) => (
                     <li
                       key={index}
-                      className="grid grid-cols-[1fr_1fr_1fr_auto] items-center p-3 bg-white hover:bg-gray-50 transition"
+                      className="grid grid-cols-1 sm:grid-cols-5 gap-4 sm:gap-0 items-center p-4 bg-white hover:bg-gray-50 transition"
                     >
-                      {/* Medicine Name (left, truncate if too long) */}
-                      <span className="text-gray-700 truncate">{m.name}</span>
+                      {/* Medicine Name */}
+                      <div className="text-gray-800 font-medium truncate">
+                        {m.name}
+                      </div>
 
-                      {/* Quantity (centered) */}
-                      <span className="text-gray-700 text-center">
-                        {m.quantity} qty
-                      </span>
+                      {/* Quantity */}
+                      <div className="text-center text-gray-600">
+                        <span className="font-semibold">{m.quantity}</span> qty
+                      </div>
 
-                      {/* Doses (centered) */}
-                      <span className="text-gray-700 text-center">
+                      {/* Intake (Before/After Meal) */}
+                      <div className="text-center text-gray-600 capitalize">
+                        {m.intake?.replace("_", " ")}
+                      </div>
+
+                      {/* Doses */}
+                      <div className="text-center text-gray-600 text-sm">
                         {m.doses &&
                           (() => {
                             const [morning, afternoon, evening] =
                               m.doses.split("-");
-                            return `${morning} morning ${afternoon} afternoon ${evening} evening`;
+                            return (
+                              <>
+                                <span className="mr-2">
+                                  {morning} <span>morning</span>
+                                </span>
+                                <span className="mr-2">
+                                  {afternoon} <span>afternoon</span>
+                                </span>
+                                <span>
+                                  {evening} <span>evening</span>
+                                </span>
+                              </>
+                            );
                           })()}
-                      </span>
+                      </div>
 
-                      {/* Delete Button (right aligned) */}
-                      <button
-                        onClick={() => handleRemoveMedicine(index)}
-                        type="button"
-                        className="text-red-500 hover:text-red-600 justify-self-end cursor-no-drop"
-                      >
-                        <AiOutlineDelete />
-                      </button>
+                      {/* Delete Button */}
+                      <div className="text-right">
+                        <button
+                          onClick={() => handleRemoveMedicine(index)}
+                          type="button"
+                          className="text-red-500 hover:text-red-600 transition"
+                        >
+                          <AiOutlineDelete size={18} />
+                        </button>
+                      </div>
                     </li>
                   ))}
                 </ul>
+              </div>
+
+              <PastHistoryInput
+                mode="opd"
+                heading="Past History"
+                complaintOptions={allHistory}
+                opdPastHistory={previousPastHistory}
+                addToCurrentPastHistory={addToCurrentPastHistory}
+                opdCurrentPastHistory={currentPastHistory}
+                removeCurrentPastHistoryOpd={removeCurrentPastHistoryOpd}
+              />
+
+              {/* Advise textarea */}
+              <div className="flex flex-col">
+                <label
+                  htmlFor="advice"
+                  className="mb-1 text-sm font-medium text-gray-700"
+                >
+                  Advise
+                </label>
+                <textarea
+                  id="advice"
+                  name="advise"
+                  value={form.advise || ""}
+                  onChange={handleChange}
+                  placeholder="Advise"
+                  className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
               </div>
 
               {/* deitry Advice and Next Visit */}
@@ -996,24 +1492,23 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               </div>
             </>
           )}
-          {/* Advice textarea */}
-          {/* <div className="flex flex-col">
+          {/* Notes textarea */}
+          <div className="flex flex-col">
             <label
               htmlFor="advice"
               className="mb-1 text-sm font-medium text-gray-700"
             >
-              Advice
+              Notes
             </label>
             <textarea
               id="advice"
-              name="advice"
-              value={form.advice || ""}
+              name="notes"
+              value={form.notes || ""}
               onChange={handleChange}
-              placeholder="Advice"
+              placeholder="Notes"
               className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              required
             />
-          </div> */}
+          </div>
 
           {/* Submit */}
           <div className="pt-4">

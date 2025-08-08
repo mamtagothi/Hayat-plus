@@ -5,6 +5,8 @@ import { createGenericThunk } from "../../utils/thunkFactory";
 
 export const fetchDOpd = createGenericThunk('opd/fetchDOpd', async () => {
   const data = await apiGet(API_ENDPOINTS.OPD);
+  console.log(data, "fetch opd res");
+  
   return data.data || [];
 });
 

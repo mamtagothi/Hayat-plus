@@ -12,6 +12,10 @@ const PastHistoryInput = ({
   heading,
   removeComplaint,
   PastHistory,
+  opdPastHistory,
+  addToCurrentPastHistory,
+  opdCurrentPastHistory,
+  removeCurrentPastHistoryOpd
 }) => {
   const [duration, setDuration] = useState("");
   const [pastHistoryData, setPastHistoryData] = useState("");
@@ -53,7 +57,7 @@ const PastHistoryInput = ({
       );
 
       setDuration("");
-    } else {
+    } else if (mode === "fc") {
       if (!pastHistoryData) {
         setError("Please fill all the fields correctly before adding.");
 
@@ -63,6 +67,17 @@ const PastHistoryInput = ({
         return;
       }
       onAddPastHistoryToFc(selected.id);
+    } else if (mode === "opd") {
+      if (!duration || !pastHistoryData) {
+        setError("Please fill all the fields correctly before adding.");
+
+        setTimeout(() => {
+          setError("");
+        }, 2000);
+        return;
+      }
+
+      addToCurrentPastHistory(pastHistoryData, duration);
     }
 
     setPastHistoryData("");
@@ -102,7 +117,7 @@ const PastHistoryInput = ({
           </div>
 
           {/* Duration Dropdown */}
-          {mode === "ipd" && (
+          {(mode === "ipd" || mode === "opd") && (
             <div className="w-full md:w-48">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Duration
@@ -177,36 +192,44 @@ const PastHistoryInput = ({
         )}
 
         {/* New Entries */}
-        {mode === "ipd" && patchReqFormData.past_historys?.length > 0 && (
-          <div className="mb-8">
-            <h4 className="text-lg font-semibold text-green-700 mb-3">
-              To Be Submitted
-            </h4>
-            <ul className="space-y-3">
-              {patchReqFormData.past_historys.map((item, i) => {
-                const matchedHistory = complaintOptions.find(
-                  (his) => his.id === item.past_history_data
-                );
-                return (
-                  <li
-                    key={`new-${i}`}
-                    className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
-                  >
-                    <span className="text-sm">
-                      {matchedHistory?.name || `${item.past_history_data}`} (
-                      {item.duration})
-                    </span>
-                    <FiTrash2
-                      onClick={() => removeToArray(i, "past_historys")}
-                      className="text-red-500 cursor-pointer hover:text-red-600 transition"
-                      title="Remove this entry"
-                    />
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+        {(mode === "ipd" || mode === "opd") &&
+          [
+            ...(patchReqFormData.past_historys || []),
+            ...(opdCurrentPastHistory || []),
+          ]?.length > 0 && (
+            <div className="mb-8">
+              <h4 className="text-lg font-semibold text-green-700 mb-3">
+                To Be Submitted
+              </h4>
+              <ul className="space-y-3">
+                {[
+                  ...(patchReqFormData.past_historys || []),
+                  ...(opdCurrentPastHistory || []),
+                ].map((item, i) => {
+                  const matchedHistory = complaintOptions.find(
+                    (his) => his.id == item.past_history_data
+                  );
+                  
+                  return (
+                    <li
+                      key={`new-${i}`}
+                      className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
+                    >
+                      <span className="text-sm">
+                        {matchedHistory?.name || `${item.past_history_data}`} (
+                        {item.duration})
+                      </span>
+                      <FiTrash2
+                        onClick={() => mode === "ipd" ?  removeToArray(i, "past_historys")  : removeCurrentPastHistoryOpd(i)}
+                        className="text-red-500 cursor-pointer hover:text-red-600 transition"
+                        title="Remove this entry"
+                      />
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
         {/* Existing Entries - Collapsible */}
         <div>
@@ -223,15 +246,19 @@ const PastHistoryInput = ({
             )}
           </button>
 
-          {mode === "ipd" && showExisting && (
+          {(mode === "ipd" || mode === "opd") && showExisting && (
             <>
-              {existingPastHistorys.length === 0 ? (
+              {[...(existingPastHistorys || []), ...(opdPastHistory || [])]
+                .length === 0 ? (
                 <p className="text-sm text-gray-500 ml-1">
                   No past history found.
                 </p>
               ) : (
                 <ul className="space-y-3">
-                  {existingPastHistorys.map((item, i) => (
+                  {[
+                    ...(existingPastHistorys || []),
+                    ...(opdPastHistory || []),
+                  ].map((item, i) => (
                     <li
                       key={`existing-${i}`}
                       className="flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition p-3 rounded-xl border border-gray-200"

@@ -2,10 +2,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./views/Login";
 import SuperAdminDashboard from "./views/super-admin/Dashboard";
 import SubAdminDashboard from "./views/sub-admin/Dashboard";
-import DoctorsList from "./views/super-admin/DoctorsList";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
-import StaffList from "./views/super-admin/StaffList";
 
 function App() {
   return (

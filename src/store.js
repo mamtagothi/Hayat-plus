@@ -12,6 +12,7 @@ import scalpReducer from "./models/sub admin/scalpSlice"
 import doctorReducer from "./models/sub admin/doctorSlice"
 import fcReducer from "./models/sub admin/fcSlice"
 import personalHoReducer from "./models/sub admin/personalHo.js"
+import diagnosisReducer  from "./models/sub admin/diagnosisSlice.js"
 
  const store = configureStore({
   reducer: {
@@ -27,7 +28,8 @@ import personalHoReducer from "./models/sub admin/personalHo.js"
     scalp: scalpReducer,
     doctor: doctorReducer,
     fc: fcReducer,
-    personalHo: personalHoReducer
+    personalHo: personalHoReducer,
+    diagnosis: diagnosisReducer
   },
     middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
