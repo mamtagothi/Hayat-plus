@@ -141,8 +141,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
   const [currentPastHistory, setCurrentPastHistory] = useState([]);
 
-  console.log(currentPastHistory,  "this is payload to send");
-  
+  console.log(currentPastHistory, "this is payload to send");
 
   const addToCurrentPastHistory = (name, duration) => {
     // Find the matching item from the list
@@ -160,7 +159,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         past_history_data: nameToId, // contains both id and name
         duration: duration,
       },
-    ]); 
+    ]);
   };
 
   const removeCurrentPastHistoryOpd = (i) => {
@@ -240,7 +239,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         doctor_data: doctor_data?.id || "",
         payment_mode: payment_mode || "",
         next_visit: next_visit || "",
-        advice: advice || "",
+        advise: advice || "",
         notes: notes || "",
       });
 
@@ -466,14 +465,6 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     }
   };
 
-
-
-
-
-
-
-
-
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -506,7 +497,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       payloadForUpdate.vitals = vitals;
     }
 
-    if(currentPastHistory.length >  0) {
+    if (currentPastHistory.length > 0) {
       payloadForUpdate.past_history = currentPastHistory;
     }
 
@@ -768,160 +759,190 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
           {/* Service Selection */}
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-            {/* Label and Select */}
-            <div className="flex flex-col">
-              <label
-                htmlFor="serviceSelect"
-                className="mb-1 text-sm text-gray-600"
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+            <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
+              Service Selection
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+              {/* Label and Select */}
+              <div className="flex flex-col">
+                <label
+                  htmlFor="serviceSelect"
+                  className="mb-1 text-sm font-medium text-gray-700"
+                >
+                  Select a Service
+                </label>
+                <select
+                  id="serviceSelect"
+                  value={selectedServiceId}
+                  readOnly={isReadOnly}
+                  onChange={(e) => setSelectedServiceId(e.target.value)}
+                  className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800"
+                >
+                  <option value="">-- Choose Service --</option>
+                  {services?.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.service_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Price input (read-only) */}
+              <InputField
+                value={
+                  services?.find((s) => s.id === parseInt(selectedServiceId))
+                    ?.service_price || ""
+                }
+                readOnly
+                placeholder="Price"
+                className="bg-gray-100 text-gray-800 border border-gray-300 rounded-xl px-4 py-2"
+              />
+
+              {/* Add button */}
+              <button
+                type="button"
+                onClick={handleAddService}
+                className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-xl flex items-center justify-center w-full"
               >
-                Service
-              </label>
-              <select
-                id="serviceSelect"
-                value={selectedServiceId}
-                readOnly={isReadOnly}
-                onChange={(e) => setSelectedServiceId(e.target.value)}
-                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-              >
-                <option value="">Select Service</option>
-                {services?.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.service_name}
-                  </option>
-                ))}
-              </select>
+                <AiOutlinePlus className="mr-1" /> Add Service
+              </button>
             </div>
 
-            {/* Price input (read-only) */}
-            <InputField
-              value={
-                services?.find((s) => s.id === parseInt(selectedServiceId))
-                  ?.service_price || ""
-              }
-              readOnly
-              placeholder="Price"
-              className="bg-gray-100 text-gray-700"
-            />
+            {/* Selected Services */}
+            {addedServices?.length > 0 && (
+              <div className="mt-6">
+                <h4 className="text-lg font-semibold text-gray-800 mb-2">
+                  Selected Services
+                </h4>
 
-            {/* Add button */}
-            <button
-              type="button"
-              onClick={handleAddService}
-              className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center"
-            >
-              <AiOutlinePlus className="mr-1" /> Add
-            </button>
-          </div>
-
-          {/* Selected Services */}
-          <div className="mt-4">
-            <h4 className="font-semibold text-lg mb-2">Selected Services</h4>
-
-            <ul className="divide-y border rounded-md overflow-hidden">
-              {addedServices?.map((s) => (
-                <li
-                  key={s.id}
-                  className="grid grid-cols-3 items-center p-3 bg-white hover:bg-gray-50 transition"
-                >
-                  <span className="text-gray-700 truncate">
-                    {s.service_name}
-                  </span>
-                  <span className="text-gray-700 text-center">
-                    ₹{s.service_price}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveService(s.id)}
-                    className={`text-red-500 hover:text-red-600 transition justify-self-end`}
-                  >
-                    <AiOutlineDelete />
-                  </button>
-                </li>
-              ))}
-            </ul>
+                <ul className="divide-y border border-gray-200 rounded-xl overflow-hidden">
+                  {addedServices.map((s) => (
+                    <li
+                      key={s.id}
+                      className="grid grid-cols-3 items-center p-3 bg-white hover:bg-gray-50 transition text-sm"
+                    >
+                      <span className="text-gray-700 truncate">
+                        {s.service_name}
+                      </span>
+                      <span className="text-gray-700 text-center font-medium">
+                        ₹{s.service_price}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveService(s.id)}
+                        className="text-red-500 hover:text-red-600 transition justify-self-end"
+                      >
+                        <AiOutlineDelete />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
 
           {/* Total */}
-          <InputField
-            value={`Total: ₹${totalAmount || patient?.total_amount || 0}`}
-            readOnly
-            className="w-full bg-gray-100 text-gray-700"
-          />
+          {/* Total Amount Display */}
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+            <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
+              Billing Summary
+            </h3>
 
-          {/* Doctor & Payment */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {/* Selects remain as is */}
-            <div className="flex flex-col">
-              <label
-                htmlFor="doctor_data"
-                className="mb-1 text-sm text-gray-600"
-              >
-                Doctor
-              </label>
-              <select
-                name="doctor_data"
-                id="doctor_data"
-                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={form.doctor_data}
-                disabled={isReadOnly}
-                onChange={handleChange}
-              >
-                <option value="">Select Doctor</option>
-                {doctors?.map((doc) => (
-                  <option key={doc.id} value={doc.id}>
-                    {doc.doctor_name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <InputField
+              value={`Total: ₹${totalAmount || patient?.total_amount || 0}`}
+              readOnly
+              className="w-full bg-gray-100 text-gray-700 mb-6"
+            />
 
-            <div className="flex flex-col">
-              <label
-                htmlFor="payment_mode"
-                className="mb-1 text-sm text-gray-600"
-              >
-                Payment mode
-              </label>
-              <select
-                id="payment_mode"
-                name="payment_mode"
-                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={form.payment_mode}
-                disabled={isReadOnly}
-                onChange={handleChange}
-              >
-                <option value="">Payment Mode</option>
-                <option value="Cash">Cash</option>
-                <option value="Card">Card</option>
-                <option value="UPI">UPI</option>
-              </select>
+            {/* Doctor & Payment Selects */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="flex flex-col">
+                <label
+                  htmlFor="doctor_data"
+                  className="mb-1 text-sm font-medium text-gray-700"
+                >
+                  Doctor
+                </label>
+                <select
+                  name="doctor_data"
+                  id="doctor_data"
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 bg-white"
+                  value={form.doctor_data}
+                  disabled={isReadOnly}
+                  onChange={handleChange}
+                >
+                  <option value="">Select Doctor</option>
+                  {doctors?.map((doc) => (
+                    <option key={doc.id} value={doc.id}>
+                      {doc.doctor_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex flex-col">
+                <label
+                  htmlFor="payment_mode"
+                  className="mb-1 text-sm font-medium text-gray-700"
+                >
+                  Payment Mode
+                </label>
+                <select
+                  id="payment_mode"
+                  name="payment_mode"
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 bg-white"
+                  value={form.payment_mode}
+                  disabled={isReadOnly}
+                  onChange={handleChange}
+                >
+                  <option value="">Select Payment Mode</option>
+                  <option value="cash">Cash</option>
+                  <option value="card">Card</option>
+                  <option value="upi">UPI</option>
+                </select>
+              </div>
             </div>
           </div>
 
           {isDoctor && (
             <>
               {/* Chief Complaints */}
-              <div className="mt-8">
-                <label className="block font-semibold text-gray-700 mb-2">
+              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+                {/* Section Heading */}
+                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
                   Chief Complaints
-                </label>
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
-                  <InputField
-                    type="text"
-                    name="complaintInput"
-                    onChange={handleComplaintInput}
-                    value={form.complaintInput || ""}
-                    placeholder="Type complaint..."
-                    list="complaintSuggestions"
-                  />
-                  <datalist id="complaintSuggestions">
-                    {allComplaints.map((c) => (
-                      <option key={c.id} value={c.name} />
-                    ))}
-                  </datalist>
+                </h3>
 
-                  <div className="relative">
+                {/* Input Row */}
+                <div className="flex flex-wrap md:flex-nowrap gap-4 items-end mb-8">
+                  {/* Complaint Input */}
+                  <div className="w-full md:w-60">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Complaint Name
+                    </label>
+                    <InputField
+                      type="text"
+                      name="complaintInput"
+                      onChange={handleComplaintInput}
+                      value={form.complaintInput || ""}
+                      placeholder="Type complaint..."
+                      list="complaintSuggestions"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <datalist id="complaintSuggestions">
+                      {allComplaints.map((c) => (
+                        <option key={c.id} value={c.name} />
+                      ))}
+                    </datalist>
+                  </div>
+
+                  {/* Duration Input */}
+                  <div className="w-full md:w-48">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Duration
+                    </label>
                     <InputField
                       name="complaintDuration"
                       placeholder="e.g., 4 Day / 4 Week"
@@ -929,6 +950,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       onChange={handleComplaintDurationChange}
                       list="duration-suggestions"
                       type="text"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <datalist id="duration-suggestions">
                       {["Day", "Week", "Month", "Year"].map((unit) => {
@@ -941,126 +963,152 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   </div>
 
                   {/* Opinion Input */}
-                  <InputField
-                    type="text"
-                    name="opinionInput"
-                    value={form.opinionInput || ""}
-                    onChange={handleOpinionInput}
-                    placeholder="Enter Severity (optional)..."
-                  />
-
-                  <button
-                    type="button"
-                    onClick={handleAddComplaint}
-                    className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center"
-                  >
-                    <AiOutlinePlus className="mr-1" /> Add
-                  </button>
-                </div>
-
-                <ul className="divide-y border rounded-md overflow-hidden">
-                  {selectedComplaints.map((c, index) => (
-                    <li
-                      key={index}
-                      className="grid grid-cols-4 items-center p-3 bg-white hover:bg-gray-50 transition"
-                    >
-                      {/* Complaint name (left-aligned, truncated if long) */}
-                      <span className="text-gray-700 truncate">{c.name}</span>
-
-                      {/* Duration (center-aligned) */}
-                      <span className="text-gray-700 text-center">
-                        {c.duration}
-                      </span>
-
-                      <span className="text-gray-700 text-center">
-                        {c.optional}
-                      </span>
-
-                      {/* Delete button (right-aligned) */}
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveComplaint(index)}
-                        className="text-red-500 hover:text-red-600 justify-self-end cursor-pointer"
-                      >
-                        <AiOutlineDelete />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              {/* Vitals */}
-              <div className="mt-10 bg-white p-6 rounded-lg shadow-sm">
-                <h4 className="text-lg font-semibold text-gray-800 mb-6 border-b pb-2">
-                  Vitals
-                </h4>
-
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                  {["BP", "PR", "SPO", "Weight"].map((vital) => (
-                    <InputField
-                      key={vital}
-                      name={vital}
-                      value={vitals[vital] || ""}
-                      onChange={handleVitalsChange}
-                      placeholder={vital}
-                      label={vital}
-                    />
-                  ))}
-
-                  {/* Sugar Field with Add */}
-                  <div className="col-span-1 md:col-span-2 flex flex-col gap-2">
-                    <label className="text-sm text-gray-700 font-medium">
-                      Sugar
+                  <div className="w-full md:flex-1">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Severity (Optional)
                     </label>
+                    <InputField
+                      type="text"
+                      name="opinionInput"
+                      value={form.opinionInput || ""}
+                      onChange={handleOpinionInput}
+                      placeholder="Enter severity if needed..."
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
 
-                    <div className="flex flex-col md:flex-row items-start md:items-center gap-3">
-                      <InputField
-                        name="SugarValue"
-                        value={sugarValue}
-                        onChange={(e) => setSugarValue(e.target.value)}
-                        placeholder="Value"
-                        className="w-full md:w-28"
-                      />
-
-                      <select
-                        id="SugarType"
-                        value={sugarType}
-                        onChange={(e) => setSugarType(e.target.value)}
-                        className="border border-gray-300 rounded-md px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      >
-                        <option value="">Type</option>
-                        <option value="R">R</option>
-                        <option value="P">P</option>
-                        <option value="F">F</option>
-                      </select>
-
-                      <button
-                        type="button"
-                        onClick={handleAddSugar}
-                        className="bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-md hover:bg-blue-700 transition"
-                      >
-                        Add
-                      </button>
-                    </div>
+                  {/* Add Button */}
+                  <div className="w-full md:w-auto">
+                    <button
+                      type="button"
+                      onClick={handleAddComplaint}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold transition w-full md:w-auto flex items-center justify-center"
+                    >
+                      <AiOutlinePlus className="mr-1" /> Add
+                    </button>
                   </div>
                 </div>
 
-                {/* Display Sugar Entries */}
+                {/* Recently Added Complaints */}
+                {selectedComplaints.length > 0 && (
+                  <div className="mb-2">
+                    <h4 className="text-lg font-semibold text-green-700 mb-3">
+                      To Be Submitted
+                    </h4>
+                    <ul className="space-y-3">
+                      {selectedComplaints.map((c, index) => (
+                        <li
+                          key={index}
+                          className="flex flex-wrap md:flex-nowrap items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
+                        >
+                          <div className="w-full md:w-1/3 text-sm truncate text-gray-700">
+                            {c.name}
+                          </div>
+                          <div className="w-full md:w-1/4 text-sm text-center text-gray-700">
+                            {c.duration}
+                          </div>
+                          <div className="w-full md:w-1/4 text-sm text-center text-gray-700">
+                            {c.optional}
+                          </div>
+                          <div className="w-full md:w-auto text-right mt-2 md:mt-0">
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveComplaint(index)}
+                              className="text-red-500 hover:text-red-600 transition"
+                              title="Remove this entry"
+                            >
+                              <AiOutlineDelete />
+                            </button>
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+              {/* Vitals */}
+
+              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-10">
+                {/* Section Heading */}
+                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
+                  Vitals
+                </h3>
+
+                {/* Basic Vital Inputs */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                  {["BP", "PR", "SPO", "Weight"].map((vital) => (
+                    <div key={vital}>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        {vital}
+                      </label>
+                      <InputField
+                        name={vital}
+                        value={vitals[vital] || ""}
+                        onChange={handleVitalsChange}
+                        placeholder={vital}
+                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                      />
+                    </div>
+                  ))}
+                </div>
+
+                {/* Sugar Section */}
+                <div className="mb-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                    Sugar
+                  </label>
+                  <div className="flex flex-wrap md:flex-nowrap items-end gap-4">
+                    {/* Sugar Value Input */}
+                    <InputField
+                      name="SugarValue"
+                      value={sugarValue}
+                      onChange={(e) => setSugarValue(e.target.value)}
+                      placeholder="e.g. 110"
+                      className="w-full md:w-32 border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+
+                    {/* Sugar Type Selector */}
+                    <select
+                      id="SugarType"
+                      value={sugarType}
+                      onChange={(e) => setSugarType(e.target.value)}
+                      className="w-full md:w-32 border border-gray-300 rounded-xl px-4 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    >
+                      <option value="">Type</option>
+                      <option value="R">R</option>
+                      <option value="P">P</option>
+                      <option value="F">F</option>
+                    </select>
+
+                    {/* Add Button */}
+                    <button
+                      type="button"
+                      onClick={handleAddSugar}
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold transition"
+                    >
+                      Add
+                    </button>
+                  </div>
+                </div>
+
+                {/* Sugar Entries List */}
                 {vitals.Sugar?.length > 0 && (
-                  <div className="mt-6">
-                    <h5 className="text-gray-700 font-medium mb-2">
+                  <div className="mb-2">
+                    <h4 className="text-lg font-semibold text-green-700 mb-3">
                       Sugar Entries
-                    </h5>
-                    <ul className="space-y-2">
+                    </h4>
+                    <ul className="space-y-3">
                       {vitals.Sugar.map((entry, idx) => (
                         <li
                           key={idx}
-                          className="flex justify-between items-center bg-gray-50 px-4 py-2 rounded-md border border-gray-200"
+                          className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
                         >
                           <span className="text-sm text-gray-800">{entry}</span>
                           <button
                             type="button"
                             onClick={() => handleRemoveSugar(idx)}
-                            className="text-red-500 hover:text-red-600 justify-self-end cursor-pointer"
+                            className="text-red-500 hover:text-red-600 transition"
+                            title="Remove this entry"
                           >
                             <AiOutlineDelete />
                           </button>
@@ -1072,53 +1120,66 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               </div>
 
               {/* Examination */}
-              <div className="mt-8">
-                <h4 className="font-semibold text-gray-700 mb-4">
+              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+                {/* Section Heading */}
+                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
                   Examination
-                </h4>
+                </h3>
+
+                {/* Inputs Grid */}
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
                   {["RS", "CVS", "PA", "CNS", "opinion"].map((exam) => (
-                    <InputField
-                      key={exam}
-                      name={exam}
-                      value={examination[exam] || ""}
-                      onChange={handleExaminationChange}
-                      placeholder={exam}
-                      label={exam}
-                    />
+                    <div key={exam}>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        {exam}
+                      </label>
+                      <InputField
+                        name={exam}
+                        value={examination[exam] || ""}
+                        onChange={handleExaminationChange}
+                        placeholder={exam}
+                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                      />
+                    </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-white p-6 rounded-lg shadow-sm mt-10">
-                <div className="flex justify-between items-center border-b pb-3 mb-4">
-                  <h4 className="text-lg font-semibold text-gray-800">
+              {/* diagonsis */}
+              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-10">
+                {/* Header */}
+                <div className="flex justify-between items-center border-b pb-3 mb-6">
+                  <h3 className="text-2xl font-bold text-blue-700">
                     Diagnosis Details
-                  </h4>
+                  </h3>
                   <button
                     className="text-gray-500 hover:text-gray-700 text-xl"
                     type="button"
+                    title="Collapse"
                   >
                     ↑
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-1 gap-4">
+                {/* Input Section */}
+                <div className="grid grid-cols-1 gap-4">
                   {/* Diagnosis Input with Datalist */}
-                  <div className="relative">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Diagnosis
+                    </label>
                     <InputField
                       name="diagnosis_data"
                       placeholder="e.g., Sepsis"
                       value={
-                        // Find the name from diagnosisList using stored ID
                         diagnosisList.find(
                           (d) => d.id === formDiagnosis.diagnosis_data
                         )?.diagnosis_name || ""
                       }
                       onChange={handleChangeDiagnosis}
                       list="diagnosis-options"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                     />
-
                     <datalist id="diagnosis-options">
                       {diagnosisList.map((d) => (
                         <option key={d.id} value={d.name}>
@@ -1127,68 +1188,46 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       ))}
                     </datalist>
                   </div>
-
-                  {/* Number Input */}
-                  {/* <InputField
-                    type="number"
-                    name="numberOfDays"
-                    placeholder="Number"
-                    value={formDiagnosis.numberOfDays}
-                    onChange={handleChangeDiagnosis}
-                  /> */}
-
-                  {/* Duration Select */}
-                  {/* <div className="flex flex-col space-y-1">
-                    <select
-                      name="durationUnit"
-                      value={formDiagnosis.durationUnit}
-                      onChange={handleChangeDiagnosis}
-                      className="border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-blue-500"
-                    >
-                      <option value="">Select Duration</option>
-                      <option value="day">Day</option>
-                      <option value="week">Week</option>
-                      <option value="month">Month</option>
-                      <option value="year">Year</option>
-                    </select>
-                  </div> */}
                 </div>
 
                 {/* Add Button */}
-                <button
-                  type="button"
-                  onClick={handleAddDiagnosis}
-                  className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white text-xl font-bold py-2 rounded transition"
-                >
-                  +
-                </button>
+                <div className="mt-6">
+                  <button
+                    type="button"
+                    onClick={handleAddDiagnosis}
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white text-lg font-semibold py-2 rounded-xl transition"
+                  >
+                    + Add Diagnosis
+                  </button>
+                </div>
 
                 {/* Recently Added */}
                 {diagnosisDetail.length > 0 && (
-                  <div className="mt-6">
-                    <h5 className="text-gray-700 font-medium mb-2">
+                  <div className="mt-8">
+                    <h4 className="text-lg font-semibold text-green-700 mb-3">
                       Recently Added
-                    </h5>
-                    <ul className="space-y-2">
+                    </h4>
+                    <ul className="space-y-3">
                       {diagnosisDetail.map((item, idx) => {
                         const name =
                           diagnosisList.find(
                             (d) => d.id === item.diagnosis_data
                           )?.diagnosis_name || item.diagnosis_data;
+
                         return (
                           <li
                             key={idx}
-                            className="flex justify-between items-center bg-gray-50 px-4 py-2 rounded-md border border-gray-200"
+                            className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
                           >
                             <span className="text-sm text-gray-800">
                               {name}
                             </span>
                             <button
                               onClick={() => handleRemoveDiagnosis(idx)}
-                              className="text-red-500 text-xs font-medium hover:underline cursor-pointer"
+                              className="text-red-500 hover:text-red-600 text-sm font-medium transition"
                               type="button"
                             >
-                              Remove
+                              <AiOutlineDelete size={18} />
                             </button>
                           </li>
                         );
@@ -1199,11 +1238,11 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
                 {/* Previously Saved */}
                 {existingDiagnosisDetail.length > 0 && (
-                  <div className="mt-6">
-                    <h5 className="text-gray-700 font-medium mb-2">
+                  <div className="mt-8">
+                    <h4 className="text-lg font-semibold text-gray-800 mb-3">
                       Previous Diagnosis
-                    </h5>
-                    <ul className="space-y-2">
+                    </h4>
+                    <ul className="space-y-3">
                       {existingDiagnosisDetail.map((item, idx) => {
                         const diagnosisId =
                           typeof item.diagnosis_data === "object"
@@ -1220,7 +1259,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                         return (
                           <li
                             key={idx}
-                            className="bg-gray-100 px-4 py-2 rounded-md border border-gray-300 text-sm text-gray-700"
+                            className="bg-gray-50 hover:bg-gray-100 transition p-3 rounded-xl border border-gray-200 text-sm text-gray-700"
                           >
                             {name}
                           </li>
@@ -1232,62 +1271,87 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               </div>
 
               {/* Medicines */}
-              <div className="mt-8">
-                <label className="block font-semibold text-gray-700 mb-2">
+              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
                   RX
-                </label>
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-4">
-                  <InputField
-                    type="text"
-                    name="medicineInput"
-                    value={form.medicineInput || ""}
-                    onChange={handleMedicineInput}
-                    placeholder="Type medicine..."
-                    list="medicineSuggestions"
-                  />
-                  <datalist id="medicineSuggestions">
-                    {allMedicine.map((m) => (
-                      <option key={m.id} value={m.medicine_name} />
-                    ))}
-                  </datalist>
+                </h3>
 
-                  <InputField
-                    type="number"
-                    name="medicineQty"
-                    value={form.medicineQty || ""}
-                    onChange={handleChange}
-                    placeholder="Quantity"
-                  />
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
+                  {/* Medicine Input with Suggestions */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Medicine
+                    </label>
+                    <InputField
+                      type="text"
+                      name="medicineInput"
+                      value={form.medicineInput || ""}
+                      onChange={handleMedicineInput}
+                      placeholder="Type medicine..."
+                      list="medicineSuggestions"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                    <datalist id="medicineSuggestions">
+                      {allMedicine.map((m) => (
+                        <option key={m.id} value={m.medicine_name} />
+                      ))}
+                    </datalist>
+                  </div>
 
-                  <InputField
-                    name="medicineDose"
-                    value={form.medicineDose || ""}
-                    onChange={handleChange}
-                    placeholder="Doses (e.g., 0-1-0)"
-                    pattern="^\d{1,2}-\d{1,2}-\d{1,2}$"
-                    list="doseSuggestions"
-                  />
+                  {/* Quantity Input */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Quantity
+                    </label>
+                    <InputField
+                      type="number"
+                      name="medicineQty"
+                      value={form.medicineQty || ""}
+                      onChange={handleChange}
+                      placeholder="Quantity"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                  </div>
 
-                  <datalist id="doseSuggestions">
-                    {[
-                      "0-0-1",
-                      "0-1-0",
-                      "0-1-1",
-                      "1-0-0",
-                      "1-0-1",
-                      "1-1-0",
-                      "1-1-1",
-                    ].map((dose) => (
-                      <option key={dose} value={dose} />
-                    ))}
-                  </datalist>
+                  {/* Dose Input with Suggestions */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Doses
+                    </label>
+                    <InputField
+                      name="medicineDose"
+                      value={form.medicineDose || ""}
+                      onChange={handleChange}
+                      placeholder="e.g., 0-1-0"
+                      pattern="^\d{1,2}-\d{1,2}-\d{1,2}$"
+                      list="doseSuggestions"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                    />
+                    <datalist id="doseSuggestions">
+                      {[
+                        "0-0-1",
+                        "0-1-0",
+                        "0-1-1",
+                        "1-0-0",
+                        "1-0-1",
+                        "1-1-0",
+                        "1-1-1",
+                      ].map((dose) => (
+                        <option key={dose} value={dose} />
+                      ))}
+                    </datalist>
+                  </div>
 
-                  <div className="flex flex-col space-y-1">
+                  {/* Meal Time Dropdown */}
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Meal Time
+                    </label>
                     <select
                       name="mealTime"
                       value={form.mealTime || ""}
                       onChange={handleChange}
-                      className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-blue-500"
+                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-gray-700"
                     >
                       <option value="">Select...</option>
                       <option value="before_meal">Before Meal</option>
@@ -1295,38 +1359,35 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     </select>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={handleAddMedicine}
-                    className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center justify-center mb-4"
-                  >
-                    <AiOutlinePlus className="mr-1" /> Add Medicine
-                  </button>
+                  {/* Add Button */}
+                  <div className="flex items-end">
+                    <button
+                      type="button"
+                      onClick={handleAddMedicine}
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-semibold transition"
+                    >
+                      <AiOutlinePlus className="inline mr-1" /> Add
+                    </button>
+                  </div>
                 </div>
 
-                <ul className="divide-y border rounded-md overflow-hidden shadow-sm">
+                {/* List of Added Medicines */}
+                <ul className="space-y-3">
                   {selectedMedicine.map((m, index) => (
                     <li
                       key={index}
-                      className="grid grid-cols-1 sm:grid-cols-5 gap-4 sm:gap-0 items-center p-4 bg-white hover:bg-gray-50 transition"
+                      className="flex flex-wrap justify-between items-center bg-green-50 hover:bg-green-100 transition p-4 rounded-xl border border-green-200"
                     >
-                      {/* Medicine Name */}
-                      <div className="text-gray-800 font-medium truncate">
+                      <div className="w-full sm:w-auto font-medium text-gray-800 truncate">
                         {m.name}
                       </div>
-
-                      {/* Quantity */}
-                      <div className="text-center text-gray-600">
+                      <div className="text-sm text-gray-600">
                         <span className="font-semibold">{m.quantity}</span> qty
                       </div>
-
-                      {/* Intake (Before/After Meal) */}
-                      <div className="text-center text-gray-600 capitalize">
+                      <div className="text-sm text-gray-600 capitalize">
                         {m.intake?.replace("_", " ")}
                       </div>
-
-                      {/* Doses */}
-                      <div className="text-center text-gray-600 text-sm">
+                      <div className="text-sm text-gray-600">
                         {m.doses &&
                           (() => {
                             const [morning, afternoon, evening] =
@@ -1334,29 +1395,30 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                             return (
                               <>
                                 <span className="mr-2">
-                                  {morning} <span>morning</span>
+                                  {morning}{" "}
+                                  <span className="text-gray-500">morning</span>
                                 </span>
                                 <span className="mr-2">
-                                  {afternoon} <span>afternoon</span>
+                                  {afternoon}{" "}
+                                  <span className="text-gray-500">
+                                    afternoon
+                                  </span>
                                 </span>
                                 <span>
-                                  {evening} <span>evening</span>
+                                  {evening}{" "}
+                                  <span className="text-gray-500">evening</span>
                                 </span>
                               </>
                             );
                           })()}
                       </div>
-
-                      {/* Delete Button */}
-                      <div className="text-right">
-                        <button
-                          onClick={() => handleRemoveMedicine(index)}
-                          type="button"
-                          className="text-red-500 hover:text-red-600 transition"
-                        >
-                          <AiOutlineDelete size={18} />
-                        </button>
-                      </div>
+                      <button
+                        onClick={() => handleRemoveMedicine(index)}
+                        type="button"
+                        className="text-red-500 hover:text-red-600 transition ml-auto"
+                      >
+                        <AiOutlineDelete size={18} />
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -1373,30 +1435,37 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               />
 
               {/* Advise textarea */}
-              <div className="flex flex-col">
-                <label
-                  htmlFor="advice"
-                  className="mb-1 text-sm font-medium text-gray-700"
-                >
+              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+                <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
                   Advise
-                </label>
-                <textarea
-                  id="advice"
-                  name="advise"
-                  value={form.advise || ""}
-                  onChange={handleChange}
-                  placeholder="Advise"
-                  className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
+                </h3>
+
+                <div className="flex flex-col">
+                  <label
+                    htmlFor="advice"
+                    className="mb-1 text-sm font-medium text-gray-700"
+                  >
+                    Write your advise
+                  </label>
+                  <textarea
+                    id="advice"
+                    name="advise"
+                    value={form.advise || ""}
+                    onChange={handleChange}
+                    placeholder="e.g., Take complete bed rest for 3 days..."
+                    className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none"
+                    rows={4}
+                  />
+                </div>
               </div>
 
               {/* deitry Advice and Next Visit */}
-              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 items-start">
+              <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 {/* Dietary Advice Section */}
-                <div>
-                  <h4 className="font-semibold text-gray-700 mb-4">
+                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-lg">
+                  <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
                     Dietary Advice
-                  </h4>
+                  </h3>
 
                   {/* Input + Add Button */}
                   <div className="flex flex-wrap items-center gap-3 mb-4">
@@ -1404,10 +1473,9 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       name="dietary_advice"
                       value={deitsuggestions}
                       onChange={handleDietInput}
-                      placeholder="Dietary Advice"
+                      placeholder="e.g., Avoid oily food"
                       className="w-full sm:w-auto flex-1"
                     />
-
                     <button
                       onClick={handleAddDiet}
                       type="button"
@@ -1419,13 +1487,15 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   </div>
 
                   {/* Suggestions List */}
-                  <ul className="divide-y rounded-md overflow-hidden bg-white max-w-md">
+                  <ul className="divide-y rounded-xl overflow-hidden bg-gray-50 border border-gray-200">
                     {allDeitsuggestions.map((m, index) => (
                       <li
                         key={index}
-                        className="flex justify-between items-center p-3 hover:bg-gray-50 transition"
+                        className="flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition"
                       >
-                        <span className="text-gray-700 truncate pr-4">{m}</span>
+                        <span className="text-gray-700 truncate pr-4 text-sm">
+                          {m}
+                        </span>
                         <button
                           onClick={() => handleRemoveDeit(index)}
                           className="text-red-500 hover:text-red-600"
@@ -1438,76 +1508,92 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 </div>
 
                 {/* Next Visit Section */}
-                <div className="flex flex-col gap-3">
-                  <label className="text-sm font-medium text-gray-700">
-                    Next Visit In
-                  </label>
+                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-lg flex flex-col gap-4">
+                  <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
+                    Next Visit
+                  </h3>
 
-                  {/* Number Input */}
-                  <InputField
-                    type="number"
-                    name="visitOffset"
-                    value={visitOffset}
-                    onChange={handleNumberChange}
-                    placeholder="Enter number"
-                    min={0}
-                    className="w-full"
-                  />
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">
+                      Next Visit In
+                    </label>
+                    <InputField
+                      type="number"
+                      name="visitOffset"
+                      value={visitOffset}
+                      onChange={handleNumberChange}
+                      placeholder="Enter number"
+                      min={0}
+                      className="w-full"
+                    />
+                  </div>
 
                   {/* Buttons */}
                   <div className="flex gap-3">
                     <button
                       type="button"
                       onClick={() => calculateNextVisit("days", visitOffset)}
-                      className="px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-600"
+                      className="px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-600 transition"
                     >
                       Days
                     </button>
                     <button
                       type="button"
                       onClick={() => calculateNextVisit("weeks", visitOffset)}
-                      className="px-4 py-2 rounded-md bg-green-500 text-white hover:bg-green-600"
+                      className="px-4 py-2 rounded-md bg-green-500 text-white hover:bg-green-600 transition"
                     >
                       Weeks
                     </button>
                     <button
                       type="button"
                       onClick={() => calculateNextVisit("months", visitOffset)}
-                      className="px-4 py-2 rounded-md bg-purple-500 text-white hover:bg-purple-600"
+                      className="px-4 py-2 rounded-md bg-purple-500 text-white hover:bg-purple-600 transition"
                     >
                       Months
                     </button>
                   </div>
 
                   {/* Read-Only Output */}
-                  <InputField
-                    type="text"
-                    name="next_visit"
-                    value={form.next_visit || ""}
-                    readOnly
-                    placeholder="Next Visit Date"
-                    className="w-full"
-                  />
+                  <div>
+                    <label className="text-sm font-medium text-gray-700 mb-1 block">
+                      Final Next Visit Date
+                    </label>
+                    <InputField
+                      type="text"
+                      name="next_visit"
+                      value={form.next_visit || ""}
+                      readOnly
+                      placeholder="Next Visit Date"
+                      className="w-full bg-gray-100 text-gray-800"
+                    />
+                  </div>
                 </div>
               </div>
             </>
           )}
           {/* Notes textarea */}
-          <div className="flex flex-col">
-            <label
-              htmlFor="advice"
-              className="mb-1 text-sm font-medium text-gray-700"
-            >
+          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+            <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
               Notes
-            </label>
-            <textarea
-              id="advice"
-              name="notes"
-              value={form.notes || ""}
-              onChange={handleChange}
-              placeholder="Notes"
-              className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+            </h3>
+
+            <div className="flex flex-col">
+              <label
+                htmlFor="notes"
+                className="mb-1 text-sm font-medium text-gray-700"
+              >
+                Additional Notes
+              </label>
+              <textarea
+                id="notes"
+                name="notes"
+                value={form.notes || ""}
+                onChange={handleChange}
+                placeholder="e.g., Patient requested to review reports on next visit..."
+                className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none"
+                rows={4}
+              />
+            </div>
           </div>
 
           {/* Submit */}
