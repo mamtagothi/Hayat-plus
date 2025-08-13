@@ -27,6 +27,7 @@ const Ipd = () => {
     handleDelete,
     clearFormData,
     updateIpdData,
+    demoPatientData,
   } = useIpdVM();
   const { updateBedStatus } = useBedVM();
   const [activeView, setActiveView] = useState("list");
@@ -40,34 +41,6 @@ const Ipd = () => {
     setActiveView("list");
     clearFormData();
   };
-  const demoPatientData = {
-  id: 1012,
-  patient_name: "Ravi Kumar",
-  age: 34,
-  gender: "Male",
-  date: "2025-08-08",
-  mobile_no: "9876543210",
-  address: "123, M.G. Road, Lucknow, UP",
-  total_amount: 1550,
-  payment_mode: "UPI",
-  doctor_data: {
-    doctor_name: "Dr. Neha Sharma"
-  },
-  service_id: [
-    {
-      service_name: "General Consultation",
-      service_price: 500
-    },
-    {
-      service_name: "Blood Test",
-      service_price: 350
-    },
-    {
-      service_name: "X-Ray Chest",
-      service_price: 700
-    }
-  ]
-};
 
 
   const [searchQuery, setSearchQuery] = useState("");

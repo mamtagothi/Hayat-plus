@@ -43,13 +43,11 @@ export const useOpdViewModel = () => {
   }, [dispatch, status]);
 
   const [selectedServiceId, setSelectedServiceId] = useState("");
-  const [newleySelectedServiceId, setNewleySelectedServiceId] = useState([]);
   const [addedServices, setAddedServices] = useState([]);
   const handleAddService = () => {
     const service = services.find((s) => s.id === parseInt(selectedServiceId));
     if (service && !addedServices.some((s) => s.id === service.id)) {
       setAddedServices([...addedServices, service]);
-      setNewleySelectedServiceId((prev) => [...prev, service.id]);
     }
   };
   const handleRemoveService = (id) => {

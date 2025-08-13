@@ -1,15 +1,6 @@
 import React from 'react';
 import { FaPrint } from 'react-icons/fa';
 
-const numberToWords = (amount) => {
-  const formatter = new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0
-  });
-  return formatter.format(amount).replace('INR', '').trim();
-};
-
 const PrintReceipt = ({ patient, onBack }) => {
   const handlePrint = () => {
     window.print();

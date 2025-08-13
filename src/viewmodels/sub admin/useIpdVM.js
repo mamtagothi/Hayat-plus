@@ -195,6 +195,37 @@ const updateIpdData = (id, data) => {
   dispatch(updateIpd(id, data));
 }
 
+//? just to display receipt demo
+
+  const demoPatientData = {
+  id: 1012,
+  patient_name: "Ravi Kumar",
+  age: 34,
+  gender: "Male",
+  date: "2025-08-08",
+  mobile_no: "9876543210",
+  address: "123, M.G. Road, Lucknow, UP",
+  total_amount: 1550,
+  payment_mode: "UPI",
+  doctor_data: {
+    doctor_name: "Dr. Neha Sharma"
+  },
+  service_id: [
+    {
+      service_name: "General Consultation",
+      service_price: 500
+    },
+    {
+      service_name: "Blood Test",
+      service_price: 350
+    },
+    {
+      service_name: "X-Ray Chest",
+      service_price: 700
+    }
+  ]
+};
+
   return {
     loading: status === "loading",
     patients,
@@ -223,7 +254,8 @@ const updateIpdData = (id, data) => {
     updateDailyExamination,
     updateTreatment,
     deleteTreatment,
-    updateIpdData
+    updateIpdData,
+    demoPatientData
   };
 }
 
