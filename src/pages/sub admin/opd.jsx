@@ -7,9 +7,10 @@ import ViewOpdDetails from "../../components/subadmin/opd/ViewOpdDetails";
 import PrintPrescription from "../../components/subadmin/opd/PrintPrescription";
 import PrintReceipt from "../../components/subadmin/opd/PrintReceipt";
 import { format, addDays, subDays, isSameDay } from "date-fns";
+import { FaMoneyBillWave } from "react-icons/fa";
 
 const Opd = () => {
-  const { patients, error, isLoading, isError } = useOpdViewModel();
+  const { patients, error, isLoading, isError, totalCollection } = useOpdViewModel();
   const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
 
@@ -91,8 +92,13 @@ const Opd = () => {
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Header Controls */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h4 className="text-xl font-bold text-gray-800">Patient Records</h4>
-
+          {/* Total Collection Icon & Value */}
+          <div className="flex items-center gap-2 bg-green-100 px-4 py-2 rounded-lg border border-green-300 shadow-sm">
+            <FaMoneyBillWave className="text-green-700 text-2xl" />
+            <span className="text-green-800 font-semibold">
+              ₹ {totalCollection.toFixed(2)}
+            </span>
+          </div>
           {/* Search Bar */}
           <div className="relative w-full sm:w-80">
             <AiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg" />
@@ -183,20 +189,25 @@ const Opd = () => {
                       {patient.total_amount || "N/A"}
                     </td>
                     <td className="px-4 py-3 flex gap-2 justify-center flex-nowrap">
-                      <button className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
-                        onClick={() => handleViewChange("view", patient)}>
+                      <button
+                        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
+                        onClick={() => handleViewChange("view", patient)}
+                      >
                         Update OPD
                       </button>
-                      <button className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
+                      <button
+                        className="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
                         onClick={() => handleViewChange("receipt", patient)}
-                        >
+                      >
                         <AiFillPrinter className="inline-block text-xl mr-1" />
                         Print Receipt
                       </button>
-                      <button className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
-                        onClick=
-                        {() => handleViewChange("prescription", patient)}
-                        >
+                      <button
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
+                        onClick={() =>
+                          handleViewChange("prescription", patient)
+                        }
+                      >
                         <AiFillPrinter className="inline-block text-xl mr-1" />
                         Prescription
                       </button>

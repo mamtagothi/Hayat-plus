@@ -58,6 +58,12 @@ export const useOpdViewModel = () => {
     0
   );
 
+  
+  const totalCollection = patients?.reduce(
+    (sum, patient) => sum + (patient.total_amount || 0),
+    0
+  );
+
   return {
     patients,
     error,
@@ -73,6 +79,7 @@ export const useOpdViewModel = () => {
     selectedServiceId,
     addedServices,
     setAddedServices,
-    updateExistingOpd
+    updateExistingOpd,
+    totalCollection
   };
 };
