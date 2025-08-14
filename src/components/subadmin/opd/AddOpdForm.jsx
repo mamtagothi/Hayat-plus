@@ -70,6 +70,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const { diagnosisList } = useDiagnosisVM();
   const [diagnosisDetail, setDiagnosisDetail] = useState([]);
   const [existingDiagnosisDetail, setExistingDiagnosisDetail] = useState([]);
+  const [diagnosisInput, setDiagnosisInput] = useState("");
 
   const [formDiagnosis, setFormDiagnosis] = useState({
     diagnosis_data: "",
@@ -111,6 +112,8 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
   const handleChangeDiagnosis = (e) => {
     const { name, value } = e.target;
+
+    setDiagnosisInput(value);
 
     // Find the full object by name
     const selected = diagnosisList.find(
@@ -590,15 +593,12 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         console.log(payloadForUpdate, "payload to patch the data");
 
         const id = patient?.id;
-        console.log("calling updateExistingOpd with id:", id, payloadForUpdate);
         await updateExistingOpd({ id, data: payloadForUpdate });
       } else {
         const res = await createNewOpd(payloadForCreate);
         console.log(res, "responnse of the create opd patient");
       }
       onBack();
-      console.log(payloadForCreate, "OPD payload");
-      console.log(form, "form data");
     } catch (error) {
       console.error("Error adding OPD:", error);
       alert("Failed to add OPD. Please try again.");
@@ -629,28 +629,34 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setForm(updatedForm);
   };
 
-  const calculateNextVisit = (type, num) => {
-    const number = parseInt(num);
-    if (isNaN(number) || number < 0) {
-      setForm((prev) => ({
-        ...prev,
-        next_visit: null,
-      }));
-      return;
-    }
-
-    let nextDate = new Date();
-
-    if (type === "days") nextDate = addDays(nextDate, number);
-    else if (type === "weeks") nextDate = addWeeks(nextDate, number);
-    else if (type === "months") nextDate = addMonths(nextDate, number);
-
-    const formatted = format(nextDate, "yyyy-MM-dd");
+const calculateNextVisit = (type, num) => {
+  const number = parseInt(num);
+  if (isNaN(number) || number < 0) {
     setForm((prev) => ({
       ...prev,
-      next_visit: formatted,
+      next_visit: null,
     }));
-  };
+    return;
+  }
+
+  let nextDate = new Date();
+
+  if (type === "days") nextDate = addDays(nextDate, number);
+  else if (type === "weeks") nextDate = addWeeks(nextDate, number);
+  else if (type === "months") nextDate = addMonths(nextDate, number);
+
+  // Get formatted date and day name
+  const formattedDate = format(nextDate, "yyyy-MM-dd");
+  const dayName = format(nextDate, "EEEE"); // Full day name like "Thursday"
+
+  // Final string like "2025-08-21 (Thursday) (7 days)"
+  const finalValue = `${formattedDate} (${dayName}) (${number} ${type})`;
+
+  setForm((prev) => ({
+    ...prev,
+    next_visit: finalValue,
+  }));
+};
 
   const [visitOffset, setVisitOffset] = useState("");
 
@@ -1188,11 +1194,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                     <InputField
                       name="diagnosis_data"
                       placeholder="e.g., Sepsis"
-                      value={
-                        diagnosisList.find(
-                          (d) => d.id === formDiagnosis.diagnosis_data
-                        )?.diagnosis_name || ""
-                      }
+                      value={diagnosisInput}
                       onChange={handleChangeDiagnosis}
                       list="diagnosis-options"
                       className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
@@ -1599,7 +1601,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       value={form.next_visit || ""}
                       readOnly
                       placeholder="Next Visit Date"
-                      className="w-full bg-gray-100 text-gray-800"
+                      className={`w-full bg-gray-100 text-gray-800  ${form.next_visit?.includes("Sunday") ? "text-red-700" : ""}`}
                     />
                   </div>
                 </div>
