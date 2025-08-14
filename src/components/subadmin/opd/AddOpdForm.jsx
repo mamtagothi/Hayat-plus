@@ -172,9 +172,23 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
   //! logics for the past history ends here
   //?-------------------------------------------------------------------------------------------------------------------------------------------------------
+  const nowISTForInput = () => {
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    }).formatToParts(new Date());
+    const o = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+    return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`;
+  };
+
   const [form, setForm] = useState({
     sr_no: "",
-    date: "",
+    date: nowISTForInput(),
     patient_name: "",
     age: "",
     gender: "",
@@ -704,7 +718,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 placeholder={field.placeholder}
                 type={field.type}
                 value={form[field.name]}
-                readOnly={isReadOnly}
+                readOnly={isReadOnly || field.name === "date"}
                 onChange={handleChange}
                 label={field.label}
               />
@@ -1141,13 +1155,13 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   {["RS", "CVS", "PA", "CNS", "opinion"].map((exam) => (
                     <div key={exam}>
                       <label className="block text-sm font-medium text-gray-700 mb-1">
-                        {exam}
+                        {exam === "opinion" ? "Others" : exam}
                       </label>
                       <InputField
                         name={exam}
                         value={examination[exam] || ""}
                         onChange={handleExaminationChange}
-                        placeholder={exam}
+                        placeholder={exam === "opinion" ? "Others" : exam}
                         className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                       />
                     </div>
@@ -1162,13 +1176,6 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   <h3 className="text-2xl font-bold text-blue-700">
                     Diagnosis Details
                   </h3>
-                  <button
-                    className="text-gray-500 hover:text-gray-700 text-xl"
-                    type="button"
-                    title="Collapse"
-                  >
-                    ↑
-                  </button>
                 </div>
 
                 {/* Input Section */}
@@ -1382,56 +1389,84 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 </div>
 
                 {/* List of Added Medicines */}
-                <ul className="space-y-3">
-                  {selectedMedicine.map((m, index) => (
-                    <li
-                      key={index}
-                      className="flex flex-wrap justify-between items-center bg-green-50 hover:bg-green-100 transition p-4 rounded-xl border border-green-200"
-                    >
-                      <div className="w-full sm:w-auto font-medium text-gray-800 truncate">
-                        {m.name}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        <span className="font-semibold">{m.quantity}</span> qty
-                      </div>
-                      <div className="text-sm text-gray-600 capitalize">
-                        {m.intake?.replace("_", " ")}
-                      </div>
-                      <div className="text-sm text-gray-600">
-                        {m.doses &&
-                          (() => {
-                            const [morning, afternoon, evening] =
-                              m.doses.split("-");
-                            return (
-                              <>
-                                <span className="mr-2">
-                                  {morning}{" "}
-                                  <span className="text-gray-500">morning</span>
-                                </span>
-                                <span className="mr-2">
-                                  {afternoon}{" "}
-                                  <span className="text-gray-500">
-                                    afternoon
-                                  </span>
-                                </span>
-                                <span>
-                                  {evening}{" "}
-                                  <span className="text-gray-500">evening</span>
-                                </span>
-                              </>
-                            );
-                          })()}
-                      </div>
-                      <button
-                        onClick={() => handleRemoveMedicine(index)}
-                        type="button"
-                        className="text-red-500 hover:text-red-600 transition ml-auto"
-                      >
-                        <AiOutlineDelete size={18} />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <table className="w-full border-collapse border border-gray-200 rounded-xl overflow-hidden">
+                  <thead className="bg-green-100">
+                    <tr>
+                      <th className="border border-gray-200 px-4 py-2 text-left">
+                        Sr No.
+                      </th>
+                      <th className="border border-gray-200 px-4 py-2 text-left">
+                        Type
+                      </th>
+                      <th className="border border-gray-200 px-4 py-2 text-left">
+                        Medicine Name
+                      </th>
+                      <th className="border border-gray-200 px-4 py-2 text-left">
+                        Doses
+                      </th>
+                      <th className="border border-gray-200 px-4 py-2 text-left">
+                        Meal Time
+                      </th>
+                      <th className="border border-gray-200 px-4 py-2 text-left">
+                        Quantity
+                      </th>
+                      <th className="border border-gray-200 px-4 py-2 text-left">
+                        Action
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {selectedMedicine.length > 0 ? (
+                      selectedMedicine.map((m, index) => {
+                        const doses = m.doses
+                          ? m.doses.split("-").join("-")
+                          : "N/A";
+                        return (
+                          <tr
+                            key={index}
+                            className="hover:bg-green-50 transition"
+                          >
+                            <td className="border border-gray-200 px-4 py-2">
+                              {index + 1}
+                            </td>
+                            <td className="border border-gray-200 px-4 py-2">
+                              {m.type || "N/A"}
+                            </td>
+                            <td className="border border-gray-200 px-4 py-2">
+                              {m.name || "N/A"}
+                            </td>
+                            <td className="border border-gray-200 px-4 py-2">
+                              {doses}
+                            </td>
+                            <td className="border border-gray-200 px-4 py-2">
+                              {m.intake ? m.intake.replace("_", " ") : "N/A"}
+                            </td>
+                            <td className="border border-gray-200 px-4 py-2">
+                              {m.quantity || "N/A"}
+                            </td>
+                            <td className="border border-gray-200 px-4 py-2">
+                              <button
+                                onClick={() => handleRemoveMedicine(index)}
+                                className="text-red-500 hover:text-red-600 transition cursor-pointer"
+                              >
+                                <AiOutlineDelete size={18} />
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    ) : (
+                      <tr>
+                        <td
+                          colSpan="7"
+                          className="border border-gray-200 px-4 py-2 text-center text-gray-500"
+                        >
+                          No medicines selected
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
 
               {/* Advise textarea */}
