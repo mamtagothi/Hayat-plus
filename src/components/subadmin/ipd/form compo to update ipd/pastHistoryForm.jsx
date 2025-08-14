@@ -15,9 +15,10 @@ const PastHistoryInput = ({
   opdPastHistory,
   addToCurrentPastHistory,
   opdCurrentPastHistory,
-  removeCurrentPastHistoryOpd
+  removeCurrentPastHistoryOpd,
 }) => {
   const [duration, setDuration] = useState("");
+  const [durationInput, setDurationInput] = useState("");
   const [pastHistoryData, setPastHistoryData] = useState("");
   const { addToArray, patchReqFormData, removeToArray, existingPastHistorys } =
     useIpdVM();
@@ -83,6 +84,29 @@ const PastHistoryInput = ({
     setPastHistoryData("");
   };
 
+  const handleDurationChange = (e) => {
+    const value = e.target.value;
+    setDurationInput(value);
+
+    // Match "4 day", "4 week", etc., even with partial unit
+    const match = value.match(/^(\d+)\s*(\w*)$/i);
+    if (match) {
+      const number = match[1];
+      const unit = match[2].trim();
+      if (
+        ["Day", "Week", "Month", "Year"].some((u) =>
+          u.toLowerCase().startsWith(unit.toLowerCase())
+        )
+      ) {
+        setDuration(`${number} ${unit}`);
+      } else {
+        setDuration("");
+      }
+    } else {
+      setDuration("");
+    }
+  };
+
   return (
     <>
       {/* Main Section Container */}
@@ -119,26 +143,25 @@ const PastHistoryInput = ({
           {/* Duration Dropdown */}
           {(mode === "ipd" || mode === "opd") && (
             <div className="w-full md:w-48">
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Duration
-              </label>
-              <select
+              <InputField
+                label="Duration"
                 name="duration"
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-700 transition"
-              >
-                <option value="" disabled>
-                  e.g. 3 Mon...
-                </option>
-                <option value="1 day">1 Day</option>
-                <option value="2 days">2 Days</option>
-                <option value="3 days">3 Days</option>
-                <option value="4 days">4 Days</option>
-                <option value="5 days">5 Days</option>
-                <option value="6 days">6 Days</option>
-                <option value="1 week">1 Week</option>
-              </select>
+                placeholder="e.g., 4 Day / 4 Week"
+                value={durationInput}
+                onChange={handleDurationChange}
+                list="duration-suggestions"
+                type="text"
+                className="rounded-xl text-gray-700 transition"
+              />
+
+              <datalist id="duration-suggestions">
+                {["Day", "Week", "Month", "Year"].map((unit) => {
+                  const number = parseInt(durationInput);
+                  return !isNaN(number) ? (
+                    <option key={unit} value={`${number} ${unit}`} />
+                  ) : null;
+                })}
+              </datalist>
             </div>
           )}
 
@@ -209,7 +232,7 @@ const PastHistoryInput = ({
                   const matchedHistory = complaintOptions.find(
                     (his) => his.id == item.past_history_data
                   );
-                  
+
                   return (
                     <li
                       key={`new-${i}`}
@@ -220,7 +243,11 @@ const PastHistoryInput = ({
                         {item.duration})
                       </span>
                       <FiTrash2
-                        onClick={() => mode === "ipd" ?  removeToArray(i, "past_historys")  : removeCurrentPastHistoryOpd(i)}
+                        onClick={() =>
+                          mode === "ipd"
+                            ? removeToArray(i, "past_historys")
+                            : removeCurrentPastHistoryOpd(i)
+                        }
                         className="text-red-500 cursor-pointer hover:text-red-600 transition"
                         title="Remove this entry"
                       />

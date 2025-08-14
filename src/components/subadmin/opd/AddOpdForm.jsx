@@ -40,7 +40,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setComplaintDurationInput(value);
 
     // Check if value matches pattern like "4 Day", "3 Week", etc.
-    const match = value.match(/^(\d+)\s*(Day|Week|Month|Year)$/i);
+    const match = value.match(/^(\d+)\s*(Hours|Day|Week|Month|Year)$/i);
     if (match) {
       const number = match[1];
       const unit = match[2];
@@ -953,7 +953,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
                     <datalist id="duration-suggestions">
-                      {["Day", "Week", "Month", "Year"].map((unit) => {
+                      {["Hours", "Day", "Week", "Month", "Year"].map((unit) => {
                         const number = parseInt(complaintDurationInput);
                         return !isNaN(number) ? (
                           <option key={unit} value={`${number} ${unit}`} />
@@ -1026,8 +1026,18 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   </div>
                 )}
               </div>
-              {/* Vitals */}
 
+              <PastHistoryInput
+                mode="opd"
+                heading="Past History"
+                complaintOptions={allHistory}
+                opdPastHistory={previousPastHistory}
+                addToCurrentPastHistory={addToCurrentPastHistory}
+                opdCurrentPastHistory={currentPastHistory}
+                removeCurrentPastHistoryOpd={removeCurrentPastHistoryOpd}
+              />
+
+              {/* Vitals */}
               <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-10">
                 {/* Section Heading */}
                 <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
@@ -1423,16 +1433,6 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   ))}
                 </ul>
               </div>
-
-              <PastHistoryInput
-                mode="opd"
-                heading="Past History"
-                complaintOptions={allHistory}
-                opdPastHistory={previousPastHistory}
-                addToCurrentPastHistory={addToCurrentPastHistory}
-                opdCurrentPastHistory={currentPastHistory}
-                removeCurrentPastHistoryOpd={removeCurrentPastHistoryOpd}
-              />
 
               {/* Advise textarea */}
               <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
