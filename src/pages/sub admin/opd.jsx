@@ -182,26 +182,21 @@ const Opd = () => {
                     <td className="px-4 py-3">
                       {patient.total_amount || "N/A"}
                     </td>
-                    <td className="px-4 py-3 flex gap-2 justify-center flex-wrap">
-                      <button
-                        className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
-                        onClick={() => handleViewChange("view", patient)}
-                      >
+                    <td className="px-4 py-3 flex gap-2 justify-center flex-nowrap">
+                      <button className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
+                        onClick={() => handleViewChange("view", patient)}>
                         Update OPD
                       </button>
-                      <button
-                        className="bg-yellow-500 hover:bg-yellow-600 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
+                      <button className="bg-yellow-500 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
                         onClick={() => handleViewChange("receipt", patient)}
-                      >
+                        >
                         <AiFillPrinter className="inline-block text-xl mr-1" />
                         Print Receipt
                       </button>
-                      <button
-                        className="bg-blue-600 hover:bg-blue-700 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
-                        onClick={() =>
-                          handleViewChange("prescription", patient)
-                        }
-                      >
+                      <button className="bg-blue-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap flex-shrink-0"
+                        onClick=
+                        {() => handleViewChange("prescription", patient)}
+                        >
                         <AiFillPrinter className="inline-block text-xl mr-1" />
                         Prescription
                       </button>
