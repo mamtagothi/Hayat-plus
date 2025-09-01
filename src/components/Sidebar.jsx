@@ -10,10 +10,10 @@ const Sidebar = React.memo(({ activeTab, setActiveTab, handleLogout }) => {
     "services",
     "doctors",
     "staff",
+    "OPD",
+    "IPD",
+    "Bed",
     "patients",
-    "appointments",
-    "billing",
-    "notifications"
   ];
 
   React.useEffect(() => {

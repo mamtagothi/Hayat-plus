@@ -42,7 +42,6 @@ const Ipd = () => {
     clearFormData();
   };
 
-
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
@@ -85,7 +84,8 @@ const Ipd = () => {
   if (activeView === "view")
     return <ViewDetails patient={selectedPatient} onBack={onBack} />;
 
-  if(activeView === "bill") return <PrintReceipt patient={demoPatientData} onBack={onBack}/>
+  if (activeView === "bill")
+    return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
 
   return (
     <>
@@ -142,7 +142,6 @@ const Ipd = () => {
       {/* {toggleDischargeForm && <DischargeForm patient={selectedPatient} setToggleDischargeForm={setToggleDischargeForm}/>} */}
       {toggleSwitchBed && (
         <SwitchForm
-          onBack={onBack}
           patient={selectedPatient}
           setToggleSwitchBed={setToggleSwitchBed}
         />
@@ -310,7 +309,10 @@ const Ipd = () => {
                           </button>
                           <button
                             className="bg-green-600 hover:bg-green-700 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
-                            onClick={() => {setActiveView("bill"); selectedPatient(patient)}}
+                            onClick={() => {
+                              setActiveView("bill");
+                              selectedPatient(patient);
+                            }}
                           >
                             <AiFillPrinter className="inline-block text-xl mr-1" />
                             Print Receipt

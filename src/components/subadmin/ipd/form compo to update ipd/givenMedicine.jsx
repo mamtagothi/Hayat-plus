@@ -74,77 +74,78 @@ const GivenMedicine = () => {
 
   return (
     <>
-      <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-6">
         {/* Section Heading */}
-        <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
+        <h3 className="font-semibold mb-1">
           Given Medicines
         </h3>
+      <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-200">
 
-        {/* Input Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4 mb-6">
-          {/* Medicine Input with Datalist */}
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Medicine
-            </label>
-            <InputField
-              type="text"
-              name="medicineInput"
-              value={form.medicineInput}
-              onChange={handleChange}
-              placeholder="Medicine Name"
-              list="medList"
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            />
-            <datalist id="medList">
-              {allMedicine.map((m) => (
-                <option key={m.id} value={m.medicine_name} />
-              ))}
-            </datalist>
-          </div>
+<div className="grid grid-cols-1 md:grid-cols-4 gap-3 mb-4">
+  {/* Medicine */}
+  <div>
+    <label className="block text-xs font-medium text-gray-600 mb-1">
+      Medicine
+    </label>
+    <InputField
+      type="text"
+      name="medicineInput"
+      value={form.medicineInput}
+      onChange={handleChange}
+      placeholder="Medicine Name"
+      list="medList"
+      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+    />
+    <datalist id="medList">
+      {allMedicine.map((m) => (
+        <option key={m.id} value={m.medicine_name} />
+      ))}
+    </datalist>
+  </div>
 
-          {/* Quantity */}
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Quantity
-            </label>
-            <input
-              type="number"
-              name="quantity"
-              value={form.quantity}
-              min={1}
-              onChange={handleChange}
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-              placeholder="Qty"
-            />
-          </div>
+  {/* Quantity */}
+  <div>
+    <label className="block text-xs font-medium text-gray-600 mb-1">
+      Quantity
+    </label>
+    <input
+      type="number"
+      name="quantity"
+      value={form.quantity}
+      min={1}
+      onChange={handleChange}
+      placeholder="Qty"
+      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+    />
+  </div>
 
-          {/* Dosage */}
-          <div>
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Dosage
-            </label>
-            <InputField
-              type="text"
-              name="doses"
-              value={form.doses}
-              onChange={handleChange}
-              placeholder="e.g. 1-0-1"
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            />
-          </div>
+  {/* Dosage */}
+  <div>
+    <label className="block text-xs font-medium text-gray-600 mb-1">
+      Dosage
+    </label>
+    <InputField
+      type="text"
+      name="doses"
+      value={form.doses}
+      onChange={handleChange}
+      placeholder="e.g. 1-0-1"
+      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+    />
+  </div>
 
-          {/* Add Button */}
-          <div className="flex items-end">
-            <button
-              type="button"
-              onClick={handleAdd}
-              className="bg-blue-600 text-white px-5 py-2 rounded-xl hover:bg-blue-700 transition w-full flex items-center justify-center"
-            >
-              <FaPlus className="mr-2" /> Add Medicine
-            </button>
-          </div>
-        </div>
+  {/* Add Button */}
+  <div className="flex items-end">
+    <button
+      type="button"
+      onClick={handleAdd}
+      className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition flex items-center justify-center"
+    >
+      <FaPlus className="mr-1 text-sm" /> Add Medicine
+    </button>
+  </div>
+</div>
+
+
 
         {error && (
           <p className="text-red-600 font-medium text-sm md:col-span-5">
@@ -152,7 +153,6 @@ const GivenMedicine = () => {
           </p>
         )}
 
-        {/* To Be Given List */}
         {givenMedicines?.length > 0 && (
           <div className="mb-6">
             <h4 className="text-lg font-semibold text-green-700 mb-3">
@@ -185,18 +185,17 @@ const GivenMedicine = () => {
           </div>
         )}
 
-        {/* Previously Given Medicines Dropdown */}
         <div>
           <button
             onClick={() => setShowPrevious((prev) => !prev)}
             type="button"
-            className="flex items-center justify-between w-full text-left font-semibold text-gray-800 text-lg mb-3 focus:outline-none"
+            className="flex items-center justify-between w-full text-left font-semibold text-gray-800 text-sm mb-3 focus:outline-none"
           >
             <span>Previously Given Medicines</span>
             {showPrevious ? (
-              <FiChevronUp className="text-xl" />
+              <FiChevronUp className="text-lg" />
             ) : (
-              <FiChevronDown className="text-xl" />
+              <FiChevronDown className="text-lg" />
             )}
           </button>
 
@@ -213,7 +212,7 @@ const GivenMedicine = () => {
                       key={`old-${i}`}
                       className="flex items-center justify-between bg-gray-50 p-3 rounded-xl border border-gray-200 hover:bg-gray-100 transition"
                     >
-                      <span className="text-sm text-gray-800">
+                      <span className="text-xs text-gray-800">
                         <strong>{item.medicine_data.medicine_name}</strong> —
                         Qty: {item.quantity} — Doses: {item.doses}
                       </span>

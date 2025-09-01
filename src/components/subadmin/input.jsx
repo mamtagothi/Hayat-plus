@@ -19,7 +19,7 @@ const InputField = ({
 }) => {
   return (
     <div className="flex flex-col space-y-1">
-      {label && <label className="text-sm text-gray-600">{label}</label>}
+      {label && <label className="text-xs text-gray-600 font-semibold">{label}</label>}
       <input
         type={type}
         name={name}

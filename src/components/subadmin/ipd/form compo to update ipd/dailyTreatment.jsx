@@ -40,9 +40,7 @@ const DailyTreatment = () => {
       !form.quantity ||
       !form.dosage
     ) {
-      setError(
-        "Please fill all the fields correctly before adding."
-      );
+      setError("Please fill all the fields correctly before adding.");
 
       setTimeout(() => {
         setError("");
@@ -87,24 +85,21 @@ const DailyTreatment = () => {
 
   return (
     <>
-      <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-6">
-        {/* Heading */}
-        <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-          Daily Treatment
-        </h3>
-
+      {/* Heading */}
+      <h3 className="font-semibold mb-1">Daily Treatment</h3>
+      <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-200">
         {/* Input Fields */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-6">
           {/* Staff Dropdown */}
           <div className="col-span-1">
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
+            <label className="text-xs font-medium text-gray-500 mb-1 block">
               Staff
             </label>
             <select
               value={form.staff_data}
               onChange={handleChange}
               name="staff_data"
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
             >
               <option value="">Select Staff</option>
               {allStaff?.map((staff) => (
@@ -117,7 +112,7 @@ const DailyTreatment = () => {
 
           {/* Medicine Input */}
           <div className="col-span-1">
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
+            <label className="text-xs font-medium text-gray-500 mb-1 block">
               Medicine
             </label>
             <InputField
@@ -127,7 +122,7 @@ const DailyTreatment = () => {
               onChange={handleChange}
               placeholder="e.g. Renocrit 10000"
               list="medicineSuggestions"
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
             />
             <datalist id="medicineSuggestions">
               {allMedicine.map((m) => (
@@ -138,14 +133,14 @@ const DailyTreatment = () => {
 
           {/* Quantity */}
           <div className="col-span-1">
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
+            <label className="text-xs font-medium text-gray-500 mb-1 block">
               Quantity
             </label>
             <select
               name="quantity"
               value={form.quantity}
               onChange={handleChange}
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+              className="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
             >
               {[...Array(10)].map((_, i) => (
                 <option key={i + 1} value={i + 1}>
@@ -155,27 +150,30 @@ const DailyTreatment = () => {
             </select>
           </div>
 
-          {/* Dosage and Add */}
-          <div className="col-span-1 flex gap-2 items-end">
-            <div className="w-full">
-              <label className="text-sm font-medium text-gray-700 mb-1 block">
-                Dosage
-              </label>
-              <InputField
-                type="text"
-                name="dosage"
-                value={form.dosage}
-                onChange={handleChange}
-                placeholder="e.g. 1-0-1"
-                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-              />
-            </div>
+          {/* Dosage */}
+          <div className="col-span-1">
+            <label className="text-xs font-medium text-gray-500 mb-1 block">
+              Dosage
+            </label>
+            <InputField
+              type="text"
+              name="dosage"
+              value={form.dosage}
+              onChange={handleChange}
+              placeholder="e.g. 1-0-1"
+              className="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+            />
+          </div>
+
+          {/* Add Button */}
+          <div className="col-span-1 flex items-end justify-center">
             <button
               type="button"
               onClick={handleAddTreatment}
-              className="bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition"
+              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-9 py-2 rounded-lg transition flex items-center gap-1"
             >
-              <FaPlus />
+              <FaPlus className="text-xs" />
+              Add Treatment
             </button>
           </div>
         </div>
@@ -188,29 +186,29 @@ const DailyTreatment = () => {
 
         {/* New Treatments (for today) */}
         {dailyTreatments?.length > 0 && (
-          <div className="mb-8">
-            <h4 className="text-lg font-semibold text-green-700 mb-3">
+          <div className="mb-4">
+            <h4 className="text-sm font-semibold text-green-700 mb-3">
               To Be Submitted
             </h4>
             {dailyTreatments.map((entry, mainIndex) => (
-              <div key={mainIndex} className="mb-4">
-                <p className="text-sm font-medium text-gray-600">
+              <div key={mainIndex} className="mb-1">
+                <p className="text-xs font-medium text-gray-600">
                   {new Date(entry.datetime).toLocaleString()} —{" "}
                   <span className="font-semibold">
                     {entry.staff_id?.staff_name}
                   </span>
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3 mt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mt-2">
                   {entry.given_treatment.map((treat, subIndex) => (
                     <div
                       key={subIndex}
-                      className="flex justify-between items-center bg-green-50 p-3 rounded-xl border border-green-200 hover:bg-green-100 transition"
+                      className="flex justify-between items-center bg-green-50 p-3 rounded-lg border border-green-200 hover:bg-green-100 transition"
                     >
                       <div>
                         <p className="font-medium">
                           {treat.medicine_data?.medicine_name}
                         </p>
-                        <p className="text-sm text-gray-600">
+                        <p className="text-xs text-gray-600">
                           Qty: {treat.quantity} | Dosage: {treat.dosage}
                         </p>
                       </div>
@@ -218,7 +216,7 @@ const DailyTreatment = () => {
                         onClick={() => handleDelete(mainIndex, subIndex)}
                         className="text-red-600 hover:text-red-800 transition"
                       >
-                        <FaTrash />
+                        <FaTrash className="text-xs" />
                       </button>
                     </div>
                   ))}
@@ -233,13 +231,13 @@ const DailyTreatment = () => {
           <button
             onClick={() => setShowPrevious((prev) => !prev)}
             type="button"
-            className="flex items-center justify-between w-full font-semibold text-gray-800 text-lg mb-3 focus:outline-none"
+            className="flex items-center justify-between w-full font-semibold text-gray-800 text-sm focus:outline-none"
           >
             <span>Previous Treatments</span>
             {showPrevious ? (
-              <FiChevronUp className="text-xl" />
+              <FiChevronUp className="text-lg" />
             ) : (
-              <FiChevronDown className="text-xl" />
+              <FiChevronDown className="text-lg" />
             )}
           </button>
 

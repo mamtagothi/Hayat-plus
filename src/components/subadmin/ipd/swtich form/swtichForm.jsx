@@ -1,14 +1,12 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import useBedVM from "../../../../viewmodels/sub admin/useBedVM";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 
-function SwitchForm({ onBack, patient, setToggleSwitchBed }) {
+function SwitchForm({ patient, setToggleSwitchBed }) {
   const [selectedBedId, setSelectedBedId] = useState("");
   const { updateBedStatus, vacantBeds } = useBedVM();
   const { updateIpdData } = useIpdVM();
-
-  console.log(patient);
 
   const handleSwitch = async () => {
     if (!selectedBedId) return alert("Please select a bed");

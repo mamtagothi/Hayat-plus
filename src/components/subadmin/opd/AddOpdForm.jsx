@@ -629,34 +629,34 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setForm(updatedForm);
   };
 
-const calculateNextVisit = (type, num) => {
-  const number = parseInt(num);
-  if (isNaN(number) || number < 0) {
+  const calculateNextVisit = (type, num) => {
+    const number = parseInt(num);
+    if (isNaN(number) || number < 0) {
+      setForm((prev) => ({
+        ...prev,
+        next_visit: null,
+      }));
+      return;
+    }
+
+    let nextDate = new Date();
+
+    if (type === "days") nextDate = addDays(nextDate, number);
+    else if (type === "weeks") nextDate = addWeeks(nextDate, number);
+    else if (type === "months") nextDate = addMonths(nextDate, number);
+
+    // Get formatted date and day name
+    const formattedDate = format(nextDate, "yyyy-MM-dd");
+    const dayName = format(nextDate, "EEEE"); // Full day name like "Thursday"
+
+    // Final string like "2025-08-21 (Thursday) (7 days)"
+    const finalValue = `${formattedDate} (${dayName}) (${number} ${type})`;
+
     setForm((prev) => ({
       ...prev,
-      next_visit: null,
+      next_visit: finalValue,
     }));
-    return;
-  }
-
-  let nextDate = new Date();
-
-  if (type === "days") nextDate = addDays(nextDate, number);
-  else if (type === "weeks") nextDate = addWeeks(nextDate, number);
-  else if (type === "months") nextDate = addMonths(nextDate, number);
-
-  // Get formatted date and day name
-  const formattedDate = format(nextDate, "yyyy-MM-dd");
-  const dayName = format(nextDate, "EEEE"); // Full day name like "Thursday"
-
-  // Final string like "2025-08-21 (Thursday) (7 days)"
-  const finalValue = `${formattedDate} (${dayName}) (${number} ${type})`;
-
-  setForm((prev) => ({
-    ...prev,
-    next_visit: finalValue,
-  }));
-};
+  };
 
   const [visitOffset, setVisitOffset] = useState("");
 
@@ -673,25 +673,28 @@ const calculateNextVisit = (type, num) => {
   }
 
   return (
-    <div className="p-4 sm:p-6 md:p-8 bg-white min-h-screen">
-      <button
-        type="button"
-        onClick={() => onBack()}
-        className="px-3 py-1.5 text-sm text-black border border-blue-300 rounded hover:bg-blue-200 transition"
-      >
-        <IoMdArrowRoundBack className="text-2xl" />
-      </button>
+    <div className="p-4 sm:p-6 md:p-8 bg-gray-100 min-h-screen">
+      <div className="flex items-center gap-4 mb-6">
+        {/* Back Button */}
+        <button
+          type="button"
+          onClick={() => onBack()}
+          className="px-2 py-1 text-sm text-black border border-blue-300 rounded hover:bg-blue-200 transition"
+        >
+          {" "}
+          <IoMdArrowRoundBack className="text-2xl" />{" "}
+        </button>
 
-      <div className="max-w-4xl mx-auto">
-        <div className="flex justify-between items-center mb-8">
-          <div className="flex items-center gap-4">
-            <h2 className="text-3xl font-bold text-gray-800">Add OPD</h2>
-          </div>
-        </div>
+        {/* Title */}
+        <h2 className="text-xl md:text-2xl font-bold text-gray-800">
+          Add OPD
+        </h2>
+      </div>
 
+      <div className="max-w-6xl mx-auto">
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Patient Info */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {[
               {
                 name: "sr_no",
@@ -732,7 +735,7 @@ const calculateNextVisit = (type, num) => {
 
             {/* Select remains as is since it's not an input */}
             <div className="flex flex-col">
-              <label htmlFor="gender" className="mb-1 text-sm text-gray-600">
+              <label htmlFor="gender" className="mb-1 text-sm font-semibold">
                 Gender
               </label>
               <select
@@ -779,17 +782,14 @@ const calculateNextVisit = (type, num) => {
 
           {/* Service Selection */}
 
-          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
-            <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
-              Service Selection
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
-              {/* Label and Select */}
-              <div className="flex flex-col">
+          <h3 className="font-semibold mb-1">Service Selection</h3>
+          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+              {/* Label + Select */}
+              <div className="flex flex-col gap-1">
                 <label
                   htmlFor="serviceSelect"
-                  className="mb-1 text-sm font-medium text-gray-700"
+                  className="text-sm font-medium text-gray-600"
                 >
                   Select a Service
                 </label>
@@ -798,7 +798,7 @@ const calculateNextVisit = (type, num) => {
                   value={selectedServiceId}
                   readOnly={isReadOnly}
                   onChange={(e) => setSelectedServiceId(e.target.value)}
-                  className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800"
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 transition text-sm text-gray-800"
                 >
                   <option value="">-- Choose Service --</option>
                   {services?.map((s) => (
@@ -817,14 +817,14 @@ const calculateNextVisit = (type, num) => {
                 }
                 readOnly
                 placeholder="Price"
-                className="bg-gray-100 text-gray-800 border border-gray-300 rounded-xl px-4 py-2"
+                className="bg-gray-100 text-gray-800 border border-gray-300 rounded-lg px-3 py-2 text-sm"
               />
 
               {/* Add button */}
               <button
                 type="button"
                 onClick={handleAddService}
-                className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-xl flex items-center justify-center w-full"
+                className="bg-blue-600 hover:bg-blue-700 transition text-white px-3 py-2 rounded-lg flex items-center justify-center text-sm"
               >
                 <AiOutlinePlus className="mr-1" /> Add Service
               </button>
@@ -832,16 +832,16 @@ const calculateNextVisit = (type, num) => {
 
             {/* Selected Services */}
             {addedServices?.length > 0 && (
-              <div className="mt-6">
-                <h4 className="text-lg font-semibold text-gray-800 mb-2">
+              <div className="flex flex-col gap-2">
+                <h4 className="text-sm font-semibold text-gray-800">
                   Selected Services
                 </h4>
 
-                <ul className="divide-y border border-gray-200 rounded-xl overflow-hidden">
+                <ul className="divide-y border border-gray-200 rounded-lg overflow-hidden">
                   {addedServices.map((s) => (
                     <li
                       key={s.id}
-                      className="grid grid-cols-3 items-center p-3 bg-white hover:bg-gray-50 transition text-sm"
+                      className="grid grid-cols-3 items-center p-2 bg-white hover:bg-gray-50 transition text-sm"
                     >
                       <span className="text-gray-700 truncate">
                         {s.service_name}
@@ -865,33 +865,41 @@ const calculateNextVisit = (type, num) => {
 
           {/* Total */}
           {/* Total Amount Display */}
-          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
-            <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
-              Billing Summary
-            </h3>
+          {/* Section Heading */}
+          <h3 className="font-medium mb-1">Billing Summary</h3>
+          <div className="bg-white p-3 rounded-md">
+            {/* Total Amount */}
+            <div className="mb-4">
+              <label className="text-xs text-gray-500 mb-0.5 block">
+                Total
+              </label>
+              <InputField
+                value={`₹${totalAmount || patient?.total_amount || 0}`}
+                readOnly
+                className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+                 bg-gray-100 text-gray-700"
+              />
+            </div>
 
-            <InputField
-              value={`Total: ₹${totalAmount || patient?.total_amount || 0}`}
-              readOnly
-              className="w-full bg-gray-100 text-gray-700 mb-6"
-            />
-
-            {/* Doctor & Payment Selects */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Doctor & Payment Mode */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {/* Doctor */}
               <div className="flex flex-col">
                 <label
                   htmlFor="doctor_data"
-                  className="mb-1 text-sm font-medium text-gray-700"
+                  className="text-xs text-gray-500 mb-0.5"
                 >
                   Doctor
                 </label>
                 <select
                   name="doctor_data"
                   id="doctor_data"
-                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 bg-white"
                   value={form.doctor_data}
                   disabled={isReadOnly}
                   onChange={handleChange}
+                  className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+                   bg-white text-gray-700 focus:outline-none focus:ring-1 
+                   focus:ring-blue-400"
                 >
                   <option value="">Select Doctor</option>
                   {doctors?.map((doc) => (
@@ -902,20 +910,23 @@ const calculateNextVisit = (type, num) => {
                 </select>
               </div>
 
+              {/* Payment Mode */}
               <div className="flex flex-col">
                 <label
                   htmlFor="payment_mode"
-                  className="mb-1 text-sm font-medium text-gray-700"
+                  className="text-xs text-gray-500 mb-0.5"
                 >
                   Payment Mode
                 </label>
                 <select
                   id="payment_mode"
                   name="payment_mode"
-                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 bg-white"
                   value={form.payment_mode}
                   disabled={isReadOnly}
                   onChange={handleChange}
+                  className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+                   bg-white text-gray-700 focus:outline-none focus:ring-1 
+                   focus:ring-blue-400"
                 >
                   <option value="">Select Payment Mode</option>
                   <option value="cash">Cash</option>
@@ -929,18 +940,15 @@ const calculateNextVisit = (type, num) => {
           {isDoctor && (
             <>
               {/* Chief Complaints */}
-              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
-                {/* Section Heading */}
-                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-                  Chief Complaints
-                </h3>
-
+              {/* Section Heading */}
+              <h3 className="text-base font-medium mb-1">Chief Complaints</h3>
+              <div className="bg-white p-3 rounded-md">
                 {/* Input Row */}
-                <div className="flex flex-wrap md:flex-nowrap gap-4 items-end mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-4">
                   {/* Complaint Input */}
-                  <div className="w-full md:w-60">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                      Complaint Name
+                  <div>
+                    <label className="text-xs text-gray-500 mb-0.5 block">
+                      Complaint
                     </label>
                     <InputField
                       type="text"
@@ -949,7 +957,8 @@ const calculateNextVisit = (type, num) => {
                       value={form.complaintInput || ""}
                       placeholder="Type complaint..."
                       list="complaintSuggestions"
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+        focus:outline-none focus:ring-1 focus:ring-blue-400"
                     />
                     <datalist id="complaintSuggestions">
                       {allComplaints.map((c) => (
@@ -959,18 +968,19 @@ const calculateNextVisit = (type, num) => {
                   </div>
 
                   {/* Duration Input */}
-                  <div className="w-full md:w-48">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                  <div>
+                    <label className="text-xs text-gray-500 mb-0.5 block">
                       Duration
                     </label>
                     <InputField
                       name="complaintDuration"
-                      placeholder="e.g., 4 Day / 4 Week"
+                      placeholder="e.g. 4 Day"
                       value={complaintDurationInput}
                       onChange={handleComplaintDurationChange}
                       list="duration-suggestions"
                       type="text"
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+        focus:outline-none focus:ring-1 focus:ring-blue-400"
                     />
                     <datalist id="duration-suggestions">
                       {["Hours", "Day", "Week", "Month", "Year"].map((unit) => {
@@ -982,9 +992,9 @@ const calculateNextVisit = (type, num) => {
                     </datalist>
                   </div>
 
-                  {/* Opinion Input */}
-                  <div className="w-full md:flex-1">
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                  {/* Severity Input */}
+                  <div>
+                    <label className="text-xs text-gray-500 mb-0.5 block">
                       Severity (Optional)
                     </label>
                     <InputField
@@ -992,17 +1002,19 @@ const calculateNextVisit = (type, num) => {
                       name="opinionInput"
                       value={form.opinionInput || ""}
                       onChange={handleOpinionInput}
-                      placeholder="Enter severity if needed..."
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="Enter severity..."
+                      className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+        focus:outline-none focus:ring-1 focus:ring-blue-400"
                     />
                   </div>
 
                   {/* Add Button */}
-                  <div className="w-full md:w-auto">
+                  <div>
                     <button
                       type="button"
                       onClick={handleAddComplaint}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold transition w-full md:w-auto flex items-center justify-center"
+                      className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-sm 
+        rounded-md font-medium transition w-full flex items-center justify-center"
                     >
                       <AiOutlinePlus className="mr-1" /> Add
                     </button>
@@ -1011,31 +1023,33 @@ const calculateNextVisit = (type, num) => {
 
                 {/* Recently Added Complaints */}
                 {selectedComplaints.length > 0 && (
-                  <div className="mb-2">
-                    <h4 className="text-lg font-semibold text-green-700 mb-3">
+                  <div className="mt-3">
+                    <h4 className="text-sm font-medium text-green-600 mb-2">
                       To Be Submitted
                     </h4>
-                    <ul className="space-y-3">
+                    <ul className="space-y-1">
                       {selectedComplaints.map((c, index) => (
                         <li
                           key={index}
-                          className="flex flex-wrap md:flex-nowrap items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
+                          className="flex flex-wrap md:flex-nowrap items-center justify-between
+            bg-green-50 hover:bg-green-100 px-2 py-1 rounded-md
+            border border-green-200 text-sm"
                         >
-                          <div className="w-full md:w-1/3 text-sm truncate text-gray-700">
+                          <div className="w-full md:w-1/3 truncate text-gray-700">
                             {c.name}
                           </div>
-                          <div className="w-full md:w-1/4 text-sm text-center text-gray-700">
+                          <div className="w-full md:w-1/4 text-center text-gray-700">
                             {c.duration}
                           </div>
-                          <div className="w-full md:w-1/4 text-sm text-center text-gray-700">
+                          <div className="w-full md:w-1/4 text-center text-gray-700">
                             {c.optional}
                           </div>
-                          <div className="w-full md:w-auto text-right mt-2 md:mt-0">
+                          <div className="w-full md:w-auto text-right mt-1 md:mt-0">
                             <button
                               type="button"
                               onClick={() => handleRemoveComplaint(index)}
-                              className="text-red-500 hover:text-red-600 transition"
-                              title="Remove this entry"
+                              className="text-red-500 hover:text-red-600"
+                              title="Remove"
                             >
                               <AiOutlineDelete />
                             </button>
@@ -1058,17 +1072,14 @@ const calculateNextVisit = (type, num) => {
               />
 
               {/* Vitals */}
-              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-10">
-                {/* Section Heading */}
-                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-                  Vitals
-                </h3>
-
+              {/* Section Heading */}
+              <h3 className="font-semibold mb-1">Vitals</h3>
+              <div className="bg-white p-3 rounded-md">
                 {/* Basic Vital Inputs */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+                <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
                   {["BP", "PR", "SPO", "Weight"].map((vital) => (
-                    <div key={vital}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <div key={vital} className="flex flex-col">
+                      <label className="text-xs text-gray-500 mb-0.5">
                         {vital}
                       </label>
                       <InputField
@@ -1076,69 +1087,73 @@ const calculateNextVisit = (type, num) => {
                         value={vitals[vital] || ""}
                         onChange={handleVitalsChange}
                         placeholder={vital}
-                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                        className="w-full border border-gray-300 bg-white rounded-md 
+            px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
                       />
                     </div>
                   ))}
-                </div>
 
-                {/* Sugar Section */}
-                <div className="mb-6">
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Sugar
-                  </label>
-                  <div className="flex flex-wrap md:flex-nowrap items-end gap-4">
-                    {/* Sugar Value Input */}
-                    <InputField
-                      name="SugarValue"
-                      value={sugarValue}
-                      onChange={(e) => setSugarValue(e.target.value)}
-                      placeholder="e.g. 110"
-                      className="w-full md:w-32 border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                    />
+                  {/* Sugar Section */}
+                  <div className="flex flex-col col-span-2">
+                    <label className="text-xs text-gray-500 mb-0.5">
+                      Sugar
+                    </label>
+                    <div className="flex items-center gap-2">
+                      {/* Sugar Value Input */}
+                      <InputField
+                        name="SugarValue"
+                        value={sugarValue}
+                        onChange={(e) => setSugarValue(e.target.value)}
+                        placeholder="e.g. 110"
+                        className="w-full border border-gray-300 bg-white rounded-md 
+            px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
+                      />
 
-                    {/* Sugar Type Selector */}
-                    <select
-                      id="SugarType"
-                      value={sugarType}
-                      onChange={(e) => setSugarType(e.target.value)}
-                      className="w-full md:w-32 border border-gray-300 rounded-xl px-4 py-2 text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-                    >
-                      <option value="">Type</option>
-                      <option value="R">R</option>
-                      <option value="P">P</option>
-                      <option value="F">F</option>
-                    </select>
+                      {/* Sugar Type Selector */}
+                      <select
+                        id="SugarType"
+                        value={sugarType}
+                        onChange={(e) => setSugarType(e.target.value)}
+                        className="w-20 border border-gray-300 bg-white rounded-md 
+            px-2 py-1 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-400"
+                      >
+                        <option value="">Type</option>
+                        <option value="R">R</option>
+                        <option value="P">P</option>
+                        <option value="F">F</option>
+                      </select>
 
-                    {/* Add Button */}
-                    <button
-                      type="button"
-                      onClick={handleAddSugar}
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold transition"
-                    >
-                      Add
-                    </button>
+                      {/* Add Button */}
+                      <button
+                        type="button"
+                        onClick={handleAddSugar}
+                        className="bg-blue-600 hover:bg-blue-700 text-white 
+            px-3 py-1 text-sm rounded-md font-medium transition"
+                      >
+                        Add
+                      </button>
+                    </div>
                   </div>
                 </div>
 
                 {/* Sugar Entries List */}
                 {vitals.Sugar?.length > 0 && (
-                  <div className="mb-2">
-                    <h4 className="text-lg font-semibold text-green-700 mb-3">
+                  <div className="mt-3">
+                    <h4 className="text-xs font-medium text-gray-600 mb-1">
                       Sugar Entries
                     </h4>
-                    <ul className="space-y-3">
+                    <ul className="divide-y border border-gray-200 rounded-md overflow-hidden text-sm">
                       {vitals.Sugar.map((entry, idx) => (
                         <li
                           key={idx}
-                          className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
+                          className="flex items-center justify-between px-2 py-1 hover:bg-gray-50 transition"
                         >
-                          <span className="text-sm text-gray-800">{entry}</span>
+                          <span className="text-gray-700">{entry}</span>
                           <button
                             type="button"
                             onClick={() => handleRemoveSugar(idx)}
-                            className="text-red-500 hover:text-red-600 transition"
-                            title="Remove this entry"
+                            className="text-red-500 hover:text-red-600"
+                            title="Remove"
                           >
                             <AiOutlineDelete />
                           </button>
@@ -1150,25 +1165,26 @@ const calculateNextVisit = (type, num) => {
               </div>
 
               {/* Examination */}
-              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
+              <h3 className="m-0 font-semibold mb-1">Examination</h3>
+              <div className="bg-white p-3 rounded-md">
                 {/* Section Heading */}
-                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-                  Examination
-                </h3>
 
                 {/* Inputs Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
                   {["RS", "CVS", "PA", "CNS", "opinion"].map((exam) => (
-                    <div key={exam}>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <div key={exam} className="flex flex-col">
+                      <label className="text-xs text-gray-500 mb-0.5">
                         {exam === "opinion" ? "Others" : exam}
                       </label>
+
+                      {/* Compact Input */}
                       <InputField
                         name={exam}
                         value={examination[exam] || ""}
                         onChange={handleExaminationChange}
                         placeholder={exam === "opinion" ? "Others" : exam}
-                        className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                        className="w-full border border-gray-300 rounded-md bg-white 
+          px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
                       />
                     </div>
                   ))}
@@ -1176,19 +1192,14 @@ const calculateNextVisit = (type, num) => {
               </div>
 
               {/* diagonsis */}
-              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-10">
-                {/* Header */}
-                <div className="flex justify-between items-center border-b pb-3 mb-6">
-                  <h3 className="text-2xl font-bold text-blue-700">
-                    Diagnosis Details
-                  </h3>
-                </div>
-
-                {/* Input Section */}
-                <div className="grid grid-cols-1 gap-4">
-                  {/* Diagnosis Input with Datalist */}
-                  <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+              <h3 className="m-0 font-semibold mb-1">Diagnosis Details</h3>
+              <div className="bg-white p-4 rounded-xl shadow border border-gray-200">
+                {/* <div className="flex justify-between items-center border-b pb-2 mb-4">
+                  </div> */}
+                <div className="flex items-end gap-3">
+                  {/* Diagnosis Input */}
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
                       Diagnosis
                     </label>
                     <InputField
@@ -1197,36 +1208,33 @@ const calculateNextVisit = (type, num) => {
                       value={diagnosisInput}
                       onChange={handleChangeDiagnosis}
                       list="diagnosis-options"
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                     />
                     <datalist id="diagnosis-options">
                       {diagnosisList.map((d) => (
-                        <option key={d.id} value={d.name}>
-                          {d.diagnosis_name}
-                        </option>
+                        <option key={d.id} value={d.diagnosis_name} />
                       ))}
                     </datalist>
                   </div>
+
+                  {/* Add Button */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={handleAddDiagnosis}
+                      className="min-w-[140px] bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
+                    >
+                      + Add Diagnosis
+                    </button>
+                  </div>
                 </div>
 
-                {/* Add Button */}
-                <div className="mt-6">
-                  <button
-                    type="button"
-                    onClick={handleAddDiagnosis}
-                    className="w-full bg-blue-600 hover:bg-blue-700 text-white text-lg font-semibold py-2 rounded-xl transition"
-                  >
-                    + Add Diagnosis
-                  </button>
-                </div>
-
-                {/* Recently Added */}
                 {diagnosisDetail.length > 0 && (
-                  <div className="mt-8">
-                    <h4 className="text-lg font-semibold text-green-700 mb-3">
+                  <div className="mt-4">
+                    <h4 className="text-sm font-semibold text-green-700 mb-2">
                       Recently Added
                     </h4>
-                    <ul className="space-y-3">
+                    <ul className="space-y-2">
                       {diagnosisDetail.map((item, idx) => {
                         const name =
                           diagnosisList.find(
@@ -1236,17 +1244,15 @@ const calculateNextVisit = (type, num) => {
                         return (
                           <li
                             key={idx}
-                            className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
+                            className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition px-3 py-1.5 rounded-lg border border-green-200 text-sm"
                           >
-                            <span className="text-sm text-gray-800">
-                              {name}
-                            </span>
+                            <span className="text-gray-800">{name}</span>
                             <button
                               onClick={() => handleRemoveDiagnosis(idx)}
-                              className="text-red-500 hover:text-red-600 text-sm font-medium transition"
+                              className="text-red-500 hover:text-red-600 transition"
                               type="button"
                             >
-                              <AiOutlineDelete size={18} />
+                              <AiOutlineDelete size={16} />
                             </button>
                           </li>
                         );
@@ -1255,13 +1261,12 @@ const calculateNextVisit = (type, num) => {
                   </div>
                 )}
 
-                {/* Previously Saved */}
                 {existingDiagnosisDetail.length > 0 && (
-                  <div className="mt-8">
-                    <h4 className="text-lg font-semibold text-gray-800 mb-3">
+                  <div className="mt-4">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2">
                       Previous Diagnosis
                     </h4>
-                    <ul className="space-y-3">
+                    <ul className="space-y-2">
                       {existingDiagnosisDetail.map((item, idx) => {
                         const diagnosisId =
                           typeof item.diagnosis_data === "object"
@@ -1278,7 +1283,7 @@ const calculateNextVisit = (type, num) => {
                         return (
                           <li
                             key={idx}
-                            className="bg-gray-50 hover:bg-gray-100 transition p-3 rounded-xl border border-gray-200 text-sm text-gray-700"
+                            className="bg-gray-50 hover:bg-gray-100 transition px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-700"
                           >
                             {name}
                           </li>
@@ -1289,16 +1294,16 @@ const calculateNextVisit = (type, num) => {
                 )}
               </div>
 
-              {/* Medicines */}
-              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
-                <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-                  RX
-                </h3>
+              {/* RX */}
+              <h3 className="font-semibold mb-1">RX</h3>
+              <div className="bg-white p-4 rounded-xl shadow border border-gray-200">
+                {/* Header */}
 
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-4 mb-6">
-                  {/* Medicine Input with Suggestions */}
+                {/* Input Section */}
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-4">
+                  {/* Medicine Input */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
                       Medicine
                     </label>
                     <InputField
@@ -1308,7 +1313,7 @@ const calculateNextVisit = (type, num) => {
                       onChange={handleMedicineInput}
                       placeholder="Type medicine..."
                       list="medicineSuggestions"
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                     />
                     <datalist id="medicineSuggestions">
                       {allMedicine.map((m) => (
@@ -1319,7 +1324,7 @@ const calculateNextVisit = (type, num) => {
 
                   {/* Quantity Input */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
                       Quantity
                     </label>
                     <InputField
@@ -1327,14 +1332,14 @@ const calculateNextVisit = (type, num) => {
                       name="medicineQty"
                       value={form.medicineQty || ""}
                       onChange={handleChange}
-                      placeholder="Quantity"
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                      placeholder="Qty"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                     />
                   </div>
 
-                  {/* Dose Input with Suggestions */}
+                  {/* Dose Input */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
                       Doses
                     </label>
                     <InputField
@@ -1344,7 +1349,7 @@ const calculateNextVisit = (type, num) => {
                       placeholder="e.g., 0-1-0"
                       pattern="^\d{1,2}-\d{1,2}-\d{1,2}$"
                       list="doseSuggestions"
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                     />
                     <datalist id="doseSuggestions">
                       {[
@@ -1363,14 +1368,14 @@ const calculateNextVisit = (type, num) => {
 
                   {/* Meal Time Dropdown */}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
                       Meal Time
                     </label>
                     <select
                       name="mealTime"
                       value={form.mealTime || ""}
                       onChange={handleChange}
-                      className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-gray-700"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm text-gray-700 focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                     >
                       <option value="">Select...</option>
                       <option value="before_meal">Before Meal</option>
@@ -1383,104 +1388,94 @@ const calculateNextVisit = (type, num) => {
                     <button
                       type="button"
                       onClick={handleAddMedicine}
-                      className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl font-semibold transition"
+                      className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
                     >
                       <AiOutlinePlus className="inline mr-1" /> Add
                     </button>
                   </div>
                 </div>
 
-                {/* List of Added Medicines */}
-                <table className="w-full border-collapse border border-gray-200 rounded-xl overflow-hidden">
-                  <thead className="bg-green-100">
-                    <tr>
-                      <th className="border border-gray-200 px-4 py-2 text-left">
-                        Sr No.
-                      </th>
-                      <th className="border border-gray-200 px-4 py-2 text-left">
-                        Type
-                      </th>
-                      <th className="border border-gray-200 px-4 py-2 text-left">
-                        Medicine Name
-                      </th>
-                      <th className="border border-gray-200 px-4 py-2 text-left">
-                        Doses
-                      </th>
-                      <th className="border border-gray-200 px-4 py-2 text-left">
-                        Meal Time
-                      </th>
-                      <th className="border border-gray-200 px-4 py-2 text-left">
-                        Quantity
-                      </th>
-                      <th className="border border-gray-200 px-4 py-2 text-left">
-                        Action
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {selectedMedicine.length > 0 ? (
-                      selectedMedicine.map((m, index) => {
-                        const doses = m.doses
-                          ? m.doses.split("-").join("-")
-                          : "N/A";
-                        return (
+                {/* Medicines Table */}
+                <div className="overflow-x-auto">
+                  <table className="w-full border border-gray-200 rounded-lg text-sm">
+                    <thead className="bg-gray-100 text-gray-700">
+                      <tr>
+                        {[
+                          "Sr No.",
+                          "Type",
+                          "Medicine",
+                          "Doses",
+                          "Meal Time",
+                          "Qty",
+                          "Action",
+                        ].map((h) => (
+                          <th
+                            key={h}
+                            className="border border-gray-200 px-3 py-2 text-left text-xs font-medium"
+                          >
+                            {h}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {selectedMedicine.length > 0 ? (
+                        selectedMedicine.map((m, index) => (
                           <tr
                             key={index}
-                            className="hover:bg-green-50 transition"
+                            className="hover:bg-gray-50 transition"
                           >
-                            <td className="border border-gray-200 px-4 py-2">
-                              {index + 1}
-                            </td>
-                            <td className="border border-gray-200 px-4 py-2">
+                            <td className="border px-3 py-1.5">{index + 1}</td>
+                            <td className="border px-3 py-1.5">
                               {m.type || "N/A"}
                             </td>
-                            <td className="border border-gray-200 px-4 py-2">
+                            <td className="border px-3 py-1.5">
                               {m.name || "N/A"}
                             </td>
-                            <td className="border border-gray-200 px-4 py-2">
-                              {doses}
+                            <td className="border px-3 py-1.5">
+                              {m.doses || "N/A"}
                             </td>
-                            <td className="border border-gray-200 px-4 py-2">
+                            <td className="border px-3 py-1.5">
                               {m.intake ? m.intake.replace("_", " ") : "N/A"}
                             </td>
-                            <td className="border border-gray-200 px-4 py-2">
+                            <td className="border px-3 py-1.5">
                               {m.quantity || "N/A"}
                             </td>
-                            <td className="border border-gray-200 px-4 py-2">
+                            <td className="border px-3 py-1.5 text-center">
                               <button
                                 onClick={() => handleRemoveMedicine(index)}
-                                className="text-red-500 hover:text-red-600 transition cursor-pointer"
+                                className="text-red-500 hover:text-red-600 transition"
                               >
-                                <AiOutlineDelete size={18} />
+                                <AiOutlineDelete size={16} />
                               </button>
                             </td>
                           </tr>
-                        );
-                      })
-                    ) : (
-                      <tr>
-                        <td
-                          colSpan="7"
-                          className="border border-gray-200 px-4 py-2 text-center text-gray-500"
-                        >
-                          No medicines selected
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
+                        ))
+                      ) : (
+                        <tr>
+                          <td
+                            colSpan={7}
+                            className="border px-3 py-2 text-center text-gray-500 text-sm"
+                          >
+                            No medicines selected
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               {/* Advise textarea */}
-              <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
-                <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
-                  Advise
-                </h3>
+              <h3 className="font-semibold mb-1">Advise</h3>
+              <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                {/* Header */}
 
-                <div className="flex flex-col">
+                {/* Textarea */}
+                <div className="flex flex-col gap-1">
                   <label
                     htmlFor="advice"
-                    className="mb-1 text-sm font-medium text-gray-700"
+                    className="text-xs font-medium text-gray-600"
                   >
                     Write your advise
                   </label>
@@ -1490,8 +1485,8 @@ const calculateNextVisit = (type, num) => {
                     value={form.advise || ""}
                     onChange={handleChange}
                     placeholder="e.g., Take complete bed rest for 3 days..."
-                    className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none"
-                    rows={4}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500 transition resize-none"
+                    rows={3}
                   />
                 </div>
               </div>
@@ -1499,125 +1494,127 @@ const calculateNextVisit = (type, num) => {
               {/* deitry Advice and Next Visit */}
               <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
                 {/* Dietary Advice Section */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-lg">
-                  <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
-                    Dietary Advice
-                  </h3>
-
-                  {/* Input + Add Button */}
-                  <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <InputField
-                      name="dietary_advice"
-                      value={deitsuggestions}
-                      onChange={handleDietInput}
-                      placeholder="e.g., Avoid oily food"
-                      className="w-full sm:w-auto flex-1"
-                    />
-                    <button
-                      onClick={handleAddDiet}
-                      type="button"
-                      className="bg-blue-600 hover:bg-blue-700 transition duration-200 text-white px-4 py-2 rounded-md flex items-center gap-1"
-                    >
-                      <AiOutlinePlus />
-                      Add
-                    </button>
-                  </div>
-
-                  {/* Suggestions List */}
-                  <ul className="divide-y rounded-xl overflow-hidden bg-gray-50 border border-gray-200">
-                    {allDeitsuggestions.map((m, index) => (
-                      <li
-                        key={index}
-                        className="flex justify-between items-center px-4 py-3 hover:bg-gray-100 transition"
+                <div>
+                  <h3 className="font-semibold mb-1">Dietary Advice</h3>
+                  <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4">
+                    {/* Input + Add Button */}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <InputField
+                        name="dietary_advice"
+                        value={deitsuggestions}
+                        onChange={handleDietInput}
+                        placeholder="e.g., Avoid oily food"
+                        className="flex-1 min-w-[200px] px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      />
+                      <button
+                        onClick={handleAddDiet}
+                        type="button"
+                        className="bg-blue-600 hover:bg-blue-700 transition text-white px-3 py-2 rounded-lg text-sm flex items-center gap-1"
                       >
-                        <span className="text-gray-700 truncate pr-4 text-sm">
-                          {m}
-                        </span>
-                        <button
-                          onClick={() => handleRemoveDeit(index)}
-                          className="text-red-500 hover:text-red-600"
+                        <AiOutlinePlus size={16} />
+                        Add
+                      </button>
+                    </div>
+
+                    {/* Suggestions List */}
+                    <ul className="divide-y rounded-lg overflow-hidden bg-gray-50 border border-gray-200">
+                      {allDeitsuggestions.map((m, index) => (
+                        <li
+                          key={index}
+                          className="flex justify-between items-center px-3 py-2 hover:bg-gray-100 transition"
                         >
-                          <AiOutlineDelete size={18} />
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+                          <span className="text-gray-700 truncate pr-3 text-sm">
+                            {m}
+                          </span>
+                          <button
+                            onClick={() => handleRemoveDeit(index)}
+                            className="text-red-500 hover:text-red-600"
+                          >
+                            <AiOutlineDelete size={16} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
 
                 {/* Next Visit Section */}
-                <div className="bg-white border border-gray-200 rounded-2xl p-6 shadow-lg flex flex-col gap-4">
-                  <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
-                    Next Visit
-                  </h3>
+                <div>
+                  <h3 className="font-semibold mb-1">Next Visit</h3>
+                  <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4">
+                    {/* Input: Next Visit In */}
+                    <div>
+                      <label className="text-sm font-medium text-gray-600 mb-1 block">
+                        Next Visit In
+                      </label>
+                      <InputField
+                        type="number"
+                        name="visitOffset"
+                        value={visitOffset}
+                        onChange={handleNumberChange}
+                        placeholder="Enter number"
+                        min={0}
+                        className="w-full text-sm"
+                      />
+                    </div>
 
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">
-                      Next Visit In
-                    </label>
-                    <InputField
-                      type="number"
-                      name="visitOffset"
-                      value={visitOffset}
-                      onChange={handleNumberChange}
-                      placeholder="Enter number"
-                      min={0}
-                      className="w-full"
-                    />
-                  </div>
+                    {/* Buttons */}
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => calculateNextVisit("days", visitOffset)}
+                        className="px-3 py-1.5 rounded-lg bg-blue-500 text-white text-sm hover:bg-blue-600 transition"
+                      >
+                        Days
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => calculateNextVisit("weeks", visitOffset)}
+                        className="px-3 py-1.5 rounded-lg bg-green-500 text-white text-sm hover:bg-green-600 transition"
+                      >
+                        Weeks
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          calculateNextVisit("months", visitOffset)
+                        }
+                        className="px-3 py-1.5 rounded-lg bg-purple-500 text-white text-sm hover:bg-purple-600 transition"
+                      >
+                        Months
+                      </button>
+                    </div>
 
-                  {/* Buttons */}
-                  <div className="flex gap-3">
-                    <button
-                      type="button"
-                      onClick={() => calculateNextVisit("days", visitOffset)}
-                      className="px-4 py-2 rounded-md bg-blue-500 text-white hover:bg-blue-600 transition"
-                    >
-                      Days
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => calculateNextVisit("weeks", visitOffset)}
-                      className="px-4 py-2 rounded-md bg-green-500 text-white hover:bg-green-600 transition"
-                    >
-                      Weeks
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => calculateNextVisit("months", visitOffset)}
-                      className="px-4 py-2 rounded-md bg-purple-500 text-white hover:bg-purple-600 transition"
-                    >
-                      Months
-                    </button>
-                  </div>
-
-                  {/* Read-Only Output */}
-                  <div>
-                    <label className="text-sm font-medium text-gray-700 mb-1 block">
-                      Final Next Visit Date
-                    </label>
-                    <InputField
-                      type="text"
-                      name="next_visit"
-                      value={form.next_visit || ""}
-                      readOnly
-                      placeholder="Next Visit Date"
-                      className={`w-full bg-gray-100 text-gray-800  ${form.next_visit?.includes("Sunday") ? "text-red-700" : ""}`}
-                    />
+                    {/* Read-Only Output */}
+                    <div>
+                      <label className="text-sm font-medium text-gray-600 mb-1 block">
+                        Final Next Visit Date
+                      </label>
+                      <InputField
+                        type="text"
+                        name="next_visit"
+                        value={form.next_visit || ""}
+                        readOnly
+                        placeholder="Next Visit Date"
+                        className={`w-full text-sm bg-gray-50 border border-gray-200 rounded-lg text-gray-800 ${
+                          form.next_visit?.includes("Sunday")
+                            ? "text-red-600 font-medium"
+                            : ""
+                        }`}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
             </>
           )}
           {/* Notes textarea */}
-          <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-8">
-            <h3 className="text-2xl font-bold text-blue-700 mb-4 border-b pb-2">
-              Notes
-            </h3>
-
-            <div className="flex flex-col">
+          <h3 className="font-semibold mb-1">Notes</h3>
+          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
               <label
                 htmlFor="notes"
-                className="mb-1 text-sm font-medium text-gray-700"
+                className="text-sm font-medium text-gray-600"
               >
                 Additional Notes
               </label>
@@ -1627,8 +1624,8 @@ const calculateNextVisit = (type, num) => {
                 value={form.notes || ""}
                 onChange={handleChange}
                 placeholder="e.g., Patient requested to review reports on next visit..."
-                className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none"
-                rows={4}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none placeholder:text-blue-500"
+                rows={3}
               />
             </div>
           </div>

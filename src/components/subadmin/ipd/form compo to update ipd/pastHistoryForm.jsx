@@ -109,73 +109,76 @@ const PastHistoryInput = ({
 
   return (
     <>
-      {/* Main Section Container */}
-      <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
         {/* Main Heading */}
-        <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-          {heading}
-        </h3>
+        <h3 className="font-semibold mb-1">{heading}</h3>
+      {/* Main Section Container */}
+      <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-200">
 
         {/* Input & Action Row */}
-        <div className="flex flex-wrap md:flex-nowrap gap-4 items-end mb-8">
-          {/* Datalist Input */}
-          <div className="relative w-full md:w-60">
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              History Name
-            </label>
-            <InputField
-              name="past_history_data"
-              placeholder="e.g. Cervical"
-              value={pastHistoryData}
-              onChange={(e) => setPastHistoryData(e.target.value)}
-              list="past-history-options"
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            />
-            <datalist id="past-history-options">
-              {complaintOptions?.map((item, idx) => (
-                <option key={item.id || idx} value={item.name}>
-                  {item.name}
-                </option>
-              ))}
-            </datalist>
-          </div>
+<div className="bg-white">
+  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+    {/* Datalist Input */}
+    <div className="relative w-full">
+      <label className="block text-xs font-medium text-gray-600 mb-1">
+        History Name
+      </label>
+      <InputField
+        name="past_history_data"
+        placeholder="e.g. Cervical"
+        value={pastHistoryData}
+        onChange={(e) => setPastHistoryData(e.target.value)}
+        list="past-history-options"
+        className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+      />
+      <datalist id="past-history-options">
+        {complaintOptions?.map((item, idx) => (
+          <option key={item.id || idx} value={item.name}>
+            {item.name}
+          </option>
+        ))}
+      </datalist>
+    </div>
 
-          {/* Duration Dropdown */}
-          {(mode === "ipd" || mode === "opd") && (
-            <div className="w-full md:w-48">
-              <InputField
-                label="Duration"
-                name="duration"
-                placeholder="e.g., 4 Day / 4 Week"
-                value={durationInput}
-                onChange={handleDurationChange}
-                list="duration-suggestions"
-                type="text"
-                className="rounded-xl text-gray-700 transition"
-              />
+    {/* Duration Input */}
+    {(mode === "ipd" || mode === "opd") && (
+      <div className="w-full">
+        <label className="block text-xs font-medium text-gray-600 mb-1">
+          Duration
+        </label>
+        <InputField
+          name="duration"
+          placeholder="e.g., 4 Day / 4 Week"
+          value={durationInput}
+          onChange={handleDurationChange}
+          list="duration-suggestions"
+          type="text"
+          className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+        />
 
-              <datalist id="duration-suggestions">
-                {["Day", "Week", "Month", "Year"].map((unit) => {
-                  const number = parseInt(durationInput);
-                  return !isNaN(number) ? (
-                    <option key={unit} value={`${number} ${unit}`} />
-                  ) : null;
-                })}
-              </datalist>
-            </div>
-          )}
+        <datalist id="duration-suggestions">
+          {["Day", "Week", "Month", "Year"].map((unit) => {
+            const number = parseInt(durationInput);
+            return !isNaN(number) ? (
+              <option key={unit} value={`${number} ${unit}`} />
+            ) : null;
+          })}
+        </datalist>
+      </div>
+    )}
 
-          {/* Add Button */}
-          <div>
-            <button
-              type="button"
-              onClick={handleAdd}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold transition"
-            >
-              Add
-            </button>
-          </div>
-        </div>
+    {/* Add Button */}
+    <div className="flex items-end">
+      <button
+        type="button"
+        onClick={handleAdd}
+        className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
+      >
+        Add
+      </button>
+    </div>
+  </div>
+</div>
+
 
         {error && (
           <p className="text-red-600 font-medium text-sm md:col-span-5">
@@ -220,8 +223,8 @@ const PastHistoryInput = ({
             ...(patchReqFormData.past_historys || []),
             ...(opdCurrentPastHistory || []),
           ]?.length > 0 && (
-            <div className="mb-8">
-              <h4 className="text-lg font-semibold text-green-700 mb-3">
+            <div className="mb-4">
+              <h4 className="text-sm font-semibold text-green-700 mb-3">
                 To Be Submitted
               </h4>
               <ul className="space-y-3">
@@ -238,7 +241,7 @@ const PastHistoryInput = ({
                       key={`new-${i}`}
                       className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition p-3 rounded-xl border border-green-200"
                     >
-                      <span className="text-sm">
+                      <span className="text-xs">
                         {matchedHistory?.name || `${item.past_history_data}`} (
                         {item.duration})
                       </span>
@@ -248,7 +251,7 @@ const PastHistoryInput = ({
                             ? removeToArray(i, "past_historys")
                             : removeCurrentPastHistoryOpd(i)
                         }
-                        className="text-red-500 cursor-pointer hover:text-red-600 transition"
+                        className="text-red-500 cursor-pointer hover:text-red-600 transition text-sm"
                         title="Remove this entry"
                       />
                     </li>
@@ -265,11 +268,11 @@ const PastHistoryInput = ({
             type="button"
             className="flex items-center justify-between w-full font-semibold text-gray-800 text-lg mb-3 focus:outline-none"
           >
-            <span>Previously Submitted</span>
+            <span className="text-sm">Previously Submitted</span>
             {showExisting ? (
-              <FiChevronUp className="text-xl transition-transform" />
+              <FiChevronUp className="text-lg transition-transform" />
             ) : (
-              <FiChevronDown className="text-xl transition-transform" />
+              <FiChevronDown className="text-lg transition-transform" />
             )}
           </button>
 

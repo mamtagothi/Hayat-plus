@@ -3,11 +3,17 @@ import { apiDelete, apiGet, apiPatch, apiPost } from "../../utils/apiUtils";
 import createEntitySlice from "../../utils/createEntitySlice";
 import { createGenericThunk } from "../../utils/thunkFactory";
 
-export const fetchDOpd = createGenericThunk('opd/fetchDOpd', async () => {
-  const data = await apiGet(API_ENDPOINTS.OPD);
-  console.log(data, "fetch opd res");
-  
-  return data.data || [];
+export const fetchDOpd = createGenericThunk('opd/fetchAllOpd', async () => {
+  let results = [];
+  let url = API_ENDPOINTS.OPD;
+
+  while (url) {
+    const res = await apiGet(url);
+    results = [...results, ...res.data];
+    url = res.next; // keep looping until no next page
+  }
+
+  return results; // now you have all 81
 });
 
 export const createOpd = createGenericThunk('opd/createOpd', async (data) => {

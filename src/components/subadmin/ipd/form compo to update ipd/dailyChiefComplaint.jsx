@@ -113,99 +113,102 @@ const ChiefComplaintsInput = ({
 
   return (
     <>
-      <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200 mt-6">
-        <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-          Chief Complaint
-        </h3>
+        <h3 className="font-semibold mb-1">Chief Complaint</h3>
+      <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-200">
 
         {/* Input Section */}
-        <div className="flex flex-wrap md:flex-nowrap gap-4 items-end mb-8">
-          {/* Staff */}
-          {mode === "ipd" && (
-            <div className="w-full md:w-48">
-              <label className="text-sm font-medium text-gray-700 mb-1 block">
-                Staff
-              </label>
-              <select
-                value={selectedStaff}
-                onChange={(e) => setSelectedStaff(e.target.value)}
-                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-              >
-                <option value="">Select Staff</option>
-                {allStaff?.map((staff) => (
-                  <option key={staff.id} value={staff.id}>
-                    {staff.staff_name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
+<div className="bg-white pt-4 pb-2 rounded-xl">
+  {/* Input Section */}
+  <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-4">
+    {/* Staff */}
+    {mode === "ipd" && (
+      <div>
+        <label className="block text-xs font-medium text-gray-600 mb-1">
+          Staff
+        </label>
+        <select
+          value={selectedStaff}
+          onChange={(e) => setSelectedStaff(e.target.value)}
+          className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+        >
+          <option value="">Select</option>
+          {allStaff?.map((staff) => (
+            <option key={staff.id} value={staff.id}>
+              {staff.staff_name}
+            </option>
+          ))}
+        </select>
+      </div>
+    )}
 
-          {/* Complaint */}
-          <div className="w-full md:w-48">
-            <label className="text-sm font-medium text-gray-700 mb-1 block">
-              Complaint
-            </label>
-            <InputField
-              value={selectedComplaint}
-              onChange={(e) => setSelectedComplaint(e.target.value)}
-              placeholder="Complaint"
-              list="complaint-options"
-              className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            />
-            <datalist id="complaint-options">
-              {allComplaints?.map((item) => (
-                <option key={item.id} value={item.name} />
-              ))}
-            </datalist>
-          </div>
+    {/* Complaint */}
+    <div>
+      <label className="block text-xs font-medium text-gray-600 mb-1">
+        Complaint
+      </label>
+      <InputField
+        value={selectedComplaint}
+        onChange={(e) => setSelectedComplaint(e.target.value)}
+        placeholder="Complaint"
+        list="complaint-options"
+        className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+      />
+      <datalist id="complaint-options">
+        {allComplaints?.map((item) => (
+          <option key={item.id} value={item.name} />
+        ))}
+      </datalist>
+    </div>
 
-          {/* Condition */}
-          {mode === "ipd" && (
-            <div className="w-full md:w-48">
-              <label className="text-sm font-medium text-gray-700 mb-1 block">
-                Condition
-              </label>
-              <InputField
-                value={condition}
-                onChange={(e) => setCondition(e.target.value)}
-                placeholder="Current condition"
-                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-              />
-            </div>
-          )}
+    {/* Condition */}
+    {mode === "ipd" && (
+      <div>
+        <label className="block text-xs font-medium text-gray-600 mb-1">
+          Condition
+        </label>
+        <InputField
+          value={condition}
+          onChange={(e) => setCondition(e.target.value)}
+          placeholder="Current condition"
+          className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+        />
+      </div>
+    )}
 
-          {/* Duration */}
-          {mode === "ipd" && (
-            <div className="w-full md:w-40">
-              <label className="text-sm font-medium text-gray-700 mb-1 block">
-                Duration
-              </label>
-              <select
-                value={duration}
-                onChange={(e) => setDuration(e.target.value)}
-                className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-              >
-                <option value="">Select</option>
-                <option value="1 day">1 Day</option>
-                <option value="2 days">2 Days</option>
-                <option value="3 days">3 Days</option>
-                <option value="4 days">4 Days</option>
-              </select>
-            </div>
-          )}
+    {/* Duration */}
+    {mode === "ipd" && (
+      <div>
+        <label className="block text-xs font-medium text-gray-600 mb-1">
+          Duration
+        </label>
+        <select
+          value={duration}
+          onChange={(e) => setDuration(e.target.value)}
+          className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+        >
+          <option value="">Select</option>
+          <option value="1 day">1 Day</option>
+          <option value="2 days">2 Days</option>
+          <option value="3 days">3 Days</option>
+          <option value="4 days">4 Days</option>
+        </select>
+      </div>
+    )}
 
-          {/* Add Button */}
-          <div>
-            <button
-              type="button"
-              onClick={handleAddComplaint}
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-xl font-semibold transition"
-            >
-              Add
-            </button>
-          </div>
-        </div>
+    {/* Add Button */}
+    <div className="flex items-end">
+      <button
+        type="button"
+        onClick={handleAddComplaint}
+        className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
+      >
+        Add Complaint
+      </button>
+    </div>
+  </div>
+</div>
+
+
 
         {error && (
           <p className="text-red-600 font-medium text-sm md:col-span-5">
@@ -243,16 +246,16 @@ const ChiefComplaintsInput = ({
         {/* To Be Submitted */}
         {mode === "ipd" &&
           patchReqFormData.daily_chief_complaints?.length > 0 && (
-            <div className="mb-8">
-              <h4 className="text-lg font-semibold text-green-700 mb-3">
+            <div className="mb-4">
+              <h4 className="text-sm font-semibold text-green-700 mb-3">
                 To Be Submitted
               </h4>
               {patchReqFormData.daily_chief_complaints.map((item, i) => (
                 <div
                   key={i}
-                  className="flex justify-between items-center bg-green-50 hover:bg-green-100 transition p-3 my-1 rounded-xl border border-green-200"
+                  className="flex justify-between items-center bg-green-50 hover:bg-green-100 transition p-2 my-1 rounded-xl border border-green-200"
                 >
-                  <span className="text-sm text-green-900">
+                  <span className="text-xs text-green-900">
                     {item.chief_complaints.map((c, j) => {
                       const matched = allComplaints.find(
                         (cc) => cc.id === c.complaints_data
@@ -267,7 +270,7 @@ const ChiefComplaintsInput = ({
                     })}
                   </span>
                   <FiTrash2
-                    className="text-red-500 cursor-pointer hover:text-red-600 transition"
+                    className="text-red-500 cursor-pointer hover:text-red-600 transition text-sm"
                     onClick={() => removeToArray(i, "daily_chief_complaints")}
                     title="Remove this entry"
                   />
@@ -281,7 +284,7 @@ const ChiefComplaintsInput = ({
           <button
             onClick={() => setShowExistingChief(!showExistingChief)}
             type="button"
-            className="flex items-center justify-between w-full font-semibold text-gray-800 text-lg mb-3 focus:outline-none"
+            className="flex items-center justify-between w-full font-semibold text-gray-800 text-sm mb-3 focus:outline-none"
           >
             <span>Previously Submitted</span>
             {showExistingChief ? (
