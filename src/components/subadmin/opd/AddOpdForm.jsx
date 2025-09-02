@@ -32,7 +32,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
   //! logic for the cheif complaints
   //? ---------------------------------------------------------------------------------------------------------------------------------------------
-
+      
   const [complaintDurationInput, setComplaintDurationInput] = useState("");
 
   const handleComplaintDurationChange = (e) => {
@@ -741,7 +741,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               <select
                 id="gender"
                 name="gender"
-                className="input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="bg-white input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 value={form.gender}
                 disabled={isReadOnly}
                 onChange={handleChange}
@@ -783,7 +783,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           {/* Service Selection */}
 
           <h3 className="font-semibold mb-1">Service Selection</h3>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4">
+          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4 shadow-lg">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
               {/* Label + Select */}
               <div className="flex flex-col gap-1">
@@ -867,7 +867,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           {/* Total Amount Display */}
           {/* Section Heading */}
           <h3 className="font-medium mb-1">Billing Summary</h3>
-          <div className="bg-white p-3 rounded-md">
+          <div className="bg-white p-3 rounded-md  shadow-lg">
             {/* Total Amount */}
             <div className="mb-4">
               <label className="text-xs text-gray-500 mb-0.5 block">
@@ -942,7 +942,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               {/* Chief Complaints */}
               {/* Section Heading */}
               <h3 className="text-base font-medium mb-1">Chief Complaints</h3>
-              <div className="bg-white p-3 rounded-md">
+              <div className="bg-white p-3 rounded-md shadow-lg">
                 {/* Input Row */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-4">
                   {/* Complaint Input */}
@@ -1074,7 +1074,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               {/* Vitals */}
               {/* Section Heading */}
               <h3 className="font-semibold mb-1">Vitals</h3>
-              <div className="bg-white p-3 rounded-md">
+              <div className="bg-white p-3 rounded-lg shadow-lg">
                 {/* Basic Vital Inputs */}
                 <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
                   {["BP", "PR", "SPO", "Weight"].map((vital) => (
@@ -1166,7 +1166,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
               {/* Examination */}
               <h3 className="m-0 font-semibold mb-1">Examination</h3>
-              <div className="bg-white p-3 rounded-md">
+              <div className="bg-white p-3 rounded-lg shadow-lg">
                 {/* Section Heading */}
 
                 {/* Inputs Grid */}
@@ -1468,7 +1468,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
               {/* Advise textarea */}
               <h3 className="font-semibold mb-1">Advise</h3>
-              <div className="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+              <div className="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
                 {/* Header */}
 
                 {/* Textarea */}
@@ -1496,7 +1496,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 {/* Dietary Advice Section */}
                 <div>
                   <h3 className="font-semibold mb-1">Dietary Advice</h3>
-                  <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4">
+                  <div className="bg-white border border-gray-200 shadow-lg rounded-xl p-4 flex flex-col gap-4">
                     {/* Input + Add Button */}
                     <div className="flex flex-wrap items-center gap-2">
                       <InputField
@@ -1541,7 +1541,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 {/* Next Visit Section */}
                 <div>
                   <h3 className="font-semibold mb-1">Next Visit</h3>
-                  <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4">
+                  <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4 shadow-lg">
                     {/* Input: Next Visit In */}
                     <div>
                       <label className="text-sm font-medium text-gray-600 mb-1 block">
@@ -1610,7 +1610,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           )}
           {/* Notes textarea */}
           <h3 className="font-semibold mb-1">Notes</h3>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-3">
+          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-3 shadow-lg">
             <div className="flex flex-col gap-1">
               <label
                 htmlFor="notes"

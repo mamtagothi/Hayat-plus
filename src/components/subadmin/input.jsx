@@ -32,7 +32,7 @@ const InputField = ({
         maxLength={maxLength}
         required={required}
         pattern={pattern}
-        className={`input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 ${className} placeholder:text-blue-500`}
+        className={`bg-white input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 ${className} placeholder:text-blue-500`}
         {...props}
       />
     </div>

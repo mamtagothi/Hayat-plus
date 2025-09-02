@@ -416,13 +416,13 @@ export default function SuperAdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-gray-100 flex">
+    <div className="h-screen overflow-hidden bg-gray-100 flex">
       <Sidebar
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         handleLogout={handleLogout}
       />
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 overflow-hidden">
         <Header
           title={activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
         />
@@ -431,7 +431,7 @@ export default function SuperAdminDashboard() {
         ) : (
           <>
             {activeTab === "dashboard" && (
-              <main>
+              <main className="p-6 overflow-hidden">
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
                   {stats.map((stat, i) => (
                     <StatCard key={i} stat={stat} />

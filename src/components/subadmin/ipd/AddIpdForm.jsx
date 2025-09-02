@@ -84,7 +84,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
   return (
     <>
       {showBedForm && <AddBedModal onClose={onClose} />}
-      <div className="bg-white min-h-screen p-6 shadow-lg border border-gray-200">
+      <div className="bg-gray-100 min-h-screen p-6 shadow-lg border border-gray-200">
         {/* Back Button */}
         <div className="flex items-center gap-4 mb-6">
           {/* Back Button */}

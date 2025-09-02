@@ -88,7 +88,7 @@ const AddFcForm = ({
   };
 
   return (
-    <div className="bg-white min-h-screen p-6 shadow-lg border border-gray-200">
+    <div className="bg-gray-100 min-h-screen p-6 shadow-lg border border-gray-200">
       {/* Back Button */}
       <button
         type="button"
@@ -97,9 +97,9 @@ const AddFcForm = ({
       >
         <IoMdArrowRoundBack className="text-2xl" />
       </button>
-      <div className="max-w-4xl mx-auto">
+      <div className="max-w-8xl mx-auto">
         {/* Heading */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center mb-6 mt-4">
           <h2 className="text-2xl font-bold text-blue-700">
             Patient Information
           </h2>
@@ -107,25 +107,27 @@ const AddFcForm = ({
 
         {/* Form Fields */}
         <form className="space-y-6" onSubmit={handleSubmitForm}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4 text-sm">
             <InputField
               label="Referrer"
               name="referrer"
               value={initialValue.referrer}
               onChange={handleForm}
-              placeholder="doctor/Hospital"
+              placeholder="Doctor/Hospital"
               required
               readOnly={readOnly}
+              className="rounded-lg text-sm"
             />
 
             <InputField
-              label="Patient Name"
+              label="Patient"
               name="patient_name"
               value={initialValue.patient_name}
               onChange={handleForm}
-              placeholder="Patient Name"
+              placeholder="Name"
               required
               readOnly={readOnly}
+              className="rounded-lg text-sm"
             />
 
             <InputField
@@ -136,6 +138,7 @@ const AddFcForm = ({
               onChange={handleForm}
               required
               readOnly={readOnly}
+              className="rounded-lg text-sm"
             />
 
             <InputField
@@ -148,11 +151,12 @@ const AddFcForm = ({
               placeholder="Age"
               required
               readOnly={readOnly}
+              className="rounded-lg text-sm"
             />
 
-            {/* Gender dropdown with icon */}
+            {/* Gender dropdown */}
             <div>
-              <label className="block text-gray-600 mb-1 font-medium">
+              <label className="block text-gray-600 mb-1 text-sm font-medium">
                 Gender
               </label>
               <div className="relative">
@@ -160,15 +164,15 @@ const AddFcForm = ({
                   name="gender"
                   value={initialValue.gender}
                   onChange={handleForm}
-                  className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 text-blue-500 appearance-none"
+                  className="w-full border border-gray-300 bg-white rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-sky-500 text-sm text-blue-500 appearance-none"
                   required
                   disabled={readOnly}
                 >
-                  <option value="">Select Gender</option>
+                  <option value="">Select</option>
                   <option value="Male">Male</option>
                   <option value="Female">Female</option>
                 </select>
-                <FaChevronDown className="absolute right-3 top-3 text-gray-400 pointer-events-none" />
+                <FaChevronDown className="absolute right-3 top-2.5 text-gray-400 pointer-events-none text-xs" />
               </div>
             </div>
 
@@ -180,6 +184,7 @@ const AddFcForm = ({
               placeholder="Address"
               required
               readOnly={readOnly}
+              className="rounded-lg text-sm"
             />
 
             <InputField
@@ -190,10 +195,12 @@ const AddFcForm = ({
               maxLength={10}
               value={initialValue.mobile_no || ""}
               onChange={handleForm}
-              placeholder="Enter mobile number"
+              placeholder="Mobile"
               readOnly={readOnly}
+              className="rounded-lg text-sm"
             />
           </div>
+
           <ChiefComplaintsInput
             mode="fc"
             onAddComplaintToFc={(id) =>
@@ -233,10 +240,8 @@ const AddFcForm = ({
             PastHistory={hoPastHistory}
           />
           <PatientConditionForm />
-          <div className="mt-6 bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
-            <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-              Opinion
-            </h3>
+          <h3 className="font-semibold mb-1">Opinion</h3>
+          <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-200">
             <textarea
               name="Opinion"
               value={useSelector((state) => state.fc.fcForm.Opinion)}

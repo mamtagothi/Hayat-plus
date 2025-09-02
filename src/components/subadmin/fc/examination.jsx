@@ -28,62 +28,59 @@ const PatientConditionForm = () => {
   };
 
   return (
-        <div className="bg-white p-6 rounded-2xl shadow-lg border border-gray-200">
+    <>
+    
       {/* Heading */}
-      <h3 className="text-2xl font-bold text-blue-700 mb-6 border-b pb-2">
-        Examination and Investigation
-      </h3>
+      <h3 className="font-semibold mb-1">Examination and Investigation</h3>
+        <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-200">
 
       {/* Input Fields */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
-        <InputField
-          label="Blood Pressure"
-          name="blood_pressure"
-          value={patientCondition.blood_pressure}
-          onChange={(e) => handleInputChange("blood_pressure", e.target.value)}
-          placeholder="BL..."
-          className="rounded-xl"
-        />
-        <InputField
-          label="Pulse"
-          name="pulse"
-          value={patientCondition.pulse}
-          onChange={(e) => handleInputChange("pulse", e.target.value)}
-          placeholder="Pu..."
-          className="rounded-xl"
-        />
-        <InputField
-          label="Blood Sugar"
-          name="blood_sugar"
-          value={patientCondition.blood_sugar}
-          onChange={(e) =>
-            handleInputChange("blood_sugar", e.target.value)
-          }
-          placeholder="Su..."
-          className="rounded-xl"
-        />
-        <InputField
-          label="ECG"
-          name="ECG"
-          value={patientCondition.ECG}
-          onChange={(e) => handleInputChange("ECG", e.target.value)}
-          placeholder="ECG"
-          className="rounded-xl"
-        />
-        <InputField
-          label="Temp."
-          name="temperature"
-          value={patientCondition.temperature}
-          onChange={(e) =>
-            handleInputChange("temperature", e.target.value)
-          }
-          placeholder="AFEBRILE"
-          className="rounded-xl"
-        />
-      </div>
+<div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+  <InputField
+    label="BP"
+    name="blood_pressure"
+    value={patientCondition.blood_pressure}
+    onChange={(e) => handleInputChange("blood_pressure", e.target.value)}
+    placeholder="BL..."
+    className="rounded-lg px-3 py-1.5 text-sm"
+  />
+  <InputField
+    label="Pulse"
+    name="pulse"
+    value={patientCondition.pulse}
+    onChange={(e) => handleInputChange("pulse", e.target.value)}
+    placeholder="Pu..."
+    className="rounded-lg px-3 py-1.5 text-sm"
+  />
+  <InputField
+    label="Sugar"
+    name="blood_sugar"
+    value={patientCondition.blood_sugar}
+    onChange={(e) => handleInputChange("blood_sugar", e.target.value)}
+    placeholder="Sugar"
+    className="rounded-lg px-3 py-1.5 text-sm"
+  />
+  <InputField
+    label="ECG"
+    name="ECG"
+    value={patientCondition.ECG}
+    onChange={(e) => handleInputChange("ECG", e.target.value)}
+    placeholder="ECG"
+    className="rounded-lg px-3 py-1.5 text-sm"
+  />
+  <InputField
+    label="Temp."
+    name="temperature"
+    value={patientCondition.temperature}
+    onChange={(e) => handleInputChange("temperature", e.target.value)}
+    placeholder="AFEBRILE"
+    className="rounded-lg px-3 py-1.5 text-sm"
+  />
+</div>
+
 
       {/* Checkbox Section */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+      <div className="grid grid-cols-2 sm:grid-cols-6 gap-4">
         {[
           "poller",
           "cyanosis",
@@ -114,6 +111,7 @@ const PatientConditionForm = () => {
         ))}
       </div>
     </div>
+    </>
 
   );
 };

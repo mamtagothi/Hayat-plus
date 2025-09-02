@@ -17,7 +17,8 @@ function useDoctorVM () {
     const allDoctor = useSelector(selectAllDoctor);
 
     return {
-        allDoctor
+        allDoctor,
+        isLoading: status === "loading"
     };
 }
 
