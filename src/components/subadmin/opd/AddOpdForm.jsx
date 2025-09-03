@@ -10,6 +10,7 @@ import useDiagnosisVM from "../../../viewmodels/sub admin/useDiagnosisVM.js";
 import { addDays, addMonths, addWeeks, format } from "date-fns";
 import PastHistoryInput from "../ipd/form compo to update ipd/pastHistoryForm.jsx";
 import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
+import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 
 const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const {
@@ -29,10 +30,12 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const { allMedicine, createNewMedicine } = useMedicineVM();
   const { allComplaints, createNewComplaint } = useComplaintVM();
   const { allHistory } = useHistoryVM();
+  
+    const [open, setOpen] = useState(false);
 
   //! logic for the cheif complaints
   //? ---------------------------------------------------------------------------------------------------------------------------------------------
-      
+
   const [complaintDurationInput, setComplaintDurationInput] = useState("");
 
   const handleComplaintDurationChange = (e) => {
@@ -272,7 +275,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
       setVitals(patient?.vitals || {});
 
-      setExamination(patient?.examination || {});
+      // setExamination(patient?.examination || {});
 
       if (patient?.given_medicine?.length) {
         const flattened = patient?.given_medicine.map((item) => ({
@@ -329,7 +332,13 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     setSelectedMedicine((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const [examination, setExamination] = useState({});
+  const [examination, setExamination] = useState({
+    opinion: "",
+    CNS: "CONSCIOUS",
+    PA: "SOFT NON T",
+    CVS: "S1 S2+",
+    RS: "BL CLEAR",
+  });
 
   const handleExaminationChange = (e) => {
     const { name, value } = e.target;
@@ -460,6 +469,8 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         },
       ]);
 
+      console.log(selected, "<selected>");
+
       setSelectedMedicine((prev) => [
         ...prev,
         {
@@ -468,6 +479,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           quantity: form.medicineQty,
           doses: form.medicineDose,
           intake: form.mealTime,
+          type: selected.medicine_type
         },
       ]);
 
@@ -674,7 +686,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
 
   return (
     <div className="p-4 sm:p-6 md:p-8 bg-gray-100 min-h-screen">
-      <div className="flex items-center gap-4 mb-6">
+      <div className="flex items-center gap-4 mb-6 sticky top-0 bg-gray-100 z-10 py-4">
         {/* Back Button */}
         <button
           type="button"
@@ -686,14 +698,26 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
         </button>
 
         {/* Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-gray-800">
-          Add OPD
-        </h2>
+        <h2 className="text-xl md:text-2xl font-bold text-gray-800">Add OPD</h2>
       </div>
 
       <div className="max-w-6xl mx-auto">
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Patient Info */}
+    <div className="bg-white rounded-lg shadow border border-gray-200">
+      {/* Dropdown Header */}
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        className="w-full flex justify-between items-center px-4 py-2 text-left font-medium text-gray-700 hover:bg-gray-100 rounded-t-lg transition"
+      >
+        <span>Patient Information</span>
+        {open ? <FaAngleUp size={18} /> : <FaAngleDown size={18} />}
+      </button>
+
+      {/* Dropdown Content */}
+      {open && (
+        <div className="p-4 border-t border-gray-200">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
             {[
               {
@@ -712,7 +736,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 name: "patient_name",
                 placeholder: "Patient Name",
                 type: "text",
-                label: "Paitent Name",
+                label: "Patient Name",
               },
               {
                 name: "age",
@@ -733,7 +757,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               />
             ))}
 
-            {/* Select remains as is since it's not an input */}
+            {/* Gender */}
             <div className="flex flex-col">
               <label htmlFor="gender" className="mb-1 text-sm font-semibold">
                 Gender
@@ -752,6 +776,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               </select>
             </div>
 
+            {/* Mobile */}
             <InputField
               name="mobile"
               placeholder="Mobile No"
@@ -768,6 +793,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               }}
             />
 
+            {/* Address */}
             <div className="md:col-span-2">
               <InputField
                 name="address"
@@ -779,6 +805,9 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               />
             </div>
           </div>
+        </div>
+      )}
+    </div>
 
           {/* Service Selection */}
 
@@ -1173,18 +1202,15 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
                   {["RS", "CVS", "PA", "CNS", "opinion"].map((exam) => (
                     <div key={exam} className="flex flex-col">
-                      <label className="text-xs text-gray-500 mb-0.5">
-                        {exam === "opinion" ? "Others" : exam}
-                      </label>
-
                       {/* Compact Input */}
                       <InputField
                         name={exam}
-                        value={examination[exam] || ""}
+                        value={examination[exam]}
                         onChange={handleExaminationChange}
                         placeholder={exam === "opinion" ? "Others" : exam}
                         className="w-full border border-gray-300 rounded-md bg-white 
           px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-400"
+                        label={exam === "opinion" ? "Others" : exam}
                       />
                     </div>
                   ))}

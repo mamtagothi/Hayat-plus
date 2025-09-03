@@ -10,7 +10,8 @@ import { format, addDays, subDays, isSameDay } from "date-fns";
 import { FaMoneyBillWave } from "react-icons/fa";
 
 const Opd = () => {
-  const { patients, error, isLoading, isError, totalCollection } = useOpdViewModel();
+  const { patients, error, isLoading, isError, totalCollection } =
+    useOpdViewModel();
   const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
 
@@ -91,14 +92,15 @@ const Opd = () => {
     <div className="p-4">
       <div className="max-w-7xl mx-auto space-y-4">
         {/* Header Controls */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          {/* Total Collection Icon & Value */}
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+          {/* Total Collection */}
           <div className="flex items-center gap-2 bg-green-100 px-4 py-2 rounded-lg border border-green-300 shadow-sm">
             <FaMoneyBillWave className="text-green-700 text-2xl" />
             <span className="text-green-800 font-semibold">
               ₹ {totalCollection.toFixed(2)}
             </span>
           </div>
+
           {/* Search Bar */}
           <div className="relative w-full sm:w-80">
             <AiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg" />
@@ -106,41 +108,46 @@ const Opd = () => {
               type="text"
               placeholder="Search by Name, ID, or Address"
               onChange={(e) => handleSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
+              className="w-full pl-10 pr-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
             />
           </div>
 
-          {/* Date Filters */}
-          <div className="flex flex-wrap items-center gap-3 p-3 bg-white border border-gray-200 rounded-lg shadow-sm">
-            <button
-              onClick={handlePrevDate}
-              className="bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
-            >
-              Previous
-            </button>
-            <input
-              type="date"
-              value={format(currentDate, "yyyy-MM-dd")}
-              onChange={(e) => setCurrentDate(new Date(e.target.value))}
-              className="px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
-            />
-            <button
-              onClick={handleNextDate}
-              className="bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
-            >
-              Next
-            </button>
-            <span className="text-gray-700 text-sm font-medium">
+          {/* Date Filter + Total */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handlePrevDate}
+                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+              >
+                Previous
+              </button>
+
+              <input
+                type="date"
+                value={format(currentDate, "yyyy-MM-dd")}
+                onChange={(e) => setCurrentDate(new Date(e.target.value))}
+                className="px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+              />
+
+              <button
+                onClick={handleNextDate}
+                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+              >
+                Next
+              </button>
+            </div>
+
+            <div className="text-gray-700 text-sm sm:text-base font-medium">
               Total:{" "}
               <span className="text-blue-600 font-semibold">
                 {patients?.length}
               </span>
-            </span>
+            </div>
           </div>
 
           {/* Add Button */}
           <button
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow w-full sm:w-auto"
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
             onClick={() => handleViewChange("add")}
           >
             + Add Data

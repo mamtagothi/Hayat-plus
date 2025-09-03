@@ -69,8 +69,8 @@ const PastHistoryInput = ({
       }
       onAddPastHistoryToFc(selected.id);
     } else if (mode === "opd") {
-      if (!duration || !pastHistoryData) {
-        setError("Please fill all the fields correctly before adding.");
+      if (!pastHistoryData) {
+        setError("Please fill History Name field correctly before adding.");
 
         setTimeout(() => {
           setError("");
@@ -243,7 +243,7 @@ const PastHistoryInput = ({
                     >
                       <span className="text-xs">
                         {matchedHistory?.name || `${item.past_history_data}`} (
-                        {item.duration})
+                        {item.duration === "" ? "No Duration" : item.duration})
                       </span>
                       <FiTrash2
                         onClick={() =>
