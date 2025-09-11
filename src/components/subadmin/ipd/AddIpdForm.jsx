@@ -16,7 +16,7 @@ import GivenMedicine from "./form compo to update ipd/givenMedicine.jsx";
 import Payments from "./form compo to update ipd/payment.jsx";
 import DischargeNote from "./form compo to update ipd/dischargeNotes.jsx";
 import { useDispatch, useSelector } from "react-redux";
-import { resetPatchReqFormData } from "../../../models/sub admin/ipdSlice.js";
+import { resetPatchReqFormData } from "../../../models/sub admin/ipd slice/ipdSlice.js";
 import useDoctorVM from "../../../viewmodels/sub admin/useDoctorVM.js";
 import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 
@@ -86,7 +86,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
       {showBedForm && <AddBedModal onClose={onClose} />}
       <div className="bg-gray-100 min-h-screen p-6 shadow-lg border border-gray-200">
         {/* Back Button */}
-        <div className="flex items-center gap-4 mb-6">
+        <div className="flex items-center gap-4 sticky top-0 bg-gray-100 z-10 py-4">
           {/* Back Button */}
           <button
             type="button"
@@ -97,228 +97,181 @@ function AddIpdForm({ onBack, readOnly, heading }) {
           </button>
 
           {/* Title */}
-          <h2 className="text-xl md:text-2xl font-bold text-blue-700">
-            {heading}
-          </h2>
+          <h2 className="text-xl md:text-2xl font-bold">{heading}</h2>
         </div>
 
         {/* Heading */}
         <div className="max-w-8xl mx-auto">
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* SR/Date */}
-            {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {inputFieldsForSr_noDate.map((field) => (
-                <InputField
-                  key={field.name}
-                  required={true}
-                  label={field.label}
-                  name={field.name}
-                  type={field.type}
-                  value={formData[field.name]}
-                  onChange={handleChange}
-                  placeholder={field.placeholder}
-                  readOnly={readOnly}
-                />
-              ))}
-            </div> */}
+            <div className="bg-white p-4 rounded-xl shadow border border-gray-200">
+              {/* Serial No & Date */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                {inputFieldsForSr_noDate.map((field) => (
+                  <InputField
+                    key={field.name}
+                    required={true}
+                    label={field.label}
+                    name={field.name}
+                    type={field.type}
+                    value={formData[field.name]}
+                    onChange={handleChange}
+                    placeholder={field.placeholder}
+                    readOnly={readOnly}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                  />
+                ))}
+              </div>
 
-            {/* Bed */}
-            {/* <div>
-              <label className="block text-gray-600 mb-1">Bed</label>
-              <div className="flex items-center gap-2">
+              {/* Bed */}
+              <div>
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  Bed
+                </label>
+                <div className="flex items-center gap-2">
+                  <select
+                    name="bed_data"
+                    value={formData.bed_data}
+                    required={true}
+                    onChange={handleChange}
+                    disabled={readOnly}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                  >
+                    <option value="">Select a bed</option>
+                    {(readOnly ? allBeds : vacantBeds).map((bed) => (
+                      <option key={bed.id} value={bed.id}>
+                        {bed.name} {bed.bed_number}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowBedForm(true)}
+                    className="bg-green-500 hover:bg-green-600 text-white p-2 rounded-lg transition"
+                  >
+                    <FiPlus size={16} />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => removeBed(formData.bed_data)}
+                    className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-lg transition"
+                  >
+                    <FiTrash2 size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Refer By/Refer Date */}
+              {!readOnly && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                  {inputFieldsForReferByReferDate.map((field) => (
+                    <InputField
+                      key={field.name}
+                      label={field.label}
+                      required={true}
+                      name={field.name}
+                      type={field.type}
+                      value={formData[field.name]}
+                      onChange={handleChange}
+                      placeholder={field.placeholder}
+                      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Doctor */}
+              <div className="mt-3">
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  Doctor
+                </label>
                 <select
-                  name="bed_data"
-                  value={formData.bed_data}
+                  name="doctor_data"
                   required={true}
+                  value={formData.doctor_data}
                   onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-xl px-4 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500"
                   disabled={readOnly}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
                 >
-                  <option value="">Select a bed</option>
-                  {(readOnly ? allBeds : vacantBeds).map((bed) => (
-                    <option key={bed.id} value={bed.id}>
-                      {bed.name} {bed.bed_number}
+                  <option value="">Select a doctor</option>
+                  {allDoctor.map((doc) => (
+                    <option key={doc.id} value={doc.id}>
+                      {doc.doctor_name}
                     </option>
                   ))}
                 </select>
-                <button
-                  type="button"
-                  className="bg-green-500 hover:bg-green-600 text-white p-2 rounded"
-                  onClick={() => setShowBedForm(true)}
-                >
-                  <FiPlus />
-                </button>
-                <button
-                  type="button"
-                  className="bg-red-500 hover:bg-red-600 text-white p-2 rounded"
-                  onClick={() => removeBed(formData.bed_data)}
-                >
-                  <FiTrash2 />
-                </button>
               </div>
-            </div> */}
 
-<div className="bg-white p-4 rounded-xl shadow border border-gray-200">
-  {/* Serial No & Date */}
-  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-    {inputFieldsForSr_noDate.map((field) => (
-      <InputField
-        key={field.name}
-        required={true}
-        label={field.label}
-        name={field.name}
-        type={field.type}
-        value={formData[field.name]}
-        onChange={handleChange}
-        placeholder={field.placeholder}
-        readOnly={readOnly}
-        className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-      />
-    ))}
-  </div>
+              {/* Name, Age, Date/Time, Gender, Mobile, Address */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
+                {inputFieldsForNameAgeDataTime.map((field) => (
+                  <InputField
+                    key={field.name}
+                    required={true}
+                    label={field.label}
+                    name={field.name}
+                    type={field.type}
+                    value={formData[field.name]}
+                    onChange={handleChange}
+                    placeholder={field.placeholder}
+                    readOnly={readOnly}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                  />
+                ))}
 
-  {/* Bed */}
-  <div>
-    <label className="block text-xs font-medium text-gray-600 mb-1">Bed</label>
-    <div className="flex items-center gap-2">
-      <select
-        name="bed_data"
-        value={formData.bed_data}
-        required={true}
-        onChange={handleChange}
-        disabled={readOnly}
-        className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-      >
-        <option value="">Select a bed</option>
-        {(readOnly ? allBeds : vacantBeds).map((bed) => (
-          <option key={bed.id} value={bed.id}>
-            {bed.name} {bed.bed_number}
-          </option>
-        ))}
-      </select>
+                {/* Gender */}
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    Gender
+                  </label>
+                  <select
+                    name="gender"
+                    required={true}
+                    value={formData.gender}
+                    onChange={handleChange}
+                    disabled={readOnly}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                  >
+                    <option value="">Select gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                </div>
 
-      <button
-        type="button"
-        onClick={() => setShowBedForm(true)}
-        className="bg-green-500 hover:bg-green-600 text-white p-2 rounded-lg transition"
-      >
-        <FiPlus size={16} />
-      </button>
+                {/* Mobile */}
+                <InputField
+                  label="Mobile No."
+                  name="mobile"
+                  type="tel"
+                  required={true}
+                  maxLength={10}
+                  value={formData.mobile}
+                  onChange={handleChange}
+                  placeholder="Enter mobile number"
+                  readOnly={readOnly}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                />
 
-      <button
-        type="button"
-        onClick={() => removeBed(formData.bed_data)}
-        className="bg-red-500 hover:bg-red-600 text-white p-2 rounded-lg transition"
-      >
-        <FiTrash2 size={16} />
-      </button>
-    </div>
-  </div>
-
-  {/* Refer By/Refer Date */}
-  {!readOnly && (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
-      {inputFieldsForReferByReferDate.map((field) => (
-        <InputField
-          key={field.name}
-          label={field.label}
-          required={true}
-          name={field.name}
-          type={field.type}
-          value={formData[field.name]}
-          onChange={handleChange}
-          placeholder={field.placeholder}
-          className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-        />
-      ))}
-    </div>
-  )}
-
-  {/* Doctor */}
-  <div className="mt-3">
-    <label className="block text-xs font-medium text-gray-600 mb-1">Doctor</label>
-    <select
-      name="doctor_data"
-      required={true}
-      value={formData.doctor_data}
-      onChange={handleChange}
-      disabled={readOnly}
-      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-    >
-      <option value="">Select a doctor</option>
-      {allDoctor.map((doc) => (
-        <option key={doc.id} value={doc.id}>
-          {doc.doctor_name}
-        </option>
-      ))}
-    </select>
-  </div>
-
-  {/* Name, Age, Date/Time, Gender, Mobile, Address */}
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mt-3">
-    {inputFieldsForNameAgeDataTime.map((field) => (
-      <InputField
-        key={field.name}
-        required={true}
-        label={field.label}
-        name={field.name}
-        type={field.type}
-        value={formData[field.name]}
-        onChange={handleChange}
-        placeholder={field.placeholder}
-        readOnly={readOnly}
-        className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-      />
-    ))}
-
-    {/* Gender */}
-    <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">Gender</label>
-      <select
-        name="gender"
-        required={true}
-        value={formData.gender}
-        onChange={handleChange}
-        disabled={readOnly}
-        className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-      >
-        <option value="">Select gender</option>
-        <option value="Male">Male</option>
-        <option value="Female">Female</option>
-      </select>
-    </div>
-
-    {/* Mobile */}
-    <InputField
-      label="Mobile No."
-      name="mobile"
-      type="tel"
-      required={true}
-      maxLength={10}
-      value={formData.mobile}
-      onChange={handleChange}
-      placeholder="Enter mobile number"
-      readOnly={readOnly}
-      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-    />
-
-    {/* Address */}
-    <div className="md:col-span-3">
-      <label className="block text-xs font-medium text-gray-600 mb-1">Address</label>
-      <textarea
-        name="address"
-        value={formData.address}
-        required={true}
-        onChange={handleChange}
-        rows="3"
-        placeholder="Enter patient's address"
-        disabled={readOnly}
-        className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
-      />
-    </div>
-  </div>
-</div>
+                {/* Address */}
+                <div className="md:col-span-3">
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    Address
+                  </label>
+                  <textarea
+                    name="address"
+                    value={formData.address}
+                    required={true}
+                    onChange={handleChange}
+                    rows="3"
+                    placeholder="Enter patient's address"
+                    disabled={readOnly}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
+                  />
+                </div>
+              </div>
+            </div>
 
             {readOnly && (
               <>

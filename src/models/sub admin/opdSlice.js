@@ -13,7 +13,7 @@ export const fetchDOpd = createGenericThunk('opd/fetchAllOpd', async () => {
     url = res.next; // keep looping until no next page
   }
 
-  return results; // now you have all 81
+  return results;
 });
 
 export const createOpd = createGenericThunk('opd/createOpd', async (data) => {
@@ -59,11 +59,8 @@ export const {
 
 // Export selectors
 export const selectAllOpd = state => state.opd.items;
-// export const selectDoctorById = (state, doctorId) => 
-//   state.doctors.items.find(doctor => doctor.id === doctorId);
 export const selectOpdStatus = state => state.opd.status;
 export const selectOpdError = state => state.opd.error;
-// export const selectCurrentDoctor = state => state.doctors.currentItem;
 
 
 export default opdSlice.reducer;

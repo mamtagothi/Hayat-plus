@@ -2,7 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "./models/authSlice";
 import doctorsReducer from "./models/doctorsSlice"
 import opdReducer from "./models/sub admin/opdSlice";
-import ipdReducer from "./models/sub admin/ipdSlice";
+import ipdReducer from "./models/sub admin/ipd slice/ipdSlice.js";
 import bedReducer from "./models/sub admin/bedSlice";
 import historyReducer from "./models/sub admin/pastHistorySlice";
 import StaffReducer from "./models/sub admin/staffSlice";

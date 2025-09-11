@@ -5,6 +5,7 @@ import {
   FiRepeat,
   FiClipboard,
   FiEye,
+  FiMoreVertical,
 } from "react-icons/fi";
 import Loader from "../../components/Loader.jsx";
 import useIpdVM from "../../viewmodels/sub admin/useIpdVM.js";
@@ -18,6 +19,14 @@ import { addDays, format, isSameDay, subDays } from "date-fns";
 import { AiFillPrinter, AiOutlineSearch } from "react-icons/ai";
 import ViewDetails from "../../components/subadmin/ipd/view patient details/viewDetails.jsx";
 import PrintReceipt from "../../components/subadmin/opd/PrintReceipt.jsx";
+import {
+  FaChartLine,
+  FaFileInvoice,
+  FaMoneyBillWave,
+  FaNotesMedical,
+  FaSyringe,
+} from "react-icons/fa";
+import Payment from "../../components/subadmin/ipd/payment/paymentInfo.jsx";
 
 const Ipd = () => {
   const {
@@ -28,6 +37,7 @@ const Ipd = () => {
     clearFormData,
     updateIpdData,
     demoPatientData,
+    setCurrentPatient
   } = useIpdVM();
   const { updateBedStatus } = useBedVM();
   const [activeView, setActiveView] = useState("list");
@@ -45,11 +55,13 @@ const Ipd = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
+    console.log('filteration working');
+    
     const filtered = patients.filter((p) =>
       isSameDay(new Date(p.date), currentDate)
     );
     setFilteredPatients(filtered); // initial table display
-  }, [currentDate]);
+  }, [currentDate, loading]);
 
   const handlePrevDate = () => setCurrentDate((prev) => subDays(prev, 1));
   const handleNextDate = () => setCurrentDate((prev) => addDays(prev, 1));
@@ -72,6 +84,133 @@ const Ipd = () => {
     setSearchQuery(query);
   };
 
+  const buttons = [
+    {
+      label: "View",
+      icon: <FiEye className="text-sm" />,
+      color: "bg-blue-500 hover:bg-blue-600",
+      onClick: (patient) => {
+        setActiveView("view");
+        setSelectedPatient(patient);
+      },
+      title: "View",
+      primary: true,
+    },
+    {
+      label: "Update",
+      icon: <FiEdit className="text-sm" />,
+      color: "bg-indigo-600 hover:bg-indigo-700",
+      onClick: (patient) => {
+        setActiveView("update");
+        setSelectedPatient(patient);
+      },
+      title: "Update",
+      primary: true,
+    },
+    {
+      label: "Discharged",
+      icon: <FiArrowRightCircle className="text-sm" />,
+      color: "bg-green-600 hover:bg-green-700",
+      onClick: (patient) => {
+        setToggleDischargeForm(true);
+        setSelectedPatient(patient);
+      },
+      title: "Discharged",
+      primary: false,
+    },
+    {
+      label: "Switch",
+      icon: <FiRepeat className="text-sm" />,
+      color: "bg-yellow-500 hover:bg-yellow-600",
+      onClick: (patient) => {
+        setToggleSwitchBed(true);
+        setSelectedPatient(patient);
+      },
+      title: "Switch Bed",
+      primary: false,
+    },
+    {
+      label: "Print Receipt",
+      icon: <AiFillPrinter className="text-sm" />,
+      color: "bg-green-600 hover:bg-green-700",
+      onClick: (patient) => {
+        setActiveView("bill");
+        setSelectedPatient(patient);
+      },
+      title: "Print Receipt",
+      primary: false,
+    },
+    {
+      label: "Invoice",
+      icon: <FaFileInvoice className="text-sm" />,
+      color: "bg-teal-600 hover:bg-teal-700",
+      onClick: (patient) => {
+        setActiveView("invoice");
+        setSelectedPatient(patient);
+      },
+      title: "View Invoice",
+      primary: false,
+    },
+    {
+      label: "Payment",
+      icon: <FaMoneyBillWave className="text-sm" />,
+      color: "bg-purple-600 hover:bg-purple-700",
+      onClick: (patient) => {
+        setActiveView("payment");
+        setCurrentPatient(patient);
+      },
+      title: "Make Payment",
+      primary: false,
+    },
+    {
+      label: "Daily Round",
+      icon: <FaNotesMedical className="text-sm" />,
+      color: "bg-orange-600 hover:bg-orange-700",
+      onClick: (patient) => {
+        setActiveView("daily_round");
+        setSelectedPatient(patient);
+      },
+      title: "Daily Round Investigation",
+      primary: false,
+    },
+    {
+      label: "Treatment",
+      icon: <FaSyringe className="text-sm" />,
+      color: "bg-cyan-600 hover:bg-cyan-700",
+      onClick: (patient) => {
+        setActiveView("treatment");
+        setSelectedPatient(patient);
+      },
+      title: "View Treatment",
+      primary: false,
+    },
+    {
+      label: "BP/Sugar",
+      icon: <FaChartLine className="text-sm" />,
+      color: "bg-pink-600 hover:bg-pink-700",
+      onClick: (patient) => {
+        setActiveView("bp_sugar_chart");
+        setSelectedPatient(patient);
+      },
+      title: "BP/Sugar Chart",
+      primary: false,
+    },
+    {
+      label: "Delete",
+      icon: <FiTrash2 className="text-sm" />,
+      color: "bg-red-600 hover:bg-red-700",
+      onClick: (patient) => {
+        handleDelete(patient.id);
+        updateBedStatus({
+          id: patient.bed_data.id,
+          data: { status: "vacant" },
+        });
+      },
+      title: "Delete",
+      primary: false,
+    },
+  ];
+
   if (loading) return <Loader />;
   if (error)
     return <div className="p-4 text-red-600">Error loading IPD data.</div>;
@@ -86,6 +225,9 @@ const Ipd = () => {
 
   if (activeView === "bill")
     return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
+
+    if (activeView === "payment")
+    return <Payment onBack={onBack} />;
 
   return (
     <>
@@ -230,7 +372,7 @@ const Ipd = () => {
                       <td className="px-4 py-3">
                         {patient.bed_data?.name || "N/A"}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 truncate">
                         {(patient.patient_name &&
                           patient.patient_name
                             .split(" ")
@@ -242,10 +384,10 @@ const Ipd = () => {
                             .join(" ")) ||
                           "N/A"}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 truncate">
                         {patient.datetime_admission?.split(" ")[0] || "N/A"}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 truncate">
                         {patient.datetime_discharge?.split(" ")[0] || "—"}
                       </td>
                       <td className="px-4 py-3">
@@ -262,75 +404,39 @@ const Ipd = () => {
                       <td className="px-4 py-3">{patient.mobile || "N/A"}</td>
 
                       <td className="px-4 py-3">
-                        <div className="flex justify-center items-center space-x-1 flex-nowrap">
-                          {/* <button
-                            className="bg-green-600 hover:bg-green-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
-                            title="Discharged"
-                            onClick={() => {
-                              setToggleDischargeForm(true);
-                              setSelectedPatient(patient);
-                            }}
-                          >
-                            <FiArrowRightCircle className="text-sm" />
-                            <span className="hidden sm:inline">Discharged</span>
-                          </button> */}
-                          <button
-                            className="bg-yellow-500 hover:bg-yellow-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
-                            title="Switch Bed"
-                            onClick={() => {
-                              setToggleSwitchBed(true);
-                              setSelectedPatient(patient);
-                            }}
-                          >
-                            <FiRepeat className="text-sm" />
-                            <span className="hidden sm:inline">Switch</span>
-                          </button>
-                          <button
-                            className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
-                            title="Update"
-                            onClick={() => {
-                              setActiveView("update");
-                              setSelectedPatient(patient);
-                            }}
-                          >
-                            <FiEdit className="text-sm" />
-                            <span className="hidden sm:inline">Update</span>
-                          </button>
-                          <button
-                            className="bg-blue-500 hover:bg-blue-600 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
-                            title="View"
-                            onClick={() => {
-                              setActiveView("view");
-                              setSelectedPatient(patient);
-                            }}
-                          >
-                            <FiEye className="text-sm" />
-                            <span className="hidden sm:inline">View</span>
-                          </button>
-                          <button
-                            className="bg-green-600 hover:bg-green-700 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
-                            onClick={() => {
-                              setActiveView("bill");
-                              selectedPatient(patient);
-                            }}
-                          >
-                            <AiFillPrinter className="inline-block text-xl mr-1" />
-                            Print Receipt
-                          </button>
-                          <button
-                            className="bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-md flex items-center gap-1 text-xs"
-                            title="Delete"
-                            onClick={() => {
-                              handleDelete(patient.id);
-                              updateBedStatus({
-                                id: patient.bed_data.id,
-                                data: { status: "vacant" },
-                              });
-                            }}
-                          >
-                            <FiTrash2 className="text-sm" />
-                            <span className="hidden sm:inline">Delete</span>
-                          </button>
+                        <div style={{ scrollbarWidth: "none" }} className="overflow-x-auto no-scrollbar max-w-[220px] sm:max-w-[300px] px-1 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                          <div className="flex gap-3">
+                            {buttons
+                              .reduce((pairs, button, index) => {
+                                if (index % 2 === 0) {
+                                  pairs.push([button, buttons[index + 1]]);
+                                }
+                                return pairs;
+                              }, [])
+                              .map((pair, idx) => (
+                                <div
+                                  key={idx}
+                                  className="flex-shrink-0 grid grid-cols-1 gap-2"
+                                >
+                                  {pair.map(
+                                    (btn, i) => 
+                                      btn && (
+                                        <button
+                                          key={i}
+                                          className={`${btn.color} text-white px-2 py-1 cursor-pointer rounded-md flex items-center gap-1 text-xs whitespace-nowrap transition-colors duration-200`}
+                                          title={btn.title}
+                                          onClick={() => btn.onClick(patient)}
+                                        >
+                                          {btn.icon}
+                                          <span className="hidden sm:inline">
+                                            {btn.label}
+                                          </span>
+                                        </button>
+                                      )
+                                  )}
+                                </div>
+                              ))}
+                          </div>
                         </div>
                       </td>
                     </tr>

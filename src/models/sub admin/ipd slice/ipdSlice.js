@@ -1,7 +1,7 @@
-import API_ENDPOINTS from "../../api/apiConfig";
-import { apiDelete, apiGet, apiPatch, apiPost } from "../../utils/apiUtils";
-import createEntitySlice from "../../utils/createEntitySlice";
-import { createGenericThunk } from "../../utils/thunkFactory";
+import API_ENDPOINTS from "../../../api/apiConfig";
+import { apiDelete, apiGet, apiPatch, apiPost } from "../../../utils/apiUtils";
+import createEntitySlice from "../../../utils/createEntitySlice";
+import { createGenericThunk } from "../../../utils/thunkFactory";
 
 export const fetchIpd = createGenericThunk("ipd/fetchDIpd", async () => {
   const data = await apiGet(API_ENDPOINTS.IPD);
@@ -17,7 +17,6 @@ export const createIpd = createGenericThunk("ipd/createIpd", async (data) => {
 export const updateIpd = createGenericThunk(
   "ipd/updateIpd",
   async ({ id, data }) => {
-    console.log(id, "in the slice");
     const res = await apiPatch(`${API_ENDPOINTS.IPD}/${id}/`, data);
     console.log("IPD created:", res);
     return res.data || [];
@@ -184,6 +183,12 @@ const ipdSlice = createEntitySlice({
         dd_note: "",
       };
     },
+    setStatusIdle: (state) => {
+      state.status = "idle";
+    },
+    setcurrentPatient: (state, action) => {
+      state.currentItem = action.payload
+    }
   },
   initialStateOverrides: {
     items: [], // Will store ipd list
@@ -240,15 +245,15 @@ export const {
   removeTreatmentItem,
   updatePatchFormField,
   resetPatchReqFormData,
+  setStatusIdle,
+  setcurrentPatient
 } = ipdSlice.actions;
 
 // Export selectors
 export const selectAllIpd = (state) => state.ipd.items;
-// export const selectDoctorById = (state, doctorId) =>
-//   state.doctors.items.find(doctor => doctor.id === doctorId);
+export const selectedPatient = (state) => state.ipd.currentItem;
 export const selectIpdStatus = (state) => state.ipd.status;
 export const selectIpdError = (state) => state.ipd.error;
 export const existingData = (state) => state.ipd.existingData;
-// export const selectCurrentDoctor = state => state.doctors.currentItem;
 
 export default ipdSlice.reducer;

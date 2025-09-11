@@ -9,18 +9,23 @@ import {
   existingData,
   updateOrAppendTreatment,
   removeTreatmentItem,
-  updateIpd
-} from "../../models/sub admin/ipdSlice";
+  updateIpd,
+  setStatusIdle,
+  selectedPatient,
+  setcurrentPatient
+} from "../../models/sub admin/ipd slice/ipdSlice";
 
 function useIpdVM() {
   const dispatch = useDispatch();
   const status = useSelector(selectIpdStatus);
+  const currentPatient = useSelector(selectedPatient);
   const patientsData = useSelector((state) => state.ipd.items);
 
   const patients = patientsData.filter((patient) => patient.datetime_discharge === null && patient.dd_note === null );
-
+  console.log('re rendering ipd vm');
   useEffect(() => {
     if (status === "idle") {
+      console.log("re fetch working");
       dispatch(fetchIpd());
     }
   }, [status, dispatch]);
@@ -195,7 +200,15 @@ const updateIpdData = (id, data) => {
   dispatch(updateIpd(id, data));
 }
 
-//? just to display receipt demo
+const changeStatus = () => {
+    dispatch(setStatusIdle());
+  };
+
+const setCurrentPatient = (data) =>  {
+  dispatch(setcurrentPatient(data))
+}
+
+  //? just to display receipt demo
 
   const demoPatientData = {
   id: 1012,
@@ -255,7 +268,10 @@ const updateIpdData = (id, data) => {
     updateTreatment,
     deleteTreatment,
     updateIpdData,
-    demoPatientData
+    demoPatientData,
+    changeStatus,
+    currentPatient,
+    setCurrentPatient
   };
 }
 

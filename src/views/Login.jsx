@@ -8,17 +8,19 @@ export default function Login() {
   const navigate = useNavigate();
   const { loading, login } = useAuthVM();
 
-    useEffect(() => {
+  
+  
+  useEffect(() => {
     const token = localStorage.getItem("accessToken");
     const role = localStorage.getItem("userRole");
-
+    
     if (token && role === "superadmin") {
       navigate("/super-admin/dashboard");
     } else if (token && role === "staff") {
       navigate("/sub-admin/dashboard");
     }
   }, []);
-
+  
   const handleSubmit = async (e) => {
     e.preventDefault();
     const res = await login(form);
@@ -26,19 +28,24 @@ export default function Login() {
     if (res.payload.status === "success") {
       const { type } = res.payload.data;
       const { token } = res.payload;
+      console.log('get res successfully');
 
-      localStorage.setItem("accessToken", token);
-      localStorage.setItem("userRole", type);
-
-      if (type === "superadmin") {
+      
+      if (form.type === type) {
         console.log("Navigating to /super-admin/dashboard");
         navigate("/super-admin/dashboard");
-      } else {
+        localStorage.setItem("accessToken", token);
+        localStorage.setItem("userRole", type);
+      } else if (type === form.type) {
         console.log("Navigating to /sub-admin/dashboard");
         navigate("/sub-admin/dashboard");
+        localStorage.setItem("accessToken", token);
+        localStorage.setItem("userRole", type);
+      }else {
+        setError("Invalid credential");
       }
     } else {
-      setError("wrong credential")
+      setError("Invalid credential")
     }
   };
 

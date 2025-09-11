@@ -41,52 +41,6 @@ const AddBedModal = ({ onClose }) => {
   ];
 
   return (
-    // <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm">
-    //   <div className="bg-white rounded-md p-6 w-full max-w-sm shadow-lg">
-    //     <h2 className="text-lg font-semibold mb-4">Add New Bed</h2>
-    //     <div className="mb-4">
-    //       <label className="block text-sm font-medium text-gray-700">
-    //         Bed No
-    //       </label>
-    //       <input
-    //         type="number"
-    //         name="bed_number"
-    //         placeholder="Bed No"
-    //         value={bedFormData.bed_number}
-    //         onChange={handleChange}
-    //         className="w-full border border-gray-300 rounded-md px-3 py-2 mt-1 focus:outline-none"
-    //       />
-    //     </div>
-
-    //     <div className="mb-6">
-    //       <label className="block text-sm font-medium text-gray-700">
-    //         Bed Type
-    //       </label>
-    //       <select
-    //         name="name"
-    //         value={bedFormData.name}
-    //         onChange={handleChange}
-    //         className="w-full border border-gray-300 rounded-md px-3 py-2 mt-1 focus:outline-none"
-    //       >
-    //         <option value="">Select Bed Type</option>
-    //         {bedTypes.map((type) => (
-    //           <option key={type} value={type}>
-    //             {type}
-    //           </option>
-    //         ))}
-    //       </select>
-    //     </div>
-
-    //     <div className="flex justify-end gap-4">
-    //       <button className="text-red-500 font-medium" onClick={onClose}>
-    //         Close
-    //       </button>
-    //       <button className="text-green-600 font-medium" onClick={handleSubmit}>
-    //         Yes, Add
-    //       </button>
-    //     </div>
-    //   </div>
-    // </div>
     <div className="fixed inset-0 flex items-center justify-center backdrop-blur-sm bg-white/10 z-50">
       <div className="bg-white px-6 py-8 rounded-xl shadow-lg max-w-md w-full border border-blue-100">
         {/* Header */}

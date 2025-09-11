@@ -150,12 +150,12 @@ const PastHistoryInput = ({
           placeholder="e.g., 4 Day / 4 Week"
           value={durationInput}
           onChange={handleDurationChange}
-          list="duration-suggestions"
+          list="duration-suggestions-2"
           type="text"
           className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600 transition"
         />
 
-        <datalist id="duration-suggestions">
+        <datalist id="duration-suggestions-2">
           {["Day", "Week", "Month", "Year"].map((unit) => {
             const number = parseInt(durationInput);
             return !isNaN(number) ? (

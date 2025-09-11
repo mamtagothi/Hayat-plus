@@ -1,7 +1,7 @@
 import React from "react";
 import { useDispatch, useSelector } from "react-redux";
 import InputField from "../../../../components/subadmin/input.jsx";
-import { updatePatchFormField } from "../../../../models/sub admin/ipdSlice.js"; // assuming it's exported
+import { updatePatchFormField } from "../../../../models/sub admin/ipd slice/ipdSlice.js"; // assuming it's exported
 
 function DischargeNote() {
   const dispatch = useDispatch();
