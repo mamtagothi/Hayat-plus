@@ -115,7 +115,7 @@ function Payment({ onBack }) {
             </p>
             <p>
               <span className="font-semibold">Total Paid: </span>₹
-              {patient.payment_details.payments.reduce(
+              {patient.payment_details.payments?.reduce(
                 (acc, p) => acc + p.amount,
                 0
               )}
@@ -123,7 +123,7 @@ function Payment({ onBack }) {
             <p>
               <span className="font-semibold">Total Unpaid: </span>₹
               {(patient.payment_details.total_amount -
-                patient.payment_details.payments.reduce(
+                patient.payment_details.payments?.reduce(
                   (acc, p) => acc + p.amount,
                   0
                 )) - patient.payment_details.discount_applied}
@@ -132,7 +132,7 @@ function Payment({ onBack }) {
               <span className="font-semibold">Status: </span>
               <span
                 className={`px-2 py-1 rounded text-white text-xs ${
-                  patient.payment_details.payments.reduce(
+                  patient.payment_details.payments?.reduce(
                     (acc, p) => acc + p.amount,
                     0
                   ) === patient.payment_details.total_amount
@@ -165,7 +165,7 @@ function Payment({ onBack }) {
               </tr>
             </thead>
             <tbody>
-              {paymentList?.map((p, index) => (
+              {paymentList.length > 0 ? paymentList?.map((p, index) => (
                 <tr key={p.payment_id} className="text-sm md:text-base">
                   <td className="border p-2">{p.payment_date_time}</td>
                   <td className="border p-2">₹{p.amount}</td>
@@ -184,7 +184,11 @@ function Payment({ onBack }) {
                     </button>
                   </td>
                 </tr>
-              ))}
+              )) :  <tr>
+              <td colSpan="6" className="border p-4 text-center text-gray-500">
+                No payment records found.
+              </td>
+            </tr>}
             </tbody>
           </table>
         </div>

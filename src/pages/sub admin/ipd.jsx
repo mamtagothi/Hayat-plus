@@ -27,6 +27,7 @@ import {
   FaSyringe,
 } from "react-icons/fa";
 import Payment from "../../components/subadmin/ipd/payment/paymentInfo.jsx";
+import TreatmentInfo from "../../components/subadmin/ipd/treatment/treatmentInfo.jsx";
 
 const Ipd = () => {
   const {
@@ -179,7 +180,7 @@ const Ipd = () => {
       color: "bg-cyan-600 hover:bg-cyan-700",
       onClick: (patient) => {
         setActiveView("treatment");
-        setSelectedPatient(patient);
+        setCurrentPatient(patient);
       },
       title: "View Treatment",
       primary: false,
@@ -227,6 +228,8 @@ const Ipd = () => {
     return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
 
   if (activeView === "payment") return <Payment onBack={onBack} />;
+
+  if (activeView === "treatment") return <TreatmentInfo onBack={onBack} />;
 
   return (
     <>
