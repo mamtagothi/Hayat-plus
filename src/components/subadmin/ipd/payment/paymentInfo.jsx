@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useDispatch } from "react-redux";
 import AddPayment from "./addpayment.jsx";
 import Loader from "../../../Loader.jsx";
+import UpdateBilling from "./updateBilling.jsx";
 
 function Payment({ onBack }) {
   const dispatch = useDispatch();
@@ -37,6 +38,7 @@ function Payment({ onBack }) {
   if (patient === null) return <Loader />;
   if (view === "add payment")
     return <AddPayment patient={patient} onBack={() => setView("info")} />;
+  if (view === "billing") return <UpdateBilling onBack={() => setView("info")} />;
 
   return (
     <div className="p-6">
@@ -198,7 +200,7 @@ function Payment({ onBack }) {
           Add Payment
         </button>
         <button
-          // onClick={onUpdateTotal}
+          onClick={() =>  setView("billing")}
           className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition cursor-pointer"
         >
           Update Total Amount
