@@ -3,6 +3,8 @@ import { FaTrash, FaEdit } from "react-icons/fa";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 import { useEffect, useState } from "react";
 import Loader from "../../../Loader.jsx";
+import { tr } from "date-fns/locale";
+import AddTreatmentForm from "./addTreatmentForm.jsx";
 
 function TreatmentInfo({ onBack }) {
   const { changeStatus, currentPatient, patients } = useIpdVM();
@@ -40,6 +42,8 @@ function TreatmentInfo({ onBack }) {
   // Grouped by medicine
   const grouped = groupByMedicine(treatmentList);
   const medicines = Object.keys(grouped);
+
+  if  (view === "add") return <AddTreatmentForm onBack={() => setView("info")} />;
 
   return (
     <div className="p-4 md:p-6">
@@ -116,7 +120,7 @@ function TreatmentInfo({ onBack }) {
             </tr>
           </thead>
           <tbody>
-            {medicines.map((medName, idx) => (
+            {medicines.length > 0 ? medicines.map((medName, idx) => (
               <tr key={medName}>
                 <td className="border p-2 text-center">{idx + 1}</td>
                 <td className="border p-2">{medName}</td>
@@ -143,7 +147,13 @@ function TreatmentInfo({ onBack }) {
                   );
                 })}
               </tr>
-            ))}
+            )) : (
+                <tr>
+                  <td colSpan={allDates.length + 2} className="border p-4 text-center text-gray-500">
+                    No treatment records found.
+                  </td>
+                </tr>
+            )}
           </tbody>
         </table>
       </div>

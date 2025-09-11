@@ -1,5 +1,6 @@
 import React from 'react';
 import { FaPrint } from 'react-icons/fa';
+import { IoMdArrowRoundBack } from 'react-icons/io';
 
 const PrintPrescription = ({ patient, onBack }) => {
   const handlePrint = () => {
@@ -8,6 +9,20 @@ const PrintPrescription = ({ patient, onBack }) => {
   };
 
   return (
+    <div className='p-6'>
+            {/* Header */}
+            <div className="flex items-center gap-4 sticky top-0 bg-gray-100 z-10 py-4">
+              <button
+                type="button"
+                onClick={() => {
+                  onBack();
+                }}
+                className="px-2 py-1 text-sm text-black border border-blue-300 rounded hover:bg-blue-200 transition"
+              >
+                <IoMdArrowRoundBack className="text-2xl" />
+              </button>
+              <h2 className="text-xl md:text-2xl font-bold">Prescription</h2>
+            </div>
     <div className="max-w-3xl mx-auto bg-white text-gray-900 p-6 rounded-md shadow-lg border border-blue-200 relative print:shadow-none print:border-none print:rounded-none print:p-0 print:bg-white print:text-black">
       {/* Header */}
       <div className="text-center border-b-2 border-blue-400 pb-2 mb-4">
@@ -82,7 +97,9 @@ const PrintPrescription = ({ patient, onBack }) => {
           <FaPrint size={20} />
         </button>
       </div>
+    </div>      
     </div>
+
   );
 };
 
