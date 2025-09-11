@@ -122,11 +122,11 @@ function Payment({ onBack }) {
             </p>
             <p>
               <span className="font-semibold">Total Unpaid: </span>₹
-              {patient.payment_details.total_amount -
+              {(patient.payment_details.total_amount -
                 patient.payment_details.payments.reduce(
                   (acc, p) => acc + p.amount,
                   0
-                )}
+                )) - patient.payment_details.discount_applied}
             </p>
             <p>
               <span className="font-semibold">Status: </span>

@@ -37,7 +37,7 @@ const Ipd = () => {
     clearFormData,
     updateIpdData,
     demoPatientData,
-    setCurrentPatient
+    setCurrentPatient,
   } = useIpdVM();
   const { updateBedStatus } = useBedVM();
   const [activeView, setActiveView] = useState("list");
@@ -55,8 +55,8 @@ const Ipd = () => {
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    console.log('filteration working');
-    
+    console.log("filteration working");
+
     const filtered = patients.filter((p) =>
       isSameDay(new Date(p.date), currentDate)
     );
@@ -226,8 +226,7 @@ const Ipd = () => {
   if (activeView === "bill")
     return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
 
-    if (activeView === "payment")
-    return <Payment onBack={onBack} />;
+  if (activeView === "payment") return <Payment onBack={onBack} />;
 
   return (
     <>
@@ -404,7 +403,10 @@ const Ipd = () => {
                       <td className="px-4 py-3">{patient.mobile || "N/A"}</td>
 
                       <td className="px-4 py-3">
-                        <div style={{ scrollbarWidth: "none" }} className="overflow-x-auto no-scrollbar max-w-[220px] sm:max-w-[300px] px-1 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+                        <div
+                          style={{ scrollbarWidth: "none" }}
+                          className="overflow-x-auto no-scrollbar max-w-[220px] sm:max-w-[300px] px-1 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100"
+                        >
                           <div className="flex gap-3">
                             {buttons
                               .reduce((pairs, button, index) => {
@@ -419,7 +421,7 @@ const Ipd = () => {
                                   className="flex-shrink-0 grid grid-cols-1 gap-2"
                                 >
                                   {pair.map(
-                                    (btn, i) => 
+                                    (btn, i) =>
                                       btn && (
                                         <button
                                           key={i}
