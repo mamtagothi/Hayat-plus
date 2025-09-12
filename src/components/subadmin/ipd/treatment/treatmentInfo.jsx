@@ -11,6 +11,11 @@ function TreatmentInfo({ onBack }) {
 
   const patient = patients.find((p) => p.id === currentPatient?.id);
   const [treatmentList, setTreatmentList] = useState([]);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editableMedicineData, setEditableMedicineData] = useState(null);
+
+  console.log(editableMedicineData, "edit data");
+  
 
   useEffect(() => {
     setTreatmentList(patient?.treatment_chart || []);
@@ -43,24 +48,41 @@ function TreatmentInfo({ onBack }) {
   const medicines = Object.keys(grouped);
 
   const handleDelete = async (i) => {
-    const permision = window.confirm("Sure you want to delete this medicine treatment");
+    const permision = window.confirm(
+      "Sure you want to delete this medicine treatment"
+    );
 
-    if(permision) {
-      const res = await fetch(`https://hayatplus.pythonanywhere.com/ipd_update/${currentPatient?.id}/treatment_chart/${i}/`,  {
-        method: 'DELETE',
-      })
-      
+    if (permision) {
+      const res = await fetch(
+        `https://hayatplus.pythonanywhere.com/ipd_update/${currentPatient?.id}/treatment_chart/${i}/`,
+        {
+          method: "DELETE",
+        }
+      );
+
       if (res.ok) {
         changeStatus();
       } else {
         alert("gettting issues in delete");
       }
     }
-  }
+  };
+
+  const formatDate = (isoDate) => {
+      const [day, month, year] = isoDate.split("-");
+      return `${year}-${month}-${day}`; // DD-MM-YYYY
+    };
 
   return (
     <>
       {view && <AddTreatmentForm onBack={() => setView(false)} />}
+      {view && isEditing && (
+        <AddTreatmentForm
+          onBack={() => {setView(false); setIsEditing(false);}}
+          editableMedicineData={editableMedicineData}
+          isEditing={isEditing}
+        />
+      )}
       <div className="p-4 md:p-6">
         {/* Header */}
         <div className="flex items-center gap-4 sticky top-0 bg-gray-100 z-10 py-4">
@@ -155,7 +177,18 @@ function TreatmentInfo({ onBack }) {
                                   <div className="flex gap-2 text-xs">
                                     <button
                                       className="text-blue-500 hover:text-blue-700 cursor-pointer"
-                                      onClick={() => console.log(entry)}
+                                      onClick={() => {
+                                        setEditableMedicineData({
+                                          medicine_data: entry.medicine_data.medicine_name,
+                                          dosage: entry.dosage,
+                                          date_time: formatDate(entry.date_time),
+                                          index: entry.index
+                                        });
+                                        setView(true)
+                                        setIsEditing(true)
+                                        console.log(entry, "entry data");
+                                        
+                                      }}
                                     >
                                       <FaEdit />
                                     </button>

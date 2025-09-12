@@ -4,11 +4,11 @@ import useMedicineVM from "../../../../viewmodels/sub admin/useMedicineVM";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 import { IoMdArrowRoundBack } from "react-icons/io";
 
-const AddTreatmentForm = ({ onBack }) => {
+const AddTreatmentForm = ({ onBack, editableMedicineData, isEditing }) => {
   const [form, setForm] = useState({
-    medicine_data: "",
-    dosage: "",
-    date_time: "",
+    medicine_data: isEditing ? editableMedicineData.medicine_data : "",
+    dosage: isEditing ? editableMedicineData.dosage  : "",
+    date_time: isEditing ? editableMedicineData.date_time : "",
   });
   const { allMedicine } = useMedicineVM();
   const { currentPatient, changeStatus } = useIpdVM();
@@ -28,11 +28,31 @@ const AddTreatmentForm = ({ onBack }) => {
     const selectedMed = allMedicine.find(
       (m) => m.medicine_name === form.medicine_data
     );
+
     const formatDate = (isoDate) => {
       if (!isoDate) return "";
       const [year, month, day] = isoDate.split("-");
       return `${day}-${month}-${year}`; // DD-MM-YYYY
     };
+    if(isEditing) {
+          const payload = {
+          date_time: formatDate(form.date_time),
+          medicine_data: selectedMed.id,
+          dosage: form.dosage,
+    };
+      const res = await fetch(`https://hayatplus.pythonanywhere.com/ipd_update/${currentPatient?.id}/treatment_chart/${editableMedicineData.index}/`,  {
+        method: 'PATCH',
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify(payload)
+      })
+
+      if(res.ok) {
+        changeStatus();
+      } else  {
+        alert("somthing went wrong");
+        console.error("something went wrong in editing treatment");
+      }
+    } else {
     const payload = {
       treatment_chart: [
         {
@@ -61,6 +81,8 @@ const AddTreatmentForm = ({ onBack }) => {
     } else {
       alert("something went wrong at adding treatment");
     }
+    }
+
   };
 
   // dosage options
