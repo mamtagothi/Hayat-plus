@@ -14,7 +14,8 @@ MEDICINE: `${BASE_URL}/medicine/`,
 SCALP: `${BASE_URL}/scalp/`,
 FC: `${BASE_URL}/fc/`,
 PERSNAL_HO: `${BASE_URL}/personal_ho/`,
-DIAGNOSIS: `${BASE_URL}/diagnosis/`
+DIAGNOSIS: `${BASE_URL}/diagnosis/`,
+DAILYROUND: `${BASE_URL}/ipd_daily_round/`
 };
 
 

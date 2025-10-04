@@ -181,6 +181,8 @@ const ipdSlice = createEntitySlice({
         given_medicine: [],
         payment_details: [],
         dd_note: "",
+        provisional_diagnosis: [],
+        personal_H_O: []
       };
     },
     setStatusIdle: (state) => {
@@ -216,7 +218,9 @@ const ipdSlice = createEntitySlice({
       daily_given_treatment: [],
       given_medicine: [],
       payment_details: [],
-      dd_note: "", // for discharge note
+      dd_note: "", // for discharge note,
+      provisional_diagnosis: [],
+      personal_H_O: []
     },
     existingData: {
       past_historys: [],

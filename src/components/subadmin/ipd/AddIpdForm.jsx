@@ -19,6 +19,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { resetPatchReqFormData } from "../../../models/sub admin/ipd slice/ipdSlice.js";
 import useDoctorVM from "../../../viewmodels/sub admin/useDoctorVM.js";
 import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
+import ProvisonalDiagnosis from "../ipd/form compo to update ipd/provisonalDiagnosis.jsx";
+import PersonalHo from "../ipd/form compo to update ipd/personalHo.jsx";
 
 function AddIpdForm({ onBack, readOnly, heading }) {
   const {
@@ -272,24 +274,26 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 </div>
               </div>
             </div>
-
-            {readOnly && (
+            {/* showing all the fields at once in case user want to fill all info in one go */}
+            {/* {readOnly && ( */}
               <>
+                <ChiefComplaintsInput mode="ipd" />
                 <PastHistoryInput
                   mode="ipd"
                   complaintOptions={allHistory}
                   heading="Past History"
                 />
-                <ChiefComplaintsInput mode="ipd" />
                 <GenralExamination />
-                <SystematicExamination />
-                <DailyExamination />
+                {/* <SystematicExamination /> */}
+                {/* <DailyExamination /> */}
                 <DailyTreatment />
-                <GivenMedicine />
-                <Payments />
+                <PersonalHo />
+                {/* <GivenMedicine /> */}
+                {/* <Payments /> */}
                 {/* <DischargeNote /> */}
+                <ProvisonalDiagnosis />
               </>
-            )}
+            {/* )} */}
 
             <div>
               <button

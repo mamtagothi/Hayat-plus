@@ -20,7 +20,7 @@ const Sidebar = React.memo(({ handleLogout, closeSidebar }) => {
   };
 
   return (
-    <aside className="w-64 bg-white shadow-md h-full fixed md:static z-50">
+    <aside className="w-64 bg-white shadow-[4px_0_6px_rgba(0,0,0,0.1)] h-full fixed md:static z-50">
       {/* Mobile header */}
       <div className="md:hidden flex justify-between items-center p-4 border-b">
         <div className="text-xl font-bold text-indigo-600">HayatPlus</div>

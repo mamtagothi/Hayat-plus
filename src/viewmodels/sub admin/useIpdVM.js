@@ -260,6 +260,8 @@ const setCurrentPatient = (data) =>  {
     existingGenralExamination: existData.general_examination || [],
     existingSystematicExamination: existData.systemetic_examination || [],
     existingDailyExamination: existData.daily_examination || [],
+    existingProvisonalDiagnosis: existData.provisional_diagnosis || [],
+    existingPersonalHO: existData.personal_H_O || [],
     setExistingData,
     addChiefComplaintEntry,
     updateGeneralExamination,

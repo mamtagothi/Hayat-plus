@@ -51,7 +51,7 @@ function ExaminationSection({
     {/* Input Row */}
 <div className="flex flex-wrap md:flex-nowrap gap-4 items-end mb-4 bg-white p-4 rounded-xl">
   {/* Staff Select */}
-  <div className="w-full md:w-48">
+  <div className="w-full md:w-48 hidden">
     <label className="text-xs font-medium text-gray-600 mb-1 block">
       Staff
     </label>
@@ -96,7 +96,7 @@ function ExaminationSection({
         type="button"
         className="flex items-center justify-between w-full text-left text-sm font-semibold text-gray-800 mb-3"
       >
-        <span>{title} Taken</span>
+        <span>Previously Submitted</span>
         {showTaken ? <FiChevronUp className="text-lg" /> : <FiChevronDown className="text-lg" />}
       </button>
 

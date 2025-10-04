@@ -10,8 +10,7 @@ import { format, addDays, subDays, isSameDay } from "date-fns";
 import { FaMoneyBillWave } from "react-icons/fa";
 
 const Opd = () => {
-  const { patients, error, isLoading, isError, totalCollection } =
-    useOpdViewModel();
+  const { patients, error, isLoading, isError, todaysTotalCollection } = useOpdViewModel();
   const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
 
@@ -97,7 +96,7 @@ const Opd = () => {
           <div className="flex items-center gap-2 bg-green-100 px-4 py-2 rounded-lg border border-green-300 shadow-sm">
             <FaMoneyBillWave className="text-green-700 text-2xl" />
             <span className="text-green-800 font-semibold">
-              ₹ {totalCollection.toFixed(2)}
+              ₹ {todaysTotalCollection(filteredPatients).toFixed(2)}
             </span>
           </div>
 
@@ -188,7 +187,7 @@ const Opd = () => {
                     </td>
 
                     <td className="px-4 py-3">{patient.address || "N/A"}</td>
-                    <td className="px-4 py-3">{patient.date || "N/A"}</td>
+                    <td className="px-4 py-3 truncate">{patient.date?.split("T")[0] || "N/A"}</td>
                     <td className="px-4 py-3">{patient.sr_no || "N/A"}</td>
                     <td className="px-4 py-3">{patient.age || "N/A"}</td>
                     <td className="px-4 py-3">{patient.gender || "N/A"}</td>

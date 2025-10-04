@@ -13,7 +13,7 @@ const PrintReceipt = ({ patient, onBack }) => {
   return (
     <div className='p-6'>
             {/* Header */}
-            <div className="flex items-center gap-4 sticky top-0 bg-gray-100 z-10 py-4">
+            <div className="flex items-center gap-4 sticky top-0 bg-gray-100 z-10 py-4 print:hidden">
               <button
                 type="button"
                 onClick={() => {

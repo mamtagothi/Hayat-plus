@@ -91,7 +91,7 @@ const DailyTreatment = () => {
         {/* Input Fields */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-6">
           {/* Staff Dropdown */}
-          <div className="col-span-1">
+          <div className="hidden col-span-1">
             <label className="text-xs font-medium text-gray-500 mb-1 block">
               Staff
             </label>
@@ -152,7 +152,7 @@ const DailyTreatment = () => {
 
           {/* Dosage */}
           <div className="col-span-1">
-            <label className="text-xs font-medium text-gray-500 mb-1 block">
+            <label className="text-xs font-medium text-gray-500 block">
               Dosage
             </label>
             <InputField
@@ -164,19 +164,17 @@ const DailyTreatment = () => {
               className="w-full border border-gray-300 rounded-lg px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
             />
           </div>
-
+        </div>
           {/* Add Button */}
-          <div className="col-span-1 flex items-end justify-center">
+          <div className="flex items-end mb-4">
             <button
               type="button"
               onClick={handleAddTreatment}
-              className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-medium px-9 py-2 rounded-lg transition flex items-center gap-1"
+              className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
             >
-              <FaPlus className="text-xs" />
-              Add Treatment
+              + Add Treatment
             </button>
           </div>
-        </div>
 
         {error && (
           <p className="text-red-600 font-medium text-sm md:col-span-5">
@@ -233,7 +231,7 @@ const DailyTreatment = () => {
             type="button"
             className="flex items-center justify-between w-full font-semibold text-gray-800 text-sm focus:outline-none"
           >
-            <span>Previous Treatments</span>
+            <span>Previously Submitted</span>
             {showPrevious ? (
               <FiChevronUp className="text-lg" />
             ) : (
@@ -244,7 +242,7 @@ const DailyTreatment = () => {
           {showPrevious && (
             <>
               {existingDailyTreatment?.length > 0 ? (
-                <div className="overflow-x-auto border rounded-xl">
+                <div className="overflow-x-auto border rounded-xl mt-2">
                   <table className="min-w-full divide-y divide-gray-200 text-sm">
                     <thead className="bg-gray-100 text-gray-700">
                       <tr>

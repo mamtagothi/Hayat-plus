@@ -30,8 +30,8 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const { allMedicine, createNewMedicine } = useMedicineVM();
   const { allComplaints, createNewComplaint } = useComplaintVM();
   const { allHistory } = useHistoryVM();
-  
-    const [open, setOpen] = useState(false);
+
+  const [open, setOpen] = useState(false);
 
   //! logic for the cheif complaints
   //? ---------------------------------------------------------------------------------------------------------------------------------------------
@@ -479,7 +479,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
           quantity: form.medicineQty,
           doses: form.medicineDose,
           intake: form.mealTime,
-          type: selected.medicine_type
+          type: selected.medicine_type,
         },
       ]);
 
@@ -704,110 +704,113 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       <div className="max-w-6xl mx-auto">
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Patient Info */}
-    <div className="bg-white rounded-lg shadow border border-gray-200">
-      {/* Dropdown Header */}
-      <button
-        type="button"
-        onClick={() => setOpen(!open)}
-        className="w-full flex justify-between items-center px-4 py-2 text-left font-medium text-gray-700 hover:bg-gray-100 rounded-t-lg transition"
-      >
-        <span>Patient Information</span>
-        {open ? <FaAngleUp size={18} /> : <FaAngleDown size={18} />}
-      </button>
+          <div className="bg-white rounded-lg shadow border border-gray-200">
+            {/* Dropdown Header */}
+            <button
+              type="button"
+              onClick={() => setOpen(!open)}
+              className="cursor-pointer w-full flex justify-between items-center px-4 py-2 text-left font-medium text-gray-700 hover:bg-gray-100 rounded-t-lg transition"
+            >
+              <span>Patient Information</span>
+              {open ? <FaAngleUp size={18} /> : <FaAngleDown size={18} />}
+            </button>
 
-      {/* Dropdown Content */}
-      {open && (
-        <div className="p-4 border-t border-gray-200">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-            {[
-              {
-                name: "sr_no",
-                placeholder: "Sr. No",
-                type: "number",
-                label: "Sr. No",
-              },
-              {
-                name: "date",
-                placeholder: "",
-                type: "datetime-local",
-                label: "Date",
-              },
-              {
-                name: "patient_name",
-                placeholder: "Patient Name",
-                type: "text",
-                label: "Patient Name",
-              },
-              {
-                name: "age",
-                placeholder: "Age",
-                type: "number",
-                label: "Age",
-              },
-            ].map((field) => (
-              <InputField
-                key={field.name}
-                name={field.name}
-                placeholder={field.placeholder}
-                type={field.type}
-                value={form[field.name]}
-                readOnly={isReadOnly || field.name === "date"}
-                onChange={handleChange}
-                label={field.label}
-              />
-            ))}
+            {/* Dropdown Content */}
+            {open && (
+              <div className="p-4 border-t border-gray-200">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                  {[
+                    {
+                      name: "sr_no",
+                      placeholder: "Sr. No",
+                      type: "number",
+                      label: "Sr. No",
+                    },
+                    {
+                      name: "date",
+                      placeholder: "",
+                      type: "datetime-local",
+                      label: "Date",
+                    },
+                    {
+                      name: "patient_name",
+                      placeholder: "Patient Name",
+                      type: "text",
+                      label: "Patient Name",
+                    },
+                    {
+                      name: "age",
+                      placeholder: "Age",
+                      type: "number",
+                      label: "Age",
+                    },
+                  ].map((field) => (
+                    <InputField
+                      key={field.name}
+                      name={field.name}
+                      placeholder={field.placeholder}
+                      type={field.type}
+                      value={form[field.name]}
+                      readOnly={isReadOnly || field.name === "date"}
+                      onChange={handleChange}
+                      label={field.label}
+                    />
+                  ))}
 
-            {/* Gender */}
-            <div className="flex flex-col">
-              <label htmlFor="gender" className="mb-1 text-sm font-semibold">
-                Gender
-              </label>
-              <select
-                id="gender"
-                name="gender"
-                className="bg-white input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                value={form.gender}
-                disabled={isReadOnly}
-                onChange={handleChange}
-              >
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
-              </select>
-            </div>
+                  {/* Gender */}
+                  <div className="flex flex-col">
+                    <label
+                      htmlFor="gender"
+                      className="mb-1 text-sm font-semibold"
+                    >
+                      Gender
+                    </label>
+                    <select
+                      id="gender"
+                      name="gender"
+                      className="bg-white input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      value={form.gender}
+                      disabled={isReadOnly}
+                      onChange={handleChange}
+                    >
+                      <option value="">Select Gender</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                    </select>
+                  </div>
 
-            {/* Mobile */}
-            <InputField
-              name="mobile"
-              placeholder="Mobile No"
-              label="Mobile No"
-              value={form.mobile_no}
-              readOnly={isReadOnly}
-              inputMode="numeric"
-              maxLength={10}
-              onChange={(e) => {
-                const value = e.target.value;
-                if (/^\d{0,10}$/.test(value)) {
-                  setForm((prev) => ({ ...prev, mobile_no: value }));
-                }
-              }}
-            />
+                  {/* Mobile */}
+                  <InputField
+                    name="mobile"
+                    placeholder="Mobile No"
+                    label="Mobile No"
+                    value={form.mobile_no}
+                    readOnly={isReadOnly}
+                    inputMode="numeric"
+                    maxLength={10}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      if (/^\d{0,10}$/.test(value)) {
+                        setForm((prev) => ({ ...prev, mobile_no: value }));
+                      }
+                    }}
+                  />
 
-            {/* Address */}
-            <div className="md:col-span-2">
-              <InputField
-                name="address"
-                placeholder="Address"
-                label="Address"
-                value={form.address}
-                readOnly={isReadOnly}
-                onChange={handleChange}
-              />
-            </div>
+                  {/* Address */}
+                  <div className="md:col-span-2">
+                    <InputField
+                      name="address"
+                      placeholder="Address"
+                      label="Address"
+                      value={form.address}
+                      readOnly={isReadOnly}
+                      onChange={handleChange}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
-        </div>
-      )}
-    </div>
 
           {/* Service Selection */}
 
@@ -853,7 +856,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               <button
                 type="button"
                 onClick={handleAddService}
-                className="bg-blue-600 hover:bg-blue-700 transition text-white px-3 py-2 rounded-lg flex items-center justify-center text-sm"
+                className="cursor-pointer bg-blue-600 hover:bg-blue-700 transition text-white px-3 py-2 rounded-lg flex items-center justify-center text-sm"
               >
                 <AiOutlinePlus className="mr-1" /> Add Service
               </button>
@@ -1106,7 +1109,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               <div className="bg-white p-3 rounded-lg shadow-lg">
                 {/* Basic Vital Inputs */}
                 <div className="grid grid-cols-1 md:grid-cols-6 gap-2">
-                  {["BP", "PR", "SPO", "Weight"].map((vital) => (
+                  {["BP", "PR", "SPO2", "Weight"].map((vital) => (
                     <div key={vital} className="flex flex-col">
                       <label className="text-xs text-gray-500 mb-0.5">
                         {vital}
@@ -1319,6 +1322,9 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   </div>
                 )}
               </div>
+
+
+              
 
               {/* RX */}
               <h3 className="font-semibold mb-1">RX</h3>
@@ -1634,33 +1640,38 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
               </div>
             </>
           )}
+          {/* comment out becuse it was removed */}
           {/* Notes textarea */}
-          <h3 className="font-semibold mb-1">Notes</h3>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-3 shadow-lg">
-            <div className="flex flex-col gap-1">
-              <label
-                htmlFor="notes"
-                className="text-sm font-medium text-gray-600"
-              >
-                Additional Notes
-              </label>
-              <textarea
-                id="notes"
-                name="notes"
-                value={form.notes || ""}
-                onChange={handleChange}
-                placeholder="e.g., Patient requested to review reports on next visit..."
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none placeholder:text-blue-500"
-                rows={3}
-              />
+          {patchreq && (
+            <div>
+              <h3 className="font-semibold mb-1">Notes</h3>
+              <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-3 shadow-lg">
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="notes"
+                    className="text-sm font-medium text-gray-600"
+                  >
+                    Additional Notes
+                  </label>
+                  <textarea
+                    id="notes"
+                    name="notes"
+                    value={form.notes || ""}
+                    onChange={handleChange}
+                    placeholder="e.g., Patient requested to review reports on next visit..."
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none placeholder:text-blue-500"
+                    rows={3}
+                  />
+                </div>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Submit */}
           <div className="pt-4">
             <button
               type="submit"
-              className="bg-green-600 hover:bg-green-700 transition duration-200 text-white font-semibold py-2 px-6 rounded-md shadow"
+              className=" cursor-pointer bg-green-600 hover:bg-green-700 transition duration-200 text-white font-semibold py-2 px-6 rounded-md shadow"
             >
               Add OPD
             </button>

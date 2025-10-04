@@ -4,8 +4,16 @@ import createEntitySlice from "../../utils/createEntitySlice";
 import { createGenericThunk } from "../../utils/thunkFactory";
 
 export const fetchpersonalHo = createGenericThunk('personalHo/fetchDOpd', async () => {
-  const data = await apiGet(API_ENDPOINTS.PERSNAL_HO);
-  return data.data || [];
+  let results = [];
+  let url = API_ENDPOINTS.PERSNAL_HO;
+
+  while (url) {
+    const res = await apiGet(url);
+    results = [...results, ...res.data];
+    url = res.next; // keep looping until no next page
+  }
+
+  return results;
 });
 
 export const createpersonalHo = createGenericThunk('personalHo/createOpd', async (data) => {

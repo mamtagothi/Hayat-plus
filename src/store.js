@@ -13,6 +13,7 @@ import doctorReducer from "./models/sub admin/doctorSlice"
 import fcReducer from "./models/sub admin/fcSlice"
 import personalHoReducer from "./models/sub admin/personalHo.js"
 import diagnosisReducer  from "./models/sub admin/diagnosisSlice.js"
+import dailyRoundReducer from "./models/sub admin/dailyRoundSlice.js"
 
  const store = configureStore({
   reducer: {
@@ -29,7 +30,8 @@ import diagnosisReducer  from "./models/sub admin/diagnosisSlice.js"
     doctor: doctorReducer,
     fc: fcReducer,
     personalHo: personalHoReducer,
-    diagnosis: diagnosisReducer
+    diagnosis: diagnosisReducer,
+    DailyRound: dailyRoundReducer
   },
     middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

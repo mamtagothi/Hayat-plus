@@ -27,10 +27,10 @@ export default function SubAdminDashboard() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-gray-100">
+    <div className={`h-screen flex overflow-hidden bg-gray-100`}>
       {isSidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black bg-opacity-50 lg:hidden"
+          className={`fixed inset-0 z-40 bg-opacity-50 bg-transparent lg:hidden`}
           onClick={closeSidebar}
         />
       )}
@@ -46,7 +46,7 @@ export default function SubAdminDashboard() {
             <OPDForm doctorId={doctorId} />
           ) : (
             <Routes>
-              <Route path="/" element={<DashboardHome />} />
+              <Route path="/" element={<DashboardHome isSidebarOpen={isSidebarOpen}/>} />
               <Route path="opd" element={<OPD />} />
               <Route path="ipd" element={<Ipd />} />
               <Route path="scalp" element={<Scalp />} />

@@ -28,6 +28,7 @@ import {
 } from "react-icons/fa";
 import Payment from "../../components/subadmin/ipd/payment/paymentInfo.jsx";
 import TreatmentInfo from "../../components/subadmin/ipd/treatment/treatmentInfo.jsx";
+import DailyRound from "../../components/subadmin/ipd/daily round/dailyround.jsx";
 
 const Ipd = () => {
   const {
@@ -169,7 +170,7 @@ const Ipd = () => {
       color: "bg-orange-600 hover:bg-orange-700",
       onClick: (patient) => {
         setActiveView("daily_round");
-        setSelectedPatient(patient);
+        setCurrentPatient(patient);
       },
       title: "Daily Round Investigation",
       primary: false,
@@ -230,6 +231,8 @@ const Ipd = () => {
   if (activeView === "payment") return <Payment onBack={onBack} />;
 
   if (activeView === "treatment") return <TreatmentInfo onBack={onBack} />;
+
+  if (activeView === "daily_round") return <DailyRound onBack={onBack}/>
 
   return (
     <>
