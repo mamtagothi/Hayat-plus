@@ -3,7 +3,7 @@ import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
 import useDailyRoundVM from "../../../../viewmodels/sub admin/useDailyRoundVM.js";
 import Loader from "../../../Loader.jsx";
 import { useState } from "react";
-import AddDaliyRound from "./addDailyround.jsx";
+import AddDaliyRound from "./addDailyRound.jsx";
 
 function DailyRound({ onBack }) {
   const { currentPatient, changeStatus } = useIpdVM();

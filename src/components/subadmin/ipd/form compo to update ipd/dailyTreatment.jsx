@@ -91,7 +91,7 @@ const DailyTreatment = () => {
         {/* Input Fields */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-6">
           {/* Staff Dropdown */}
-          <div className="hidden col-span-1">
+          <div className="col-span-1">
             <label className="text-xs font-medium text-gray-500 mb-1 block">
               Staff
             </label>

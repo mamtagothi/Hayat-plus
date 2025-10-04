@@ -51,7 +51,7 @@ function ExaminationSection({
     {/* Input Row */}
 <div className="flex flex-wrap md:flex-nowrap gap-4 items-end mb-4 bg-white p-4 rounded-xl">
   {/* Staff Select */}
-  <div className="w-full md:w-48 hidden">
+  <div className="w-full md:w-48">
     <label className="text-xs font-medium text-gray-600 mb-1 block">
       Staff
     </label>
