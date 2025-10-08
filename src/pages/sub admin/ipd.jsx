@@ -24,11 +24,13 @@ import {
   FaFileInvoice,
   FaMoneyBillWave,
   FaNotesMedical,
+  FaSearch,
   FaSyringe,
 } from "react-icons/fa";
 import Payment from "../../components/subadmin/ipd/payment/paymentInfo.jsx";
 import TreatmentInfo from "../../components/subadmin/ipd/treatment/treatmentInfo.jsx";
 import DailyRound from "../../components/subadmin/ipd/daily round/dailyround.jsx";
+import Investigation from "../../components/subadmin/ipd/invertigation/investigation.jsx";
 
 const Ipd = () => {
   const {
@@ -178,9 +180,20 @@ const Ipd = () => {
     {
       label: "Treatment",
       icon: <FaSyringe className="text-sm" />,
-      color: "bg-cyan-600 hover:bg-cyan-700",
+      color: "bg-cyan-600 hover:bg-cyan-900",
       onClick: (patient) => {
         setActiveView("treatment");
+        setCurrentPatient(patient);
+      },
+      title: "View Treatment",
+      primary: false,
+    },
+    {
+      label: "Investigation",
+      icon: <FaSearch className="text-sm" />,
+      color: "bg-blue-600 hover:bg-blue-700",
+      onClick: (patient) => {
+        setActiveView("investigation");
         setCurrentPatient(patient);
       },
       title: "View Treatment",
@@ -233,6 +246,8 @@ const Ipd = () => {
   if (activeView === "treatment") return <TreatmentInfo onBack={onBack} />;
 
   if (activeView === "daily_round") return <DailyRound onBack={onBack}/>
+
+  if (activeView ===  "investigation") return <Investigation onBack={onBack}/>
 
   return (
     <>
