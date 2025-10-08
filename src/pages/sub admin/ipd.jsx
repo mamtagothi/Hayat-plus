@@ -10,7 +10,7 @@ import {
 import Loader from "../../components/Loader.jsx";
 import useIpdVM from "../../viewmodels/sub admin/useIpdVM.js";
 import { useEffect, useMemo, useState } from "react";
-import AddIpdForm from "../../components/subadmin/ipd/AddIpdForm.jsx";
+import AddIpdForm from "../../components/subadmin/ipd/update/AddIpdForm.jsx";
 import UpdateIpdForm from "../../components/subadmin/ipd/form compo to update ipd/updateIpdForm.jsx";
 import SwitchForm from "../../components/subadmin/ipd/swtich form/swtichForm.jsx";
 import DischargeForm from "../../components/subadmin/ipd/discharge form/discharge.jsx";

@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
-import AddIpdForm from "../AddIpdForm";
+import AddIpdForm from "../update/AddIpdForm";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 
 function UpdateIpdForm({ patient, onBack }) {

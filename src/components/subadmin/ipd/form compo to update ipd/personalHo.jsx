@@ -26,7 +26,7 @@ function PersonalHo() {
     if (smoking && smokingData.duration) {
       const smokingItem = {
         duration: smokingData.duration,
-        "personal_H/O_data": "8", // can map to id if needed
+        "personal_H/O_data": 8, // can map to id if needed
         status: smokingData.status || "",
       };
       addToArray(smokingItem, "personal_H_O");
@@ -36,7 +36,7 @@ function PersonalHo() {
     if (alcohol && alcoholData.duration) {
       const alcoholItem = {
         duration: alcoholData.duration,
-        "personal_H/O_data": "5", // can map to id if needed
+        "personal_H/O_data": 5, // can map to id if needed
         status: alcoholData.status || "",
       };
       addToArray(alcoholItem, "personal_H_O");
@@ -47,7 +47,7 @@ function PersonalHo() {
       const selected = allPersonalHo.find((item) => item.name === condition);
       const conditionItem = {
         duration: conditionDuration,
-        "personal_H/O_data": selected ? selected.id : condition, // use id if matched
+        "personal_H/O_data": selected ? parseInt(selected.id) : condition, // use id if matched
         other: others || "",
       };
       addToArray(conditionItem, "personal_H_O");
@@ -76,7 +76,6 @@ function PersonalHo() {
       if (idx !== -1) removeToArray(idx, "personal_H_O");
     }
   };
-  console.log(allPersonalHo, "allPersonalHo");
 
   return (
     <>
@@ -277,7 +276,7 @@ function PersonalHo() {
                   className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition px-3 py-1.5 rounded-lg border border-green-200 text-sm"
                 >
                   <span className="text-gray-800">
-                    {allPersonalHo.find((ho) => ho.id == item.personal_H_O_data)
+                    {allPersonalHo.find((ho) => ho.id == item[`personal_H/O_data`])
                       ?.name || "Unknown"}{" "}
                     - {item.duration}
                   </span>

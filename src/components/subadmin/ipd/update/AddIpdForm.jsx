@@ -1,26 +1,22 @@
 import { useState } from "react";
 import { FiPlus, FiTrash2 } from "react-icons/fi";
-import API_ENDPOINTS from "../../../api/apiConfig";
-import InputField from "../../../components/subadmin/input.jsx";
+import InputField from "../../input.jsx";
 import { IoMdArrowRoundBack } from "react-icons/io";
-import useIpdVM from "../../../viewmodels/sub admin/useIpdVM.js";
-import useBedVM from "../../../viewmodels/sub admin/useBedVM.js";
-import AddBedModal from "../bed/Add bed pop up/bedForm.jsx";
-import PastHistoryInput from "./form compo to update ipd/pastHistoryForm.jsx";
-import ChiefComplaintsInput from "./form compo to update ipd/dailyChiefComplaint.jsx";
-import GenralExamination from "./form compo to update ipd/genralExamination.jsx";
-import SystematicExamination from "./form compo to update ipd/systematicExamination.jsx";
-import DailyExamination from "./form compo to update ipd/dailyExamination.jsx";
-import DailyTreatment from "./form compo to update ipd/dailyTreatment.jsx";
-import GivenMedicine from "./form compo to update ipd/givenMedicine.jsx";
-import Payments from "./form compo to update ipd/payment.jsx";
-import DischargeNote from "./form compo to update ipd/dischargeNotes.jsx";
+import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
+import useBedVM from "../../../../viewmodels/sub admin/useBedVM.js";
+import AddBedModal from "../../bed/Add bed pop up/bedForm.jsx";
+import PastHistoryInput from "../form compo to update ipd/pastHistoryForm.jsx";
+import ChiefComplaintsInput from "../form compo to update ipd/dailyChiefComplaint.jsx";
+import GenralExamination from "../form compo to update ipd/genralExamination.jsx";
+import SystematicExamination from "../form compo to update ipd/systematicExamination.jsx";
+import DailyTreatment from "../form compo to update ipd/dailyTreatment.jsx";
 import { useDispatch, useSelector } from "react-redux";
-import { resetPatchReqFormData } from "../../../models/sub admin/ipd slice/ipdSlice.js";
-import useDoctorVM from "../../../viewmodels/sub admin/useDoctorVM.js";
-import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
-import ProvisonalDiagnosis from "../ipd/form compo to update ipd/provisonalDiagnosis.jsx";
-import PersonalHo from "../ipd/form compo to update ipd/personalHo.jsx";
+import { resetPatchReqFormData } from "../../../../models/sub admin/ipd slice/ipdSlice.js";
+import useDoctorVM from "../../../../viewmodels/sub admin/useDoctorVM.js";
+import useHistoryVM from "../../../../viewmodels/sub admin/useHIstoryVM.js";
+import ProvisonalDiagnosis from "../form compo to update ipd/provisonalDiagnosis.jsx";
+import PersonalHo from "../form compo to update ipd/personalHo.jsx";
+import Staff from "./staffOptions.jsx";
 
 function AddIpdForm({ onBack, readOnly, heading }) {
   const {
@@ -32,6 +28,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
     inputFieldsForSr_noDate,
     handleChange,
     updateIpdData,
+    patchReqFormData
   } = useIpdVM();
   const { vacantBeds, removeBed, clearForm, allBeds, updateBedStatus } =
     useBedVM();
@@ -40,6 +37,9 @@ function AddIpdForm({ onBack, readOnly, heading }) {
   const payload = useSelector((state) => state.ipd.patchReqFormData);
   const id = useSelector((state) => state.ipd.existingData.id);
   const dispatch = useDispatch();
+  const [commonStaff, setCommonStaff] = useState("");
+
+
 
   const [showBedForm, setShowBedForm] = useState(false);
 
@@ -276,23 +276,24 @@ function AddIpdForm({ onBack, readOnly, heading }) {
             </div>
             {/* showing all the fields at once in case user want to fill all info in one go */}
             {/* {readOnly && ( */}
-              <>
-                <ChiefComplaintsInput mode="ipd" />
-                <PastHistoryInput
-                  mode="ipd"
-                  complaintOptions={allHistory}
-                  heading="Past History"
-                />
-                <GenralExamination />
-                {/* <SystematicExamination /> */}
-                {/* <DailyExamination /> */}
-                <DailyTreatment />
-                <PersonalHo />
-                {/* <GivenMedicine /> */}
-                {/* <Payments /> */}
-                {/* <DischargeNote /> */}
-                <ProvisonalDiagnosis />
-              </>
+            <>
+              <Staff commonStaff={commonStaff} setCommonStaff={setCommonStaff}/>
+              <ChiefComplaintsInput mode="ipd" commonStaff={commonStaff} patchReqFormData={patchReqFormData}/>
+              <PastHistoryInput
+                mode="ipd"
+                complaintOptions={allHistory}
+                heading="Past History"
+              />
+              <GenralExamination commonStaff={commonStaff}/>
+              <SystematicExamination commonStaff={commonStaff}/>
+              {/* <DailyExamination /> */}
+              <DailyTreatment commonStaff={commonStaff}/>
+              <PersonalHo />
+              {/* <GivenMedicine /> */}
+              {/* <Payments /> */}
+              {/* <DischargeNote /> */}
+              <ProvisonalDiagnosis />
+            </>
             {/* )} */}
 
             <div>

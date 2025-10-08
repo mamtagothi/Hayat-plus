@@ -2,7 +2,7 @@ import ExaminationSection from "./examination.jsx";
 import useStaffVM from "../../../../viewmodels/sub admin/useStaffVM";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 
-function SystematicExamination() {
+function SystematicExamination({commonStaff}) {
   const { allStaff } = useStaffVM();
   const { updateSystematicExamination, existingSystematicExamination } = useIpdVM();
 
@@ -20,6 +20,7 @@ function SystematicExamination() {
       fields={systematicFields}
       updateFunction={updateSystematicExamination}
       existingData={existingSystematicExamination}
+      commonStaff={commonStaff}
     />
   );
 }

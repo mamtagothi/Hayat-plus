@@ -1,17 +1,18 @@
 import React, { useState } from "react";
 import { useSelector } from "react-redux";
 import useMedicineVM from "../../../../viewmodels/sub admin/useMedicineVM";
-import useStaffVM from "../../../../viewmodels/sub admin/useStaffVM";
 import InputField from "../../../../components/subadmin/input.jsx";
-import { FaPlus, FaTrash } from "react-icons/fa";
+import { FaTrash } from "react-icons/fa";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
 import { FiChevronDown, FiChevronUp } from "react-icons/fi";
+import { useDispatch } from "react-redux";
 
-const DailyTreatment = () => {
+const DailyTreatment = ({ commonStaff, mode }) => {
   const { allMedicine } = useMedicineVM();
-  const { allStaff } = useStaffVM();
   const dailyTreatments = useSelector(
-    (state) => state.ipd.patchReqFormData.daily_given_treatment
+    (state) =>
+      state[mode === "ipd" ? "ipd" : "DailyRound"].patchReqFormData
+        .daily_given_treatment
   );
   const [showPrevious, setShowPrevious] = useState(false);
   const [error, setError] = useState("");
@@ -28,18 +29,15 @@ const DailyTreatment = () => {
     dosage: "",
   });
 
+  const dispatch = useDispatch();
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleAddTreatment = () => {
-    if (
-      !form.staff_data ||
-      !form.medicineInput ||
-      !form.quantity ||
-      !form.dosage
-    ) {
+    if (!commonStaff || !form.medicineInput || !form.quantity || !form.dosage) {
       setError("Please fill all the fields correctly before adding.");
 
       setTimeout(() => {
@@ -53,7 +51,7 @@ const DailyTreatment = () => {
     );
     if (!selectedMedicine) return;
 
-    const staffId = parseInt(form.staff_data);
+    const staffId = parseInt(commonStaff);
     const now = new Date().toISOString();
 
     const newTreatment = {
@@ -62,12 +60,20 @@ const DailyTreatment = () => {
       medicine_data: selectedMedicine.id,
     };
 
+    //! putting only if else because only using for the ipd and daily round
     // NEW: Use reducer instead of direct mutation
-    updateTreatment({
-      datetime: now,
-      staff_id: staffId,
-      treatment: newTreatment,
-    });
+    if (mode === "daily_round") {
+      dispatch({
+        type: "DailyRound/add_daily_given_treatmentToPayload",
+        payload: { given_treatment: [newTreatment] },
+      });
+    } else {
+      updateTreatment({
+        datetime: now,
+        staff_id: staffId,
+        treatment: newTreatment,
+      });
+    }
 
     setForm((prev) => ({
       ...prev,
@@ -84,18 +90,20 @@ const DailyTreatment = () => {
   };
 
   return (
-    <>
+    <div>
       {/* Heading */}
       <h3 className="font-semibold mb-1">Daily Treatment</h3>
       <div className="bg-white p-3 rounded-2xl shadow-lg border border-gray-200">
         {/* Input Fields */}
         <div className="grid grid-cols-1 md:grid-cols-5 gap-2 mb-6">
           {/* Staff Dropdown */}
-          <div className="col-span-1">
+          {/* //! hidding staff dropdown as staff is being selected at the top of the form now */}
+          {/* <div className="col-span-1 hidden">
             <label className="text-xs font-medium text-gray-500 mb-1 block">
               Staff
             </label>
             <select
+            type="hidden"
               value={form.staff_data}
               onChange={handleChange}
               name="staff_data"
@@ -108,7 +116,7 @@ const DailyTreatment = () => {
                 </option>
               ))}
             </select>
-          </div>
+          </div> */}
 
           {/* Medicine Input */}
           <div className="col-span-1">
@@ -165,16 +173,16 @@ const DailyTreatment = () => {
             />
           </div>
         </div>
-          {/* Add Button */}
-          <div className="flex items-end mb-4">
-            <button
-              type="button"
-              onClick={handleAddTreatment}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
-            >
-              + Add Treatment
-            </button>
-          </div>
+        {/* Add Button */}
+        <div className="flex items-end mb-4">
+          <button
+            type="button"
+            onClick={handleAddTreatment}
+            className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
+          >
+            + Add Treatment
+          </button>
+        </div>
 
         {error && (
           <p className="text-red-600 font-medium text-sm md:col-span-5">
@@ -211,7 +219,14 @@ const DailyTreatment = () => {
                         </p>
                       </div>
                       <button
-                        onClick={() => handleDelete(mainIndex, subIndex)}
+                        onClick={() => {
+                          mode === "ipd"
+                            ? handleDelete(mainIndex, subIndex)
+                            : dispatch({
+                                type: "DailyRound/removeAdd_daily_given_treatmentFromPayload",
+                                payload: mainIndex,
+                              });
+                        }}
                         className="text-red-600 hover:text-red-800 transition"
                       >
                         <FaTrash className="text-xs" />
@@ -295,7 +310,7 @@ const DailyTreatment = () => {
           )}
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

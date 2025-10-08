@@ -127,18 +127,23 @@ function ViewDetails({ patient, onBack }) {
     ))}
   </section>
 
-  {/* Daily Given Treatment */}
-  <section className="border rounded bg-white p-3 shadow-sm">
-    <h3 className="text-base font-semibold text-gray-700 mb-1">Daily Given Treatment</h3>
-    {patient.daily_given_treatment?.map((t, index) => (
-      <div key={index} className="mb-1">
-        <p><strong>Staff ID:</strong> {t.staff_id}</p>
-        {t.given_treatment?.map((g, idx) => (
-          <p key={idx}>💉 {g.medicine_data?.medicine_name} — {g.dosage} ({g.quantity})</p>
-        ))}
-      </div>
-    ))}
-  </section>
+{/* Daily Given Treatment */}
+<section className="border rounded bg-white p-3 shadow-sm">
+  <h3 className="text-base font-semibold text-gray-700 mb-1">Daily Given Treatment</h3>
+  {patient.daily_given_treatment?.map((t, index) => (
+    <div key={index} className="mb-1">
+      <p>
+        <strong>Staff:</strong> {t.staff_id?.staff_name} ({t.staff_id?.department})
+      </p>
+      {t.given_treatment?.map((g, idx) => (
+        <p key={idx}>
+          💉 {g.medicine_data?.medicine_name} — {g.dosage} ({g.quantity})
+        </p>
+      ))}
+    </div>
+  ))}
+</section>
+
 
   {/* Payment */}
   <section className="border rounded bg-white p-3 shadow-sm">

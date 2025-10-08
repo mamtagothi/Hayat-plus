@@ -22,7 +22,6 @@ function useIpdVM() {
   const patientsData = useSelector((state) => state.ipd.items);
 
   const patients = patientsData.filter((patient) => patient.datetime_discharge === null && patient.dd_note === null );
-  console.log('re rendering ipd vm');
   useEffect(() => {
     if (status === "idle") {
       console.log("re fetch working");

@@ -1,9 +1,13 @@
 import useDoctorVM from "../../viewmodels/sub admin/useDoctorVM";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
 import Loader from "../../components/Loader";
+// import { useState } from "react";
 
 export default function DoctorsList() {
   const { allDoctor, isLoading } = useDoctorVM();
+  // const [view, setView] = useState("list");
+
+  // if (view === "add") return 
 
   if (isLoading) {
     return <Loader />;
@@ -21,6 +25,7 @@ export default function DoctorsList() {
             <div className="mb-6 flex justify-between items-center">
               <h2 className="text-2xl font-bold text-gray-800">Doctors Directory</h2>
               <button 
+              onClick={() => setView("add")}
                 className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg flex items-center"
               >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
