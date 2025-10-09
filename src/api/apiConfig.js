@@ -15,7 +15,8 @@ SCALP: `${BASE_URL}/scalp/`,
 FC: `${BASE_URL}/fc/`,
 PERSNAL_HO: `${BASE_URL}/personal_ho/`,
 DIAGNOSIS: `${BASE_URL}/diagnosis/`,
-DAILYROUND: `${BASE_URL}/ipd_daily_round/`
+DAILYROUND: `${BASE_URL}/ipd_daily_round/`,
+DELETEINVESTIGATION: `${BASE_URL}/ipd_update/`
 };
 
 

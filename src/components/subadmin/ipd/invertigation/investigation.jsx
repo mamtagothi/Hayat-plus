@@ -4,45 +4,84 @@ import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { FiTrash2 } from "react-icons/fi";
 import { FaPen } from "react-icons/fa";
+import AddInvestigation from "./addInvestigation.jsx";
+import { useDispatch } from "react-redux";
+import { deleteInvestigation } from "../../../../models/sub admin/ipd slice/investigationSlice.js";
+import useInvestigationVM from "../../../../viewmodels/sub admin/useInvestigationVM.js";
 
 const InvestigationChart = ({ onBack }) => {
   const [showDetails, setShowDetails] = useState(false);
-  const { currentPatient } = useIpdVM();
+  const { currentPatient, changeStatus } = useIpdVM();
+  const [view, setView] = useState("list");
+  const dispatch = useDispatch();
+  const { resetFieldsOfForm } = useInvestigationVM()
+  const [index, setIndex] = useState(null);
 
-  const { 
-    patient_name, age, gender, address, mobile, sr_no,
-    datetime_admission, bed_data, doctor_data, investigation_chart = [] 
+  const {
+    patient_name,
+    age,
+    gender,
+    address,
+    mobile,
+    sr_no,
+    datetime_admission,
+    bed_data,
+    doctor_data,
+    investigation_chart = [],
   } = currentPatient || {};
+
+  const handleDelete = (id, i) => {
+    const comformation = window.confirm(
+      "Are you sure you want to delete this  investigation chart"
+    );
+    if (comformation) {
+      dispatch(deleteInvestigation({ id, idx: i }));
+      changeStatus();
+    }
+  };
+
+  const handleEdit = (data) => {
+    console.log(data, "editable data");
+    dispatch({ type: "investigation/setEditableData", payload: data });
+  };
+
+  if (view === "add")
+    return <AddInvestigation onBack={() => setView("list")} />;
+
+  if (view === "edit")
+    return <AddInvestigation onBack={() => setView("list")} mode="edit"  index={index}/>;
 
   return (
     <div className="p-4 md:p-6 bg-gray-50 min-h-screen">
-             <div className="flex items-center gap-4 sticky top-0 bg-gray-100 z-10 py-4">
-         <button
-           type="button"
-           onClick={onBack}
-           className="p-2 text-black border border-blue-300 rounded hover:bg-blue-200 transition"
-         >
-           <IoMdArrowRoundBack className="text-2xl" />
-         </button>
-         <h2 className="text-xl md:text-2xl font-bold">
-           Investigation Chart
-         </h2>
-       </div>
+      <div className="flex items-center gap-4 sticky top-0 bg-gray-100 z-10 py-4">
+        <button
+          type="button"
+          onClick={onBack}
+          className="p-2 text-black border border-blue-300 rounded hover:bg-blue-200 transition"
+        >
+          <IoMdArrowRoundBack className="text-2xl" />
+        </button>
+        <h2 className="text-xl md:text-2xl font-bold">Investigation Chart</h2>
+      </div>
       {/* Patient Info Card */}
       <div className="bg-white shadow-md rounded-2xl p-4 mb-4">
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
           <div>
-            <h2 className="text-xl font-semibold text-gray-800">{patient_name}</h2>
+            <h2 className="text-xl font-semibold text-gray-800">
+              {patient_name}
+            </h2>
             <p className="text-gray-600 text-sm">
               {age} yrs | {gender}
             </p>
           </div>
           <div className="mt-2 sm:mt-0 text-sm text-gray-600">
             <p>
-              <span className="font-medium">Bed:</span> {bed_data?.name} {bed_data?.bed_number}
+              <span className="font-medium">Bed:</span> {bed_data?.name}{" "}
+              {bed_data?.bed_number}
             </p>
             <p>
-              <span className="font-medium">Doctor:</span> {doctor_data?.doctor_name}
+              <span className="font-medium">Doctor:</span>{" "}
+              {doctor_data?.doctor_name}
             </p>
           </div>
         </div>
@@ -58,12 +97,26 @@ const InvestigationChart = ({ onBack }) => {
 
         {showDetails && (
           <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600">
-            <p><span className="font-medium">IPD ID:</span> {currentPatient?.id}</p>
-            <p><span className="font-medium">SR No:</span> {sr_no}</p>
-            <p><span className="font-medium">Admission:</span> {datetime_admission}</p>
-            <p><span className="font-medium">Address:</span> {address}</p>
-            <p><span className="font-medium">Mobile:</span> {mobile}</p>
-            <p><span className="font-medium">Specialization:</span> {doctor_data?.specialization_id?.specialization_name}</p>
+            <p>
+              <span className="font-medium">IPD ID:</span> {currentPatient?.id}
+            </p>
+            <p>
+              <span className="font-medium">SR No:</span> {sr_no}
+            </p>
+            <p>
+              <span className="font-medium">Admission:</span>{" "}
+              {datetime_admission}
+            </p>
+            <p>
+              <span className="font-medium">Address:</span> {address}
+            </p>
+            <p>
+              <span className="font-medium">Mobile:</span> {mobile}
+            </p>
+            <p>
+              <span className="font-medium">Specialization:</span>{" "}
+              {doctor_data?.specialization_id?.specialization_name}
+            </p>
           </div>
         )}
       </div>
@@ -117,11 +170,18 @@ const InvestigationChart = ({ onBack }) => {
                     <td className="py-2 px-3 flex gap-3">
                       <button
                         className="text-blue-600 cursor-pointer"
-                        // onClick={() => handleEdit(inv.id)}
+                        onClick={() => {
+                          handleEdit(inv);
+                          setView("edit");
+                          setIndex(parseInt(i));
+                        }}
                       >
                         <FaPen />
                       </button>
-                      <button className="text-red-600 cursor-pointer">
+                      <button
+                        className="text-red-600 cursor-pointer"
+                        onClick={() => handleDelete(currentPatient.id, i)}
+                      >
                         <FiTrash2 />
                       </button>
                     </td>
@@ -131,14 +191,16 @@ const InvestigationChart = ({ onBack }) => {
             </table>
           </div>
         ) : (
-          <p className="text-gray-500 text-sm">No investigation records found.</p>
+          <p className="text-gray-500 text-sm">
+            No investigation records found.
+          </p>
         )}
       </div>
 
       {/* Floating Add Button */}
       <button
         className="fixed bottom-6 right-6 bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 transition-colors"
-        onClick={() => alert("Add new investigation")}
+        onClick={() => {setView("add"); dispatch({ type: "investigation/setEditableData", payload: resetFieldsOfForm });}}
       >
         <IoAdd size={24} />
       </button>
