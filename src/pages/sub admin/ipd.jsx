@@ -30,7 +30,8 @@ import {
 import Payment from "../../components/subadmin/ipd/payment/paymentInfo.jsx";
 import TreatmentInfo from "../../components/subadmin/ipd/treatment/treatmentInfo.jsx";
 import DailyRound from "../../components/subadmin/ipd/daily round/dailyround.jsx";
-import Investigation from "../../components/subadmin/ipd/invertigation/investigation.jsx";
+import Investigation from "../../components/subadmin/ipd/investigation/investigation.jsx";
+import BpSugar from "../../components/subadmin/ipd/bp Sugar Chart/bpSugarChart.jsx";
 
 const Ipd = () => {
   const {
@@ -249,7 +250,7 @@ const Ipd = () => {
 
   if (activeView ===  "investigation") return <Investigation onBack={onBack}/>
 
-  if (activeView === "bp_sugar_chart") return 
+  if (activeView === "bp_sugar_chart") return <BpSugar onBack={onBack}/>
 
   return (
     <>

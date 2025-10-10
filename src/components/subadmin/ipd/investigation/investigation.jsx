@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { IoChevronDown, IoChevronUp, IoAdd } from "react-icons/io5";
-import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
+import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { FiTrash2 } from "react-icons/fi";
 import { FaPen } from "react-icons/fa";

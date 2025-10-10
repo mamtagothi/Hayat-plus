@@ -182,25 +182,33 @@ const ipdSlice = createEntitySlice({
         payment_details: [],
         dd_note: "",
         provisional_diagnosis: [],
-        personal_H_O: []
+        personal_H_O: [],
       };
     },
     setStatusIdle: (state) => {
       state.status = "idle";
     },
     setcurrentPatient: (state, action) => {
-      state.currentItem = action.payload
+      state.currentItem = action.payload;
     },
     removeInvestigation: (state, action) => {
-  const index = action.payload;
-  if (
-    state.currentItem &&
-    Array.isArray(state.currentItem.investigation_chart)
-  ) {
-    state.currentItem.investigation_chart.splice(index, 1);
-  }
-},
-
+      const index = action.payload;
+      if (
+        state.currentItem &&
+        Array.isArray(state.currentItem.investigation_chart)
+      ) {
+        state.currentItem.investigation_chart.splice(index, 1);
+      }
+    },
+    removeBpSugar: (state, action) => {
+      const index = action.payload;
+      if (
+        state.currentItem &&
+        Array.isArray(state.currentItem.bp_sugar_chart)
+      ) {
+        state.currentItem.bp_sugar_chart.splice(index, 1);
+      }
+    },
   },
   initialStateOverrides: {
     items: [], // Will store ipd list
@@ -230,7 +238,7 @@ const ipdSlice = createEntitySlice({
       payment_details: [],
       dd_note: "", // for discharge note,
       provisional_diagnosis: [],
-      personal_H_O: []
+      personal_H_O: [],
     },
     existingData: {
       past_historys: [],
@@ -260,7 +268,7 @@ export const {
   updatePatchFormField,
   resetPatchReqFormData,
   setStatusIdle,
-  setcurrentPatient
+  setcurrentPatient,
 } = ipdSlice.actions;
 
 // Export selectors
