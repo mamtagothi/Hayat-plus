@@ -39,7 +39,7 @@ function useInvestigationVM() {
     urine: "",
     direct: "",
     platlet: "",
-    date_time: new Date().toISOString(),
+    date_time: "",
     creatinine: "",
     bilirubin_total: "",
   };

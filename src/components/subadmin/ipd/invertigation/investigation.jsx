@@ -34,10 +34,15 @@ const InvestigationChart = ({ onBack }) => {
     const comformation = window.confirm(
       "Are you sure you want to delete this  investigation chart"
     );
-    if (comformation) {
-      dispatch(deleteInvestigation({ id, idx: i }));
-      changeStatus();
-    }
+  if (comformation) {
+    dispatch(deleteInvestigation({ id, idx: i }))
+      .unwrap()
+      .then(() => {
+        dispatch({type: "ipd/removeInvestigation", payload: i}); // 👈 remove from currentItem in Redux
+        changeStatus();
+      })
+      .catch((err) => console.error("Delete failed:", err));
+  }
   };
 
   const handleEdit = (data) => {
@@ -49,7 +54,7 @@ const InvestigationChart = ({ onBack }) => {
     return <AddInvestigation onBack={() => setView("list")} />;
 
   if (view === "edit")
-    return <AddInvestigation onBack={() => setView("list")} mode="edit"  index={index}/>;
+    return <AddInvestigation onBack={() => setView("list")} mode="edit" index={index}/>;
 
   return (
     <div className="p-4 md:p-6 bg-gray-50 min-h-screen">

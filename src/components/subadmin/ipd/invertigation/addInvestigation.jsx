@@ -120,7 +120,15 @@ function AddInvestigation({ onBack, mode, index }) {
               <span className="text-blue-500 text-lg mr-2">{field.icon}</span>
               <input
                 type={field.name === "date_time" ? "datetime-local" : "text"}
-                value={valueOfInputFields[field.name]}
+                value={
+                  field.name === "date_time"
+                    ? valueOfInputFields[field.name]
+                      ? new Date(valueOfInputFields[field.name])
+                          .toISOString()
+                          .slice(0, 16) // ✅ trims to 'YYYY-MM-DDTHH:mm'
+                      : ""
+                    : valueOfInputFields[field.name] || ""
+                }
                 onChange={(e) => {
                   dispatch({
                     type: "investigation/handleChange",

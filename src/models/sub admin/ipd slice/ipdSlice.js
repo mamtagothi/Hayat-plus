@@ -190,7 +190,17 @@ const ipdSlice = createEntitySlice({
     },
     setcurrentPatient: (state, action) => {
       state.currentItem = action.payload
-    }
+    },
+    removeInvestigation: (state, action) => {
+  const index = action.payload;
+  if (
+    state.currentItem &&
+    Array.isArray(state.currentItem.investigation_chart)
+  ) {
+    state.currentItem.investigation_chart.splice(index, 1);
+  }
+},
+
   },
   initialStateOverrides: {
     items: [], // Will store ipd list

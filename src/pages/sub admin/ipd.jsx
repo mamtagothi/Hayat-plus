@@ -205,7 +205,7 @@ const Ipd = () => {
       color: "bg-pink-600 hover:bg-pink-700",
       onClick: (patient) => {
         setActiveView("bp_sugar_chart");
-        setSelectedPatient(patient);
+        setCurrentPatient(patient);
       },
       title: "BP/Sugar Chart",
       primary: false,
@@ -248,6 +248,8 @@ const Ipd = () => {
   if (activeView === "daily_round") return <DailyRound onBack={onBack}/>
 
   if (activeView ===  "investigation") return <Investigation onBack={onBack}/>
+
+  if (activeView === "bp_sugar_chart") return 
 
   return (
     <>
