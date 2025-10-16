@@ -17,7 +17,8 @@ PERSNAL_HO: `${BASE_URL}/personal_ho/`,
 DIAGNOSIS: `${BASE_URL}/diagnosis/`,
 DAILYROUND: `${BASE_URL}/ipd_daily_round/`,
 DELETEINVESTIGATION: `${BASE_URL}/ipd_update/`,
-HOSPITAL_SERVICE:  `${BASE_URL}/hospital_service/`
+HOSPITAL_SERVICE:  `${BASE_URL}/hospital_service/`,
+SPECIALIZATION: `${BASE_URL}/specialization/`
 };
 
 

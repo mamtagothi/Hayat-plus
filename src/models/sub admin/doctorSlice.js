@@ -37,12 +37,18 @@ const doctorSlice = createEntitySlice({
     items: [], // Will store doctors list
     currentItem: null,
   },
+  customReducers: {
+    setStatusIdle: (state) => {
+      state.status = "idle"
+    }
+  }
 });
 
 export const {
   setCurrentItem: setCurrentDoctor,
   clearCurrentItem: clearCurrentDoctor,
-  clearErrors
+  clearErrors,
+  setStatusIdle
 } = doctorSlice.actions;
 
 

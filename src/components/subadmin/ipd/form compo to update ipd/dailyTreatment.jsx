@@ -262,9 +262,7 @@ const DailyTreatment = ({ commonStaff, mode }) => {
                     <thead className="bg-gray-100 text-gray-700">
                       <tr>
                         <th className="px-4 py-2 text-left">Date & Time</th>
-                        <th className="px-4 py-2 text-left">Staff</th>
                         <th className="px-4 py-2 text-left">Medicine</th>
-                        <th className="px-4 py-2 text-left">Quantity</th>
                         <th className="px-4 py-2 text-left">Dosage</th>
                         <th className="px-4 py-2 text-left">Action</th>
                       </tr>
@@ -280,12 +278,8 @@ const DailyTreatment = ({ commonStaff, mode }) => {
                               {new Date(entry.datetime).toLocaleString()}
                             </td>
                             <td className="px-4 py-2">
-                              {entry.staff_id?.staff_name || "N/A"}
-                            </td>
-                            <td className="px-4 py-2">
                               {treat.medicine_data?.medicine_name || "N/A"}
                             </td>
-                            <td className="px-4 py-2">{treat.quantity}</td>
                             <td className="px-4 py-2">{treat.dosage || "-"}</td>
                             <td className="px-4 py-2">
                               <button

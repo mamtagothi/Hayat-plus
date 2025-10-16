@@ -346,17 +346,44 @@ const ChiefComplaintsInput = ({
                     key={i}
                     className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 hover:shadow transition"
                   >
+                    {console.log(existingChiefComplaint, "data sturcture")}
                     <div className="flex justify-between items-start mb-2">
-                      <div>
-                        <p className="text-sm text-gray-700 mb-1">
-                          <strong>Date:</strong> {item.datetime}
+                      <div className="text-sm text-gray-700 space-y-1">
+                        {/* Complaint Name */}
+                        <p>
+                          <strong className="font-medium text-gray-800">
+                            Name:
+                          </strong>{" "}
+                          {item.complaints_data?.name || "N/A"}
                         </p>
-                        <p className="text-sm text-gray-700">
-                          <strong>Staff:</strong>{" "}
-                          {item.staff_data?.staff_name ||
-                            `ID: ${item.staff_data?.id}`}
+
+                        {/* Duration */}
+                        <p>
+                          <strong className="font-medium text-gray-800">
+                            Duration:
+                          </strong>{" "}
+                          {item.duration || "N/A"}
                         </p>
+
+                        {/* Status (conditionally rendered) */}
+                        {item.status && (
+                          <p>
+                            <strong className="font-medium text-gray-800">
+                              Status:
+                            </strong>{" "}
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-xs font-semibold ${
+                                item.status.toLowerCase() === "ok"
+                                  ? "bg-green-100 text-green-700"
+                                  : "bg-yellow-100 text-yellow-700"
+                              }`}
+                            >
+                              {item.status}
+                            </span>
+                          </p>
+                        )}
                       </div>
+
                       <FiTrash2
                         onClick={() =>
                           removeToArray(i, "daily_chief_complaints")

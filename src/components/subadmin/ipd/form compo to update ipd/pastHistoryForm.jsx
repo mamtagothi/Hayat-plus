@@ -294,7 +294,7 @@ const PastHistoryInput = ({
                       className="flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition p-3 rounded-xl border border-gray-200"
                     >
                       <span className="text-sm">
-                        {item.duration} ({item.past_history_data.name})
+                        {item.past_history_data.name} ({item.duration}) 
                       </span>
                       <FiTrash2
                         className="text-gray-400 cursor-not-allowed"

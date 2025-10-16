@@ -423,9 +423,7 @@ export default function SuperAdminDashboard() {
         handleLogout={handleLogout}
       />
       <div className="flex-1 overflow-hidden">
-        <Header
-          title={activeTab.charAt(0).toUpperCase() + activeTab.slice(1)}
-        />
+        <Header />
         {doctorId ? (
           <OPDForm doctorId={doctorId} />
         ) : (

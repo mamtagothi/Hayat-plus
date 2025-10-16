@@ -1,6 +1,6 @@
 import React from 'react';
 
-const Header = React.memo(({ title, toggleSidebar, className = "" }) => (
+const Header = React.memo(({ toggleSidebar, className = "" }) => (
   <header className={`bg-white shadow-sm p-4 flex justify-between items-center ${className}`}>
     {/* Burger Menu for Mobile */}
     <button 
@@ -21,8 +21,6 @@ const Header = React.memo(({ title, toggleSidebar, className = "" }) => (
         />
       </svg>
     </button>
-
-    <h1 className="text-xl font-semibold text-gray-800">{title}</h1>
     
     <div className="flex items-center space-x-4">
       <button className="relative">

@@ -143,11 +143,11 @@ function ExaminationSection({
                         <p className="text-xs text-gray-700 mb-1">
                           <strong>Date:</strong> {item.date_time}
                         </p>
-                        <p className="text-xs text-gray-700">
+                        {/* <p className="text-xs text-gray-700">
                           <strong>Staff:</strong>{" "}
                           {item.staff_data?.staff_name ||
                             `ID: ${item.staff_data?.id}`}
-                        </p>
+                        </p> */}
                       </div>
                       <FiTrash2
                         className="text-gray-400 cursor-not-allowed"
@@ -155,11 +155,11 @@ function ExaminationSection({
                       />
                     </div>
 
-                    <ul className="ml-2 text-xs text-gray-800 space-y-2">
+                    <ul className="ml-2 text-xs text-gray-800 space-y-2 flex">
                       {fields.map((f) => (
                         <li
                           key={f.name}
-                          className="pl-2 border-l-2 border-blue-500"
+                          className="pl-2"
                         >
                           <strong>{f.label}:</strong> {item[f.name]}
                         </li>
