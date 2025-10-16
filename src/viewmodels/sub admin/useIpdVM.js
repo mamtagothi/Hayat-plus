@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import {
   fetchIpd,
@@ -20,8 +20,9 @@ function useIpdVM() {
   const status = useSelector(selectIpdStatus);
   const currentPatient = useSelector(selectedPatient);
   const patientsData = useSelector((state) => state.ipd.items);
+  const [isDischarge, setIsDischarge] = useState(0)
 
-  const patients = patientsData.filter((patient) => patient.datetime_discharge === null && patient.dd_note === null );
+  const patients = patientsData.filter((patient) => patient.is_discharge === isDischarge);
   useEffect(() => {
     if (status === "idle") {
       console.log("re fetch working");
@@ -272,7 +273,9 @@ const setCurrentPatient = (data) =>  {
     demoPatientData,
     changeStatus,
     currentPatient,
-    setCurrentPatient
+    setCurrentPatient,
+    setIsDischarge,
+    isDischarge
   };
 }
 

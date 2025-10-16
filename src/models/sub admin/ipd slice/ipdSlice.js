@@ -209,6 +209,68 @@ const ipdSlice = createEntitySlice({
         state.currentItem.bp_sugar_chart.splice(index, 1);
       }
     },
+    setInitialDataInhospital_service_data: (state, action) => {
+      state.hospital_service_data = action.payload;
+    },
+    calculateHospitalServiceTotals: (state) => {
+      const { services, discount_total, advanced_paid } =
+        state.hospital_service_data;
+
+      // 1️⃣ Calculate gross total from all services
+      const gross_total = services.reduce(
+        (sum, srv) => sum + (srv.total || 0),
+        0
+      );
+
+      // 2️⃣ Compute net total (after discount)
+      const net_total = gross_total - Number(discount_total || 0);
+
+      // 3️⃣ Calculate balance due
+      const balance = Math.max(net_total - Number(advanced_paid || 0), 0);
+
+      // 4️⃣ Set all derived fields
+      state.hospital_service_data.gross_total = gross_total;
+      state.hospital_service_data.net_total = net_total;
+      state.hospital_service_data.balance = balance;
+      state.hospital_service_data.total_paid = Number(advanced_paid || 0);
+      state.hospital_service_data.total_due = balance;
+
+      // 🔁 Sync with currentItem (if available)
+      if (state.currentItem?.hospital_service_data) {
+        state.currentItem.hospital_service_data = {
+          ...state.hospital_service_data,
+        };
+      }
+    },
+    addServicesInsetInitialDataInhospital_service_data: (state, action) => {
+      state.hospital_service_data.services.push(action.payload);
+      if (state.currentItem?.hospital_service_data?.services) {
+        state.currentItem.hospital_service_data.services.push(action.payload);
+      }
+      // Auto update totals
+      ipdSlice.caseReducers.calculateHospitalServiceTotals(state);
+    },
+    deleteServicesInsetInitialDataInhospital_service_data: (state, action) => {
+      const result = state.hospital_service_data.services.filter(
+        (_, i) => i !== action.payload
+      );
+      state.hospital_service_data.services = result;
+      if (state.currentItem?.hospital_service_data) {
+        state.currentItem.hospital_service_data.services = result;
+      }
+      // Auto update totals
+      ipdSlice.caseReducers.calculateHospitalServiceTotals(state);
+    },
+    handleChangeHospital_service_data: (state, action) => {
+      const { name, value } = action.payload;
+      state.hospital_service_data[name] = value;
+      // Recalculate derived totals
+      ipdSlice.caseReducers.calculateHospitalServiceTotals(state);
+    },
+    convertServicesIntoValidPayload: (state, action) => {
+      state.hospital_service_data.services = action.payload;
+    },
+
   },
   initialStateOverrides: {
     items: [], // Will store ipd list
@@ -250,6 +312,19 @@ const ipdSlice = createEntitySlice({
       given_medicine: [],
       payment_details: [],
       dd_note: "", // or null
+    },
+    hospital_service_data: {
+      gross_total: 0,
+      advanced_paid: 0,
+      discount_total: 0,
+      net_total: 0,
+      balance: 0,
+      total_paid: 0,
+      total_due: 0,
+      is_settled: true,
+      is_receive: 0,
+      services: [],
+      payment_history: [],
     },
   },
 });

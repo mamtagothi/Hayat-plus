@@ -16,6 +16,7 @@ import diagnosisReducer  from "./models/sub admin/diagnosisSlice.js"
 import dailyRoundReducer from "./models/sub admin/dailyRoundSlice.js"
 import investigationReducer from  "./models/sub admin/ipd slice/investigationSlice.js";
 import bpsugarReducer from  "./models/sub admin/ipd slice/bpsugarSlice.js";
+import hospitalServiceReducer from  "./models/sub admin/ipd slice/hospitalServiceSlice.js";
 
  const store = configureStore({
   reducer: {
@@ -35,7 +36,8 @@ import bpsugarReducer from  "./models/sub admin/ipd slice/bpsugarSlice.js";
     diagnosis: diagnosisReducer,
     DailyRound: dailyRoundReducer,
     investigation: investigationReducer,
-    bpsugar: bpsugarReducer
+    bpsugar: bpsugarReducer,
+    hospitalService: hospitalServiceReducer
   },
     middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

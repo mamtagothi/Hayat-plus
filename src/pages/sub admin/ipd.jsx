@@ -32,6 +32,8 @@ import TreatmentInfo from "../../components/subadmin/ipd/treatment/treatmentInfo
 import DailyRound from "../../components/subadmin/ipd/daily round/dailyround.jsx";
 import Investigation from "../../components/subadmin/ipd/investigation/investigation.jsx";
 import BpSugar from "../../components/subadmin/ipd/bp Sugar Chart/bpSugarChart.jsx";
+import Invoice from "../../components/subadmin/ipd/invoice/invoice.jsx";
+import { useDispatch } from "react-redux";
 
 const Ipd = () => {
   const {
@@ -43,6 +45,8 @@ const Ipd = () => {
     updateIpdData,
     demoPatientData,
     setCurrentPatient,
+    setIsDischarge,
+    isDischarge,
   } = useIpdVM();
   const { updateBedStatus } = useBedVM();
   const [activeView, setActiveView] = useState("list");
@@ -51,6 +55,7 @@ const Ipd = () => {
   const [toggleDischargeForm, setToggleDischargeForm] = useState(false);
   const [currentDate, setCurrentDate] = useState(new Date());
   const [filteredPatients, setFilteredPatients] = useState([]);
+  const dispatch = useDispatch();
 
   const onBack = () => {
     setActiveView("list");
@@ -66,7 +71,7 @@ const Ipd = () => {
       isSameDay(new Date(p.date), currentDate)
     );
     setFilteredPatients(filtered); // initial table display
-  }, [currentDate, loading]);
+  }, [currentDate, loading, isDischarge]);
 
   const handlePrevDate = () => setCurrentDate((prev) => subDays(prev, 1));
   const handleNextDate = () => setCurrentDate((prev) => addDays(prev, 1));
@@ -151,7 +156,13 @@ const Ipd = () => {
       color: "bg-teal-600 hover:bg-teal-700",
       onClick: (patient) => {
         setActiveView("invoice");
-        setSelectedPatient(patient);
+        setCurrentPatient(patient);
+        if (patient?.hospital_service_data.length !== 0) {
+          dispatch({
+            type: "ipd/setInitialDataInhospital_service_data",
+            payload: patient?.hospital_service_data,
+          });
+        }
       },
       title: "View Invoice",
       primary: false,
@@ -246,17 +257,19 @@ const Ipd = () => {
 
   if (activeView === "treatment") return <TreatmentInfo onBack={onBack} />;
 
-  if (activeView === "daily_round") return <DailyRound onBack={onBack}/>
+  if (activeView === "daily_round") return <DailyRound onBack={onBack} />;
 
-  if (activeView ===  "investigation") return <Investigation onBack={onBack}/>
+  if (activeView === "investigation") return <Investigation onBack={onBack} />;
 
-  if (activeView === "bp_sugar_chart") return <BpSugar onBack={onBack}/>
+  if (activeView === "bp_sugar_chart") return <BpSugar onBack={onBack} />;
+
+  if (activeView === "invoice") return <Invoice onBack={onBack} />;
 
   return (
     <>
       {toggleDischargeForm && (
         <DischargeForm
-          title="Discharge Patient"
+          title={selectedPatient.is_discharge === 1 ? `Undischarge Patient` : `Discharge Patient`}
           onClose={() => setToggleDischargeForm(false)}
           fields={[
             {
@@ -292,12 +305,14 @@ const Ipd = () => {
               data: {
                 datetime_discharge: form.dischargeDateTime,
                 dd_note: form.dischargeNote,
+                is_discharge: selectedPatient.is_discharge === 1 ? 0 : 1,
+                discharge_status: selectedPatient.is_discharge === 1 ? "Admitted" : "Discharged",
               },
             });
 
             await updateBedStatus({
               id: selectedPatient.bed_data.id,
-              data: { status: "vacant" },
+              data: { status: selectedPatient.is_discharge === 1 ? "occupied" : "vacant" },
             });
 
             setToggleDischargeForm(false);
@@ -314,23 +329,46 @@ const Ipd = () => {
       <div className="p-4 h-[calc(100vh-120px)] overflow-auto">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+            {/* Title */}
             <h2 className="text-2xl font-bold text-gray-800">
-              IPD Patient Records
+              IPD Patient
             </h2>
+            {/* Search Bar */}
             <div className="relative w-full sm:w-80">
               <AiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg" />
               <input
                 type="text"
                 placeholder="Search by name, ID, or mobile"
                 onChange={(e) => handleSearch(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
+                className="w-full pl-10 pr-4 py-3 cursor-pointer border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
               />
             </div>
+
+            {/* Toggle Discharge */}
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-gray-700">
+                {isDischarge === 1 ? "Discharged" : "Admitted"}
+              </span>
+              <button
+                onClick={() => setIsDischarge((prev) => (prev === 1 ? 0 : 1))}
+                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
+                  isDischarge === 1 ? "bg-green-500" : "bg-gray-300"
+                }`}
+              >
+                <span
+                  className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
+                    isDischarge === 1 ? "translate-x-5" : "translate-x-1"
+                  }`}
+                />
+              </button>
+            </div>
+
+            {/* Date Controls + Stats + Toggle */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
               <div className="flex items-center gap-3">
                 <button
                   onClick={handlePrevDate}
-                  className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+                  className="flex items-center cursor-pointer gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
                 >
                   Previous
                 </button>
@@ -341,14 +379,16 @@ const Ipd = () => {
                   onChange={(e) => setCurrentDate(new Date(e.target.value))}
                   className="px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 />
+
                 <button
                   onClick={handleNextDate}
-                  className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+                  className="flex items-center gap-1 bg-blue-100 cursor-pointer hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
                 >
                   Next
                 </button>
               </div>
 
+              {/* Patient Count */}
               <div className="text-gray-700 text-sm sm:text-base font-medium">
                 Total Patients:{" "}
                 <span className="text-blue-600 font-semibold">
@@ -356,14 +396,16 @@ const Ipd = () => {
                 </span>
               </div>
             </div>
+
+            {/* Add IPD Button */}
             <button
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
+              className="bg-blue-600 hover:bg-blue-700 text-white cursor-pointer font-medium py-2 px-4 rounded-md shadow transition-colors"
               onClick={() => {
                 setActiveView("add");
                 clearFormData();
               }}
             >
-              + Add IPD
+              + Add
             </button>
           </div>
 
@@ -444,22 +486,39 @@ const Ipd = () => {
                                   key={idx}
                                   className="flex-shrink-0 grid grid-cols-1 gap-2"
                                 >
-                                  {pair.map(
-                                    (btn, i) =>
-                                      btn && (
-                                        <button
-                                          key={i}
-                                          className={`${btn.color} text-white px-2 py-1 cursor-pointer rounded-md flex items-center gap-1 text-xs whitespace-nowrap transition-colors duration-200`}
-                                          title={btn.title}
-                                          onClick={() => btn.onClick(patient)}
-                                        >
-                                          {btn.icon}
-                                          <span className="hidden sm:inline">
-                                            {btn.label}
-                                          </span>
-                                        </button>
-                                      )
-                                  )}
+                                  {pair.map((btn, i) => {
+                                    if (!btn) return null;
+
+                                    // ✅ Custom logic for Discharge button
+                                    const isDischargeButton =
+                                      btn.label === "Discharged";
+                                    const isDischarged =
+                                      patient.is_discharge === 1;
+
+                                    const dynamicLabel =
+                                      isDischargeButton && isDischarged
+                                        ? "UnDischarge"
+                                        : btn.label;
+
+                                    const dynamicColor =
+                                      isDischargeButton && isDischarged
+                                        ? "bg-red-600 hover:bg-red-700"
+                                        : btn.color;
+
+                                    return (
+                                      <button
+                                        key={i}
+                                        className={`${dynamicColor} text-white px-2 py-1 cursor-pointer rounded-md flex items-center gap-1 text-xs whitespace-nowrap transition-colors duration-200`}
+                                        title={btn.title}
+                                        onClick={() => btn.onClick(patient)}
+                                      >
+                                        {btn.icon}
+                                        <span className="hidden sm:inline">
+                                          {dynamicLabel}
+                                        </span>
+                                      </button>
+                                    );
+                                  })}
                                 </div>
                               ))}
                           </div>

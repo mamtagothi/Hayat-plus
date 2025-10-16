@@ -129,7 +129,7 @@ const BpSugarChart = ({ onBack }) => {
       {/* Investigation Chart */}
       <div className="bg-white shadow-md rounded-2xl p-4 relative">
         <h3 className="text-lg font-semibold text-gray-800 mb-3">
-          Investigation Chart
+          BP/Sugar Chart
         </h3>
 
         {bp_sugar_chart.length > 0 ? (
@@ -183,7 +183,7 @@ const BpSugarChart = ({ onBack }) => {
           </div>
         ) : (
           <p className="text-gray-500 text-sm">
-            No investigation records found.
+            No BP/Sugar records found.
           </p>
         )}
       </div>

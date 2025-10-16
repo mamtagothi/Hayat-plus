@@ -1,12 +1,12 @@
 import React, { useState } from "react";
-import InputField from "../../../../components/subadmin/input.jsx"; // adjust path
+import InputField from "../../../../components/subadmin/input.jsx";
 import { IoMdArrowRoundBack } from "react-icons/io";
 
 const DischargeForm = ({
   title = "Discharge Patient",
   fields = [],
   onSubmit,
-  onClose,  
+  onClose,
 }) => {
   const initialState = fields.reduce((acc, field) => {
     acc[field.name] = field.defaultValue || "";
@@ -26,7 +26,9 @@ const DischargeForm = ({
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await onSubmit(form); // handle validation inside `onSubmit`
+      await onSubmit(form);
+      console.log(form, "add service form data");
+      
     } catch (error) {
       alert("Something went wrong.");
       console.error(error);
@@ -55,18 +57,42 @@ const DischargeForm = ({
         {/* Fields */}
         <div className="space-y-5">
           {fields.map((field) => (
-            <InputField
-              key={field.name}
-              label={field.label}
-              name={field.name}
-              type={field.type}
-              value={form[field.name]}
-              onChange={handleChange}
-              placeholder={field.placeholder}
-              required={field.required}
-              inputMode={field.inputMode}
-              className="rounded-md shadow-sm"
-            />
+            <div key={field.name}>
+              {/* If field has options, render select */}
+              {field.options ? (
+                <div className="flex flex-col">
+                  <label className="font-medium mb-1">{field.label}</label>
+                  <input
+                    name={field.name}
+                    value={form[field.name]}
+                    onChange={handleChange}
+                    list="hospital service data"
+                    required={field.required}
+                    className="border border-gray-300 rounded-md px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  />
+                  <datalist id="hospital service data">
+                    {field.options.map((opt) => (
+                      <option key={opt.id} value={opt.id}>
+                        {opt.name}
+                      </option>
+                    ))}
+                    </datalist>
+
+                </div>
+              ) : (
+                <InputField
+                  label={field.label}
+                  name={field.name}
+                  type={field.type}
+                  value={form[field.name]}
+                  onChange={handleChange}
+                  placeholder={field.placeholder}
+                  required={field.required}
+                  inputMode={field.inputMode}
+                  className="rounded-md shadow-sm"
+                />
+              )}
+            </div>
           ))}
         </div>
 
