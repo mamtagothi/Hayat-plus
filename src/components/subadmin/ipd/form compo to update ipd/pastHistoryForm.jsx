@@ -20,7 +20,7 @@ const PastHistoryInput = ({
   const [duration, setDuration] = useState("");
   const [durationInput, setDurationInput] = useState("");
   const [pastHistoryData, setPastHistoryData] = useState("");
-  const { addToArray, patchReqFormData, removeToArray, existingPastHistorys } =
+  const { addToArray, patchReqFormData, removeToArray, existingPastHistorys, delteIpdOtherService, currentPatient } =
     useIpdVM();
   // const { complaintOptions } = useHistoryVM();
   const [showExisting, setShowExisting] = useState(false);
@@ -297,8 +297,9 @@ const PastHistoryInput = ({
                         {item.past_history_data.name} ({item.duration}) 
                       </span>
                       <FiTrash2
-                        className="text-gray-400 cursor-not-allowed"
-                        title="Cannot delete existing entry"
+                        className="text-gray-400 cursor-pointer"
+                        title="delete existing entry"
+                        onClick={() => delteIpdOtherService(currentPatient.id, i, "past_historys")}
                       />
                     </li>
                   ))}
