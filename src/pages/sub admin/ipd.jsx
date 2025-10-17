@@ -113,6 +113,7 @@ const Ipd = () => {
       onClick: (patient) => {
         setActiveView("update");
         setSelectedPatient(patient);
+        setCurrentPatient(patient);
       },
       title: "Update",
       primary: true,

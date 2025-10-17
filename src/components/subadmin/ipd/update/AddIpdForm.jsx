@@ -28,14 +28,15 @@ function AddIpdForm({ onBack, readOnly, heading }) {
     inputFieldsForSr_noDate,
     handleChange,
     updateIpdData,
-    patchReqFormData
+    patchReqFormData,
+    changeStatus
   } = useIpdVM();
   const { vacantBeds, removeBed, clearForm, allBeds, updateBedStatus } =
     useBedVM();
   const { allDoctor } = useDoctorVM();
   const { allHistory } = useHistoryVM();
   const payload = useSelector((state) => state.ipd.patchReqFormData);
-  const id = useSelector((state) => state.ipd.existingData.id);
+  const id = useSelector((state) => state.ipd.existingData?.id);
   const dispatch = useDispatch();
   const [commonStaff, setCommonStaff] = useState("");
 
@@ -92,7 +93,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
           {/* Back Button */}
           <button
             type="button"
-            onClick={onBack}
+            onClick={() =>{ onBack(); changeStatus();}}
             className="px-2 py-1 text-sm text-black border border-blue-300 rounded hover:bg-blue-200 transition"
           >
             <IoMdArrowRoundBack className="text-2xl" />
@@ -277,7 +278,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
             {/* showing all the fields at once in case user want to fill all info in one go */}
             {/* {readOnly && ( */}
             <>
-              <Staff commonStaff={commonStaff} setCommonStaff={setCommonStaff}/>
+              {/* <Staff commonStaff={commonStaff} setCommonStaff={setCommonStaff}/> */}
               <ChiefComplaintsInput mode="ipd" commonStaff={commonStaff} patchReqFormData={patchReqFormData}/>
               <PastHistoryInput
                 mode="ipd"

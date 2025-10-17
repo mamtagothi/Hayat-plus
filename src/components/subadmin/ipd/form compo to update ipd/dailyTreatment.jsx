@@ -18,7 +18,7 @@ const DailyTreatment = ({ commonStaff, mode }) => {
   const [error, setError] = useState("");
 
   const existingDailyTreatment = useSelector(
-    (state) => state.ipd.existingData.daily_given_treatment
+    (state) => state.ipd.existingData?.daily_given_treatment
   );
   const { updateTreatment, deleteTreatment } = useIpdVM();
 

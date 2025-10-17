@@ -12,25 +12,30 @@ import {
   updateIpd,
   setStatusIdle,
   selectedPatient,
-  setcurrentPatient
+  setcurrentPatient,
 } from "../../models/sub admin/ipd slice/ipdSlice";
+import { apiDelete } from "../../utils/apiUtils";
+import API_ENDPOINTS from "../../api/apiConfig";
 
 function useIpdVM() {
   const dispatch = useDispatch();
   const status = useSelector(selectIpdStatus);
   const currentPatient = useSelector(selectedPatient);
   const patientsData = useSelector((state) => state.ipd.items);
-  const [isDischarge, setIsDischarge] = useState(0)
+  const [isDischarge, setIsDischarge] = useState(0);
 
-  const patients = patientsData.filter((patient) => patient.is_discharge === isDischarge);
+  const existData = useSelector(existingData);
+
+  const patients = patientsData.filter(
+    (patient) => patient.is_discharge === isDischarge
+  );
   useEffect(() => {
     if (status === "idle") {
-      console.log("re fetch working");
       dispatch(fetchIpd());
     }
   }, [status, dispatch]);
 
-  const patchReqFormData = useSelector((state) => state.ipd.patchReqFormData)
+  const patchReqFormData = useSelector((state) => state.ipd.patchReqFormData);
 
   const formData = useSelector((state) => state.ipd.formData);
 
@@ -58,8 +63,6 @@ function useIpdVM() {
       removeIpd(id);
     }
   };
-
-
 
   const inputFieldsForNameAgeDataTime = [
     {
@@ -140,104 +143,125 @@ function useIpdVM() {
   };
 
   const removeToArray = (index, type) => {
-  dispatch({
-    type: "ipd/removeFromPatchArray",
-    payload: { field: type, index },
-  });
-};
+    dispatch({
+      type: "ipd/removeFromPatchArray",
+      payload: { field: type, index },
+    });
+  };
 
-const setExistingData = (data) => {
-  dispatch({type: 'ipd/setExistingData', payload: data})
-}
+  const setExistingData = (data) => {
+    dispatch({ type: "ipd/setExistingData", payload: data });
+  };
 
-const existData = useSelector(existingData);
+  const addChiefComplaintEntry = (staff_data, complaintsArray, condition) => {
+    const newComplaint = complaintsArray.map((c) => ({
+      duration: c.duration,
+      status: condition,
+      complaints_data: Number(c.complaints_data),
+    }));
 
-const addChiefComplaintEntry = (datetime, staff_data, complaintsArray, condition) => {
-  const newComplaint = complaintsArray.map((c) => ({
-    duration: c.duration,
-    status: condition,
-    complaints_data: Number(c.complaints_data),
-  }));
+    dispatch({
+      type: "ipd/mergeIntoPatchArray",
+      payload: {
+        field: "daily_chief_complaints",
+        staff_data, // Will be converted to number
+        chief_complaints: newComplaint,
+      },
+    });
+  };
 
-  dispatch({
-    type: "ipd/mergeIntoPatchArray",
-    payload: {
-      field: "daily_chief_complaints",
-      datetime,  // Will be normalized in reducer
-      staff_data, // Will be converted to number
-      chief_complaints: newComplaint,
-    },
-  });
-};
+  const updateGeneralExamination = (entry) => {
+    console.log(entry);
 
-const updateGeneralExamination = (entry) => {
-  console.log(entry)
+    dispatch({
+      type: "ipd/updateExamination",
+      payload: { entry, section: "general_examination" },
+    });
+  };
 
-  dispatch({type: 'ipd/updateExamination', payload: {entry, section: 'general_examination'}})
-}
+  const updateSystematicExamination = (entry) => {
+    console.log(entry);
 
-const updateSystematicExamination = (entry) => {
-  console.log(entry)
+    dispatch({
+      type: "ipd/updateExamination",
+      payload: { entry, section: "systemetic_examination" },
+    });
+  };
 
-  dispatch({type: 'ipd/updateExamination', payload: {entry, section: 'systemetic_examination'}})
-}
+  const updateDailyExamination = (entry) => {
+    console.log(entry);
 
-const updateDailyExamination = (entry) => {
-  console.log(entry)
+    dispatch({
+      type: "ipd/updateExamination",
+      payload: { entry, section: "daily_examination" },
+    });
+  };
 
-  dispatch({type: 'ipd/updateExamination', payload: {entry, section: 'daily_examination'}})
-}
-
-const updateTreatment = (payload) => {
+  const updateTreatment = (payload) => {
     dispatch(updateOrAppendTreatment(payload));
   };
 
-const deleteTreatment = (mainIndex, subIndex) => {
+  const deleteTreatment = (mainIndex, subIndex) => {
     dispatch(removeTreatmentItem({ mainIndex, subIndex }));
   };
 
-const updateIpdData = (id, data) => {
-  dispatch(updateIpd(id, data));
-}
+  const updateIpdData = (id, data) => {
+    dispatch(updateIpd(id, data));
+  };
 
-const changeStatus = () => {
+  const changeStatus = () => {
     dispatch(setStatusIdle());
   };
 
-const setCurrentPatient = (data) =>  {
-  dispatch(setcurrentPatient(data))
-}
+  const setCurrentPatient = (data) => {
+    dispatch(setcurrentPatient(data));
+  };
+
+  const delteIpdOtherService = async (id, index, serviceName) => {
+    const confirm = window.confirm("Are you sure you want to delete this data");
+    if (confirm) {
+      const res = await apiDelete(
+        `${API_ENDPOINTS.DELETEINVESTIGATION}/${id}/${serviceName}/${index}/`
+      );
+      if(res.message === `Item at index ${index} deleted`) {
+        dispatch({
+          type: "ipd/filterOutExistingData",
+          payload: { index: index, name: serviceName },
+        });
+      }
+    }
+  };
 
   //? just to display receipt demo
 
   const demoPatientData = {
-  id: 1012,
-  patient_name: "Ravi Kumar",
-  age: 34,
-  gender: "Male",
-  date: "2025-08-08",
-  mobile_no: "9876543210",
-  address: "123, M.G. Road, Lucknow, UP",
-  total_amount: 1550,
-  payment_mode: "UPI",
-  doctor_data: {
-    doctor_name: "Dr. Neha Sharma"
-  },
-  service_id: [
-    {
-      service_name: "General Consultation",
-      service_price: 500
+    id: 1012,
+    patient_name: "Ravi Kumar",
+    age: 34,
+    gender: "Male",
+    date: "2025-08-08",
+    mobile_no: "9876543210",
+    address: "123, M.G. Road, Lucknow, UP",
+    total_amount: 1550,
+    payment_mode: "UPI",
+    doctor_data: {
+      doctor_name: "Dr. Neha Sharma",
     },
-    {
-      service_name: "Blood Test",
-      service_price: 350
-    },
-    {
-      service_name: "X-Ray Chest",
-      service_price: 700
-    }
-  ]
-};
+    service_id: [
+      {
+        service_name: "General Consultation",
+        service_price: 500,
+      },
+      {
+        service_name: "Blood Test",
+        service_price: 350,
+      },
+      {
+        service_name: "X-Ray Chest",
+        service_price: 700,
+      },
+    ],
+  };
 
   return {
     loading: status === "loading",
@@ -255,13 +279,13 @@ const setCurrentPatient = (data) =>  {
     addToArray,
     patchReqFormData,
     removeToArray,
-    existingPastHistorys: existData.past_historys || [],
-    existingChiefComplaint: existData.daily_chief_complaints || [],
-    existingGenralExamination: existData.general_examination || [],
-    existingSystematicExamination: existData.systemetic_examination || [],
-    existingDailyExamination: existData.daily_examination || [],
-    existingProvisonalDiagnosis: existData.provisional_diagnosis || [],
-    existingPersonalHO: existData.personal_H_O || [],
+    existingPastHistorys: existData?.past_historys || [],
+    existingChiefComplaint: existData?.daily_chief_complaints || [],
+    existingGenralExamination: existData?.general_examination || [],
+    existingSystematicExamination: existData?.systemetic_examination || [],
+    existingDailyExamination: existData?.daily_examination || [],
+    existingProvisonalDiagnosis: existData?.provisional_diagnosis || [],
+    existingPersonalHO: existData?.personal_H_O || [],
     setExistingData,
     addChiefComplaintEntry,
     updateGeneralExamination,
@@ -275,7 +299,8 @@ const setCurrentPatient = (data) =>  {
     currentPatient,
     setCurrentPatient,
     setIsDischarge,
-    isDischarge
+    isDischarge,
+    delteIpdOtherService,
   };
 }
 

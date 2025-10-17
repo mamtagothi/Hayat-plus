@@ -28,6 +28,16 @@ export const deleteIpd = createGenericThunk("ipd/deleteIpd", async (id) => {
   return id;
 });
 
+export const deleteIpdServices = createGenericThunk(
+  "ipd/deleteIpdServices",
+  async (id, index, serviceName) => {
+    await apiDelete(
+      `${API_ENDPOINTS.DELETEINVESTIGATION}/${id}/${serviceName}/${index}/`
+    );
+    return id;
+  }
+);
+
 const ipdSlice = createEntitySlice({
   name: "ipd",
   fetchThunk: fetchIpd,
@@ -71,34 +81,27 @@ const ipdSlice = createEntitySlice({
     setExistingData: (state, action) => {
       state.existingData = action.payload;
     },
+    filterOutExistingData: (state, action) => {
+      const {index, name} = action.payload;
+      state.existingData[name] = state.existingData[name].filter((d, i) => i !== index)
+    },
     mergeIntoPatchArray: (state, action) => {
-      const { field, datetime, staff_data, chief_complaints } = action.payload;
+      const { field, chief_complaints } = action.payload;
 
+      // Ensure the field array exists
       if (!Array.isArray(state.patchReqFormData[field])) {
         state.patchReqFormData[field] = [];
       }
 
-      // Convert to date-only string (YYYY-MM-DD)
-      const dateKey = new Date(datetime).toISOString().slice(0, 10);
-      const staffId = Number(staff_data);
+      // Each complaint has { status, duration, complaints_data }
+      const formattedComplaints = chief_complaints.map((item) => ({
+        status: item.status,
+        duration: item.duration,
+        complaints_data: item.complaints_data, // assuming it's just an ID (e.g., 176)
+      }));
 
-      const existingEntry = state.patchReqFormData[field].find(
-        (item) =>
-          new Date(item.datetime).toISOString().slice(0, 10) === dateKey &&
-          Number(item.staff_data) === staffId
-      );
-
-      if (existingEntry) {
-        // Merge complaints
-        existingEntry.chief_complaints.push(...chief_complaints);
-      } else {
-        // Create new entry with original datetime
-        state.patchReqFormData[field].push({
-          datetime, // Keep original datetime
-          staff_data: staffId,
-          chief_complaints: [...chief_complaints], // Clone array
-        });
-      }
+      // Push into the array
+      state.patchReqFormData[field].push(...formattedComplaints);
     },
     updateExamination: (state, action) => {
       const { entry, section } = action.payload; // `section` = 'general_examination' or 'systematic_examination'
@@ -270,7 +273,6 @@ const ipdSlice = createEntitySlice({
     convertServicesIntoValidPayload: (state, action) => {
       state.hospital_service_data.services = action.payload;
     },
-
   },
   initialStateOverrides: {
     items: [], // Will store ipd list

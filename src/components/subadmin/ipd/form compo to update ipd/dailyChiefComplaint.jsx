@@ -13,8 +13,13 @@ const ChiefComplaintsInput = ({
   commonStaff,
   patchReqFormData,
 }) => {
-  const { existingChiefComplaint, addChiefComplaintEntry, removeToArray } =
-    useIpdVM();
+  const {
+    existingChiefComplaint,
+    addChiefComplaintEntry,
+    removeToArray,
+    delteIpdOtherService,
+    currentPatient,
+  } = useIpdVM();
 
   const { complaints } = useFcVM();
 
@@ -26,23 +31,23 @@ const ChiefComplaintsInput = ({
 
   const [showExistingChief, setShowExistingChief] = useState(false);
 
-  const getStartOfDayISO = () => {
-    const now = new Date();
+  // const getStartOfDayISO = () => {
+  //   const now = new Date();
 
-    // Get IST offset in milliseconds (UTC+5:30 = 330 minutes)
-    const istOffset = 330 * 60 * 1000;
+  //   // Get IST offset in milliseconds (UTC+5:30 = 330 minutes)
+  //   const istOffset = 330 * 60 * 1000;
 
-    // Convert current UTC time to IST
-    const istTime = new Date(now.getTime() + istOffset);
+  //   // Convert current UTC time to IST
+  //   const istTime = new Date(now.getTime() + istOffset);
 
-    // Set IST time to start of the day
-    istTime.setHours(0, 0, 0, 0);
+  //   // Set IST time to start of the day
+  //   istTime.setHours(0, 0, 0, 0);
 
-    // Convert back to UTC for ISO string
-    const utcEquivalent = new Date(istTime.getTime() - istOffset);
+  //   // Convert back to UTC for ISO string
+  //   const utcEquivalent = new Date(istTime.getTime() - istOffset);
 
-    return utcEquivalent.toISOString(); // Still in ISO format but represents IST 00:00
-  };
+  //   return utcEquivalent.toISOString(); // Still in ISO format but represents IST 00:00
+  // };
 
   // const [selectedStaff, setSelectedStaff] = useState("");
   const [condition, setCondition] = useState("");
@@ -84,7 +89,7 @@ const ChiefComplaintsInput = ({
       };
 
       addChiefComplaintEntry(
-        getStartOfDayISO(),
+        // getStartOfDayISO(),
         commonStaff,
         [newEntry],
         condition
@@ -277,9 +282,7 @@ const ChiefComplaintsInput = ({
 
               {patchReqFormData.daily_chief_complaints.map((item, i) => {
                 // Determine the array to map over
-                const complaintsArray =
-                  mode === "ipd" ? item.chief_complaints || [] : [item]; // wrap daily_round item in array
-
+                const complaintsArray = [item];
                 return (
                   <div
                     key={i}
@@ -346,7 +349,6 @@ const ChiefComplaintsInput = ({
                     key={i}
                     className="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 hover:shadow transition"
                   >
-                    {console.log(existingChiefComplaint, "data sturcture")}
                     <div className="flex justify-between items-start mb-2">
                       <div className="text-sm text-gray-700 space-y-1">
                         {/* Complaint Name */}
@@ -386,10 +388,14 @@ const ChiefComplaintsInput = ({
 
                       <FiTrash2
                         onClick={() =>
-                          removeToArray(i, "daily_chief_complaints")
+                          delteIpdOtherService(
+                            currentPatient.id,
+                            i,
+                            "daily_chief_complaints"
+                          )
                         }
-                        className="text-gray-400 cursor-not-allowed"
-                        title="Cannot delete existing entry"
+                        className="text-gray-400 cursor-pointer"
+                        title="Delete existing entry"
                       />
                     </div>
 
