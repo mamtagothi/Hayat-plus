@@ -16,7 +16,7 @@ function PersonalHo() {
   const [others, setOthers] = useState("");
 
   const { allPersonalHo } = usePersonalHoVm();
-  const { patchReqFormData, addToArray, removeToArray, existingPersonalHO } = useIpdVM();
+  const { patchReqFormData, addToArray, removeToArray, existingPersonalHO, currentPatient, delteIpdOtherService } = useIpdVM();
 
   const [showTaken, setShowTaken] = useState(false);
 
@@ -327,8 +327,9 @@ function PersonalHo() {
                         <p className="text-xs text-gray-700">{item.duration}</p>
                       </div>
                       <FiTrash2
-                        className="text-gray-400 cursor-not-allowed"
+                        className="text-gray-400 cursor-pointer"
                         title="Cannot delete existing entry"
+                        onClick={() => delteIpdOtherService(currentPatient.id, i, "personal_H_O")}
                       />
                     </div>
                   </div>
