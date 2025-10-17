@@ -13,6 +13,8 @@ function ProvisonalDiagnosis() {
     addToArray,
     removeToArray,
     patchReqFormData,
+    currentPatient,
+    delteIpdOtherService
   } = useIpdVM();
   const [formDiagnosis, setFormDiagnosis] = useState({
     diagnosis_data: "",
@@ -179,7 +181,7 @@ function ProvisonalDiagnosis() {
                           key={idx}
                           className="bg-gray-50 flex items-center justify-between hover:bg-gray-100 transition px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-700"
                         >
-                          {name} <FiTrash2 />
+                          {name} <FiTrash2 className="cursor-pointer" onClick={() => delteIpdOtherService(currentPatient.id, idx, "provisional_diagnosis")}/>
                         </li>
                       );
                     })}
