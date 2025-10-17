@@ -11,11 +11,13 @@ function ExaminationSection({
   existingData,
   commonStaff,
   mode,
+  handleAddClick,
+  handleDeleteClick,
+  id,
+  name
 }) {
   const [formData, setFormData] = useState(
-    Object.fromEntries(
-      fields.map((f) => [f.name, ""]).concat([["staff_data", ""]])
-    )
+    Object.fromEntries(fields.map((f) => [f.name, ""]))
   );
   const [showTaken, setShowTaken] = useState(false);
   const dispatch = useDispatch();
@@ -26,7 +28,7 @@ function ExaminationSection({
     const month = (now.getMonth() + 1).toString().padStart(2, "0");
     const year = now.getFullYear();
     return `${day}-${month}-${year}`;
-  };  
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -41,7 +43,6 @@ function ExaminationSection({
         type: "DailyRound/addDataTodaily_examinationPayload",
         payload: { name, value },
       });
-    
     } else {
       setFormData((prev) => {
         const updated = {
@@ -109,6 +110,20 @@ function ExaminationSection({
               />
             </div>
           ))}
+          {mode === "ipd" && (
+            <button
+              onClick={() => {
+                handleAddClick(formData);
+                setFormData(
+                  Object.fromEntries(fields.map((f) => [f.name, ""]))
+                );
+              }}
+              type="button"
+              className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
+            >
+              Add
+            </button>
+          )}
         </div>
 
         {/* Toggleable Taken Section */}
@@ -150,17 +165,15 @@ function ExaminationSection({
                         </p> */}
                       </div>
                       <FiTrash2
-                        className="text-gray-400 cursor-not-allowed"
+                        className="text-gray-400 cursor-pointer"
                         title="Cannot delete existing entry"
+                        onClick={() => handleDeleteClick(id, i, name)}
                       />
                     </div>
 
                     <ul className="ml-2 text-xs text-gray-800 space-y-2 flex">
                       {fields.map((f) => (
-                        <li
-                          key={f.name}
-                          className="pl-2"
-                        >
+                        <li key={f.name} className="pl-2">
                           <strong>{f.label}:</strong> {item[f.name]}
                         </li>
                       ))}

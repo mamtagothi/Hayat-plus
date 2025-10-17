@@ -1,10 +1,12 @@
 import ExaminationSection from "./examination.jsx";
 import useStaffVM from "../../../../viewmodels/sub admin/useStaffVM";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
+import { useDispatch } from "react-redux";
 
-function SystematicExamination({commonStaff}) {
+function SystematicExamination({commonStaff, mode}) {
   const { allStaff } = useStaffVM();
-  const { updateSystematicExamination, existingSystematicExamination } = useIpdVM();
+  const { updateSystematicExamination, existingSystematicExamination, currentPatient, delteIpdOtherService } = useIpdVM();
+  const dispatch = useDispatch();
 
   const systematicFields = [
     { name: "PA", label: "PA", placeholder: "PA" },
@@ -21,8 +23,18 @@ function SystematicExamination({commonStaff}) {
       updateFunction={updateSystematicExamination}
       existingData={existingSystematicExamination}
       commonStaff={commonStaff}
+      mode={mode}
+      handleAddClick={(fd) => {
+        console.log(fd,  "this is the fd");
+        dispatch({type: "ipd/setObjInSystematicandDailyExaminatio", payload: {name: "systemetic_examination", data: fd}})
+      }}
+      name="systemetic_examination"
+      id={currentPatient.id}
+      handleDeleteClick={(id, i, name) => {
+        delteIpdOtherService(id,i , name)
+      }}
     />
   );
 }
 
-export default SystematicExamination
+export default SystematicExamination;

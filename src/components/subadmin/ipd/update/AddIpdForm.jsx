@@ -285,8 +285,8 @@ function AddIpdForm({ onBack, readOnly, heading }) {
                 complaintOptions={allHistory}
                 heading="Past History"
               />
-              <GenralExamination commonStaff={commonStaff}/>
-              <SystematicExamination commonStaff={commonStaff}/>
+              <GenralExamination commonStaff={commonStaff}  mode="ipd"/>
+              <SystematicExamination commonStaff={commonStaff} mode="ipd"/>
               {/* <DailyExamination /> */}
               <DailyTreatment commonStaff={commonStaff}/>
               <PersonalHo />

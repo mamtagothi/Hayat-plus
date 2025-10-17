@@ -20,7 +20,7 @@ const DailyTreatment = ({ commonStaff, mode }) => {
   const existingDailyTreatment = useSelector(
     (state) => state.ipd.existingData?.daily_given_treatment
   );
-  const { updateTreatment, deleteTreatment } = useIpdVM();
+  const { updateTreatment, deleteTreatment, currentPatient, delteIpdOtherService } = useIpdVM();
 
   const [form, setForm] = useState({
     staff_data: "",
@@ -37,7 +37,7 @@ const DailyTreatment = ({ commonStaff, mode }) => {
   };
 
   const handleAddTreatment = () => {
-    if (!commonStaff || !form.medicineInput || !form.quantity || !form.dosage) {
+    if (!form.medicineInput || !form.quantity || !form.dosage) {
       setError("Please fill all the fields correctly before adding.");
 
       setTimeout(() => {
@@ -283,8 +283,10 @@ const DailyTreatment = ({ commonStaff, mode }) => {
                             <td className="px-4 py-2">{treat.dosage || "-"}</td>
                             <td className="px-4 py-2">
                               <button
-                                className="text-red-600 hover:text-red-800 cursor-not-allowed"
+                                className="text-red-600 hover:text-red-800 cursor-pointer"
                                 title="Delete"
+                                type="button"
+                                onClick={() => delteIpdOtherService(currentPatient.id, mainIndex, "daily_given_treatment")}
                               >
                                 <FaTrash />
                               </button>

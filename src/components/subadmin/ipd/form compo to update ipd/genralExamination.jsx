@@ -1,10 +1,12 @@
 import ExaminationSection from "./examination.jsx";
 import useStaffVM from "../../../../viewmodels/sub admin/useStaffVM";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
+import { useDispatch } from "react-redux";
 
 function GeneralExamination({commonStaff, mode}) {
   const { allStaff } = useStaffVM();
-  const { updateGeneralExamination, existingGenralExamination } = useIpdVM();
+  const { updateGeneralExamination, existingGenralExamination, delteIpdOtherService, currentPatient } = useIpdVM();
+  const dispatch = useDispatch();
 
   const generalFields = [
     { name: "BP", label: "Blood Pressure", placeholder: "BP" },
@@ -30,6 +32,14 @@ function GeneralExamination({commonStaff, mode}) {
       existingData={existingGenralExamination}
       commonStaff={commonStaff}
       mode={mode}
+      name="general_examination"
+      id={currentPatient.id}
+      handleAddClick={(fd) => {
+        dispatch({type: "ipd/setObjInSystematicandDailyExaminatio", payload: {name: "general_examination", data: fd}})
+      }}
+      handleDeleteClick={(id, i, name) => {
+        delteIpdOtherService(id, i, name)
+      }}
     />
   );
 }
