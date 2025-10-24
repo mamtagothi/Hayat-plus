@@ -1556,7 +1556,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                           className="flex justify-between items-center px-3 py-2 hover:bg-gray-100 transition"
                         >
                           <span className="text-gray-700 truncate pr-3 text-sm">
-                            {m}
+                            {/* {m} */}
                           </span>
                           <button
                             onClick={() => handleRemoveDeit(index)}

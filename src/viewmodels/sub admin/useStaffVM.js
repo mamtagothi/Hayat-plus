@@ -1,5 +1,5 @@
 import { useDispatch, useSelector } from "react-redux";
-import { selectAllStaff, fetchStaff, selectStaffStatus } from "../../models/sub admin/staffSlice";
+import { selectAllStaff, fetchStaff, selectStaffStatus, setStatusIdle } from "../../models/sub admin/staffSlice";
 import { useEffect } from "react";
 
 function useStaffVM () {
@@ -14,8 +14,14 @@ function useStaffVM () {
         }
     }, [dispatch, status])
 
+      const changeStatus = () => {
+        dispatch(setStatusIdle());
+      };
+
     return {
-        allStaff
+        allStaff,
+        changeStatus,
+        isLoading: status === "loading"
     };
 }
 

@@ -179,7 +179,7 @@ const Opd = () => {
                 {filteredPatients.map((patient, index) => (
                   <tr key={patient.id || index} className="hover:bg-gray-50">
                     <td className="px-4 py-3">{index + 1}</td>
-                    <td
+                    <td 
                       className="px-4 py-3 max-w-[150px] truncate"
                       title={patient.patient_name}
                     >

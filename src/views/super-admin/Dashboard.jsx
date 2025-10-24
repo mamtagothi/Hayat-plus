@@ -326,6 +326,11 @@ export default function SuperAdminDashboard() {
     navigate("/");
   }, [logout, navigate]);
 
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+  const closeSidebar = () => setIsSidebarOpen(false);
+
   const stats = useMemo(
     () => [
       {
@@ -416,63 +421,92 @@ export default function SuperAdminDashboard() {
   );
 
   return (
-    <div className="h-screen overflow-hidden bg-gray-100 flex">
-      <Sidebar
-        activeTab={activeTab}
-        setActiveTab={setActiveTab}
-        handleLogout={handleLogout}
-      />
-      <div className="flex-1 overflow-hidden">
-        <Header />
-        {doctorId ? (
-          <OPDForm doctorId={doctorId} />
-        ) : (
-          <>
-            {activeTab === "dashboard" && (
-              <main className="p-6 overflow-hidden">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
-                  {stats.map((stat, i) => (
-                    <StatCard key={i} stat={stat} />
-                  ))}
-                </div>
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                  <RecentAppointmentsTable appointments={recentAppointments} />
-                  <NotificationsList notifications={notifications} />
-                </div>
-              </main>
-            )}
-            {activeTab === "doctors" && (
-              <main>
-                <DoctorsList />
-              </main>
-            )}
-            {activeTab === "staff" && (
-              <main>
-                <StaffList />
-              </main>
-            )}
-            {activeTab === "services" && (
-              <main>
-                <ServicesList />
-              </main>
-            )}
-            {activeTab === "OPD" && (
-              <main>
-                <Opd />
-              </main>
-            )}
-            {activeTab === "IPD" && (
-              <main>
-                <Ipd />
-              </main>
-            )}
-            {activeTab === "Bed" && (
-              <main>
-                <Bed />
-              </main>
-            )}
-          </>
-        )}
+    <div className="h-screen flex overflow-hidden bg-gray-100">
+      {/* Overlay for mobile */}
+      {isSidebarOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black bg-opacity-40 lg:hidden"
+          onClick={closeSidebar}
+        />
+      )}
+
+      {/* Sidebar */}
+      <div
+        className={`fixed inset-y-0 left-0 z-50 w-64 transform transition-transform duration-300 ease-in-out 
+        bg-white border-r shadow-md lg:translate-x-0 lg:static lg:z-auto 
+        ${isSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
+      >
+        <Sidebar
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          handleLogout={handleLogout}
+          closeSidebar={closeSidebar}
+        />
+      </div>
+
+      {/* Main Content */}
+      <div className="flex flex-col flex-1 overflow-hidden">
+        <Header toggleSidebar={toggleSidebar} />
+
+        <div className="flex-1 overflow-y-auto">
+          {doctorId ? (
+            <OPDForm doctorId={doctorId} />
+          ) : (
+            <>
+              {activeTab === "dashboard" && (
+                <main className="p-6 space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {stats.map((stat, i) => (
+                      <StatCard key={i} stat={stat} />
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <RecentAppointmentsTable
+                      appointments={recentAppointments}
+                    />
+                    <NotificationsList notifications={notifications} />
+                  </div>
+                </main>
+              )}
+
+              {activeTab === "doctors" && (
+                <main className="p-6">
+                  <DoctorsList />
+                </main>
+              )}
+
+              {activeTab === "staff" && (
+                <main className="p-6">
+                  <StaffList />
+                </main>
+              )}
+
+              {activeTab === "services" && (
+                <main className="p-6">
+                  <ServicesList />
+                </main>
+              )}
+
+              {activeTab === "OPD" && (
+                <main className="p-6">
+                  <Opd />
+                </main>
+              )}
+
+              {activeTab === "IPD" && (
+                <main className="p-6">
+                  <Ipd />
+                </main>
+              )}
+
+              {activeTab === "Bed" && (
+                <main className="p-6">
+                  <Bed />
+                </main>
+              )}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
