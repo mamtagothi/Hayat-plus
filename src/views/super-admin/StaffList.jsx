@@ -3,15 +3,22 @@ import { FiEdit, FiTrash2 } from "react-icons/fi";
 import useStaffVM from "../../viewmodels/sub admin/useStaffVM";
 import StaffForm from "../../components/superadmin/staff/staffaddForm";
 import { useDispatch } from "react-redux";
-import { createStaff, updateStaff, deleteStaff } from "../../models/sub admin/staffSlice.js";
+import {
+  createStaff,
+  updateStaff,
+  deleteStaff,
+} from "../../models/sub admin/staffSlice.js";
 import Loader from "../../components/Loader.jsx";
+import { FaEye } from "react-icons/fa";
+import AddStaffPayment from "../../components/superadmin/staff/staffpaymentForm.jsx";
+import StaffPayment from "../../components/superadmin/staff/viewScreen.jsx";
 
 export default function StaffList() {
   const { allStaff, changeStatus, isLoading } = useStaffVM();
 
   const [searchTerm, setSearchTerm] = useState("");
   const [filterDepartment, setFilterDepartment] = useState("All");
-  const [view, setView] = useState("view");
+  const [view, setView] = useState("");
 
   // Available departments for filtering
   const departments = Array.from(
@@ -33,7 +40,7 @@ export default function StaffList() {
   });
 
   const onBack = () => {
-    setView("view");
+    setView("");
   };
 
   const [editableData, setEditableData] = useState(null);
@@ -72,8 +79,14 @@ export default function StaffList() {
     );
   }
 
+  if (view === "view") {
+    return (
+      <StaffPayment onBack={onBack} data={editableData}/>
+    )
+  }
+
   if (isLoading) {
-    return <Loader />
+    return <Loader />;
   }
 
   return (
@@ -225,6 +238,16 @@ export default function StaffList() {
                               >
                                 <FiEdit className="text-sm" />
                                 Edit
+                              </button>
+                              <button
+                                className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] flex items-center gap-1"
+                                onClick={() => {
+                                  setView("view");
+                                  setEditableData(member);
+                                }}
+                              >
+                                <FaEye className="text-sm" />
+                                View
                               </button>
                               <button
                                 className="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded-md text-[12px] flex items-center gap-1"
