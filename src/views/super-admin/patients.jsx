@@ -1,0 +1,200 @@
+import { useState, useMemo } from "react";
+import Loader from "../../components/Loader.jsx";
+import useIpdVM from "../../viewmodels/sub admin/useIpdVM.js";
+import { useOpdViewModel } from "../../viewmodels/sub admin/useOpdVM.js";
+import useScalpVM from "../../viewmodels/sub admin/useScalpVM.js";
+
+export default function Patient() {
+  const [filter, setFilter] = useState("all");
+
+  const { patients: ipdPatients, loading: ipdLoading } = useIpdVM();
+  const { patients: opdPatients, isLoading: opdLoading } = useOpdViewModel();
+  const { allScalpData: scalpPatients, loading: scalpLoading } = useScalpVM();
+
+  // Combine all patients with section label
+  const allPatients = useMemo(() => {
+    const ipd = (ipdPatients || []).map(p => ({
+      id: p.id,
+      name: p.patient_name?.trim() || "N/A",
+      age: p.age || "N/A",
+      gender: p.gender || "N/A",
+      mobile: p.mobile || p.mobile_no || "N/A",
+      admissionDate: p.datetime_admission || p.date || "N/A",
+      section: "IPD"
+    }));
+
+    const opd = (opdPatients || []).map(p => ({
+      id: p.id,
+      name: p.patient_name?.trim() || "N/A",
+      age: p.age || "N/A",
+      gender: p.gender || "N/A",
+      mobile: p.mobile_no || "N/A",
+      admissionDate: p.date || "N/A",
+      section: "OPD"
+    }));
+
+    const scalp = (scalpPatients || []).map(p => ({
+      id: p.id,
+      name: p.patient_name?.trim() || "N/A",
+      age: p.age || "N/A",
+      gender: p.gender || "N/A",
+      mobile: p.mobile || "N/A",
+      admissionDate: p.datetime_admission || p.date || "N/A",
+      section: "SCALP"
+    }));
+
+    return [...ipd, ...opd, ...scalp];
+  }, [ipdPatients, opdPatients, scalpPatients]);
+
+  // Filter patients based on section
+  const filteredPatients = useMemo(() => {
+    if (filter === "all") return allPatients;
+    return allPatients.filter(p => p.section === filter.toUpperCase());
+  }, [allPatients, filter]);
+
+  // Count by section
+  const counts = useMemo(() => {
+    const ipdCount = (ipdPatients || []).length;
+    const opdCount = (opdPatients || []).length;
+    const scalpCount = (scalpPatients || []).length;
+    return {
+      all: ipdCount + opdCount + scalpCount,
+      IPD: ipdCount,
+      OPD: opdCount,
+      SCALP: scalpCount
+    };
+  }, [ipdPatients, opdPatients, scalpPatients]);
+
+  // Loading state
+  if (ipdLoading || opdLoading || scalpLoading) {
+    return <Loader />;
+  }
+
+  return (
+    <div className="p-4">
+      {/* Sticky Header */}
+      <div className="sticky top-0 z-10 bg-gray-100 border-b border-gray-200 p-4 mb-6 rounded-t-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <h1 className="text-2xl font-bold text-gray-800">Patient Management</h1>
+          <div className="flex flex-wrap gap-2">
+            {["all", "IPD", "OPD", "SCALP"].map((type) => (
+              <button
+                key={type}
+                onClick={() => setFilter(type)}
+                className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 cursor-pointer shadow-sm ${
+                  filter === type
+                    ? "bg-blue-600 text-white"
+                    : "bg-white text-gray-700 hover:bg-gray-50 border border-gray-300"
+                }`}
+              >
+                {type.charAt(0).toUpperCase() + type.slice(1)} ({counts[type.toUpperCase()]})
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Responsive Table */}
+      <div className="overflow-x-auto shadow-lg rounded-xl border border-gray-200">
+        {filteredPatients.length === 0 ? (
+          <div className="text-center py-12 text-gray-500">
+            No patients found for the selected filter.
+          </div>
+        ) : (
+          <table className="min-w-full divide-y divide-gray-200 text-sm">
+            <thead className="bg-gradient-to-r from-blue-50 to-indigo-50">
+              <tr>
+                <th className="px-4 py-3 text-left font-semibold text-gray-700">Sr. No</th>
+                <th className="px-4 py-3 text-left font-semibold text-gray-700">Name</th>
+                <th className="px-4 py-3 text-center font-semibold text-gray-700">Age</th>
+                <th className="px-4 py-3 text-center font-semibold text-gray-700">Sex</th>
+                <th className="px-4 py-3 text-left font-semibold text-gray-700">Admission Date</th>
+                <th className="px-4 py-3 text-center font-semibold text-gray-700">Mobile No</th>
+                <th className="px-4 py-3 text-center font-semibold text-gray-700">Section</th>
+              </tr>
+            </thead>
+            <tbody className="bg-white divide-y divide-gray-200">
+              {filteredPatients.map((patient, index) => (
+                <tr
+                  key={`${patient.section}-${patient.id}`}
+                  className="hover:bg-blue-50 transition-colors duration-150"
+                >
+                  <td className="px-4 py-3 text-center text-gray-600">{index + 1}</td>
+                  <td className="px-4 py-3 font-medium text-gray-900 capitalize">
+                    {patient.name.toLowerCase()}
+                  </td>
+                  <td className="px-4 py-3 text-center text-gray-700">{patient.age}</td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${
+                        patient.gender?.toLowerCase() === "male"
+                          ? "bg-blue-100 text-blue-800"
+                          : patient.gender?.toLowerCase() === "female"
+                          ? "bg-pink-100 text-pink-800"
+                          : "bg-gray-100 text-gray-800"
+                      }`}
+                    >
+                      {patient.gender?.charAt(0).toUpperCase() + patient.gender?.slice(1).toLowerCase() || "N/A"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-gray-700 text-sm">
+                    {patient.admissionDate?.split(" ")[0] || "N/A"}
+                  </td>
+                  <td className="px-4 py-3 text-center text-gray-700 font-mono">
+                    {patient.mobile}
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={`inline-flex px-3 py-1 text-xs font-bold rounded-full text-white ${
+                        patient.section === "IPD"
+                          ? "bg-red-500"
+                          : patient.section === "OPD"
+                          ? "bg-green-500"
+                          : "bg-purple-500"
+                      }`}
+                    >
+                      {patient.section}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      {/* Mobile Card View (Hidden on larger screens) */}
+      <div className="block md:hidden mt-6 space-y-4">
+        {filteredPatients.map((patient, index) => (
+          <div
+            key={`${patient.section}-${patient.id}`}
+            className="bg-white p-4 rounded-lg shadow border border-gray-200"
+          >
+            <div className="flex justify-between items-start mb-2">
+              <h3 className="font-semibold text-gray-900 capitalize">
+                {index + 1}. {patient.name.toLowerCase()}
+              </h3>
+              <span
+                className={`px-2 py-1 text-xs font-bold rounded-full text-white ${
+                  patient.section === "IPD"
+                    ? "bg-red-500"
+                    : patient.section === "OPD"
+                    ? "bg-green-500"
+                    : "bg-purple-500"
+                }`}
+              >
+                {patient.section}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2 text-sm text-gray-600">
+              <div><strong>Age:</strong> {patient.age}</div>
+              <div><strong>Sex:</strong> {patient.gender}</div>
+              <div><strong>Date:</strong> {patient.admissionDate?.split(" ")[0]}</div>
+              <div><strong>Mobile:</strong> {patient.mobile}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

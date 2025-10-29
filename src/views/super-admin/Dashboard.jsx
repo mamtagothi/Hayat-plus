@@ -312,6 +312,7 @@ import OPDForm from "./OPDForm";
 import Opd from "../../pages/sub admin/opd.jsx";
 import Ipd from "../../pages/sub admin/ipd.jsx";
 import Bed from "./Bed.jsx";
+import Patient from "./patients.jsx";
 
 export default function SuperAdminDashboard() {
   const { doctorId } = useParams();
@@ -502,6 +503,11 @@ export default function SuperAdminDashboard() {
               {activeTab === "Bed" && (
                 <main className="p-6">
                   <Bed />
+                </main>
+              )}
+              {activeTab === "patients" && (
+                <main className="p-6">
+                  <Patient />
                 </main>
               )}
             </>
