@@ -29,7 +29,7 @@ function SystematicExamination({commonStaff, mode}) {
         dispatch({type: "ipd/setObjInSystematicandDailyExaminatio", payload: {name: "systemetic_examination", data: fd}})
       }}
       name="systemetic_examination"
-      id={currentPatient.id}
+      id={currentPatient?.id}
       handleDeleteClick={(id, i, name) => {
         delteIpdOtherService(id,i , name)
       }}

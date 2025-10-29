@@ -1,15 +1,27 @@
 import useBedVM from "../../../../viewmodels/sub admin/useBedVM";
 import { IoMdArrowRoundBack } from "react-icons/io";
 
-const AddBedModal = ({ onClose }) => {
-  const { bedFormData, handleChange, addBed } = useBedVM();
+const AddBedModal = ({ onClose, editableData }) => {
+  const { bedFormData, handleChange, addBed, updataBeddata } = useBedVM();
 
   const handleSubmit = () => {
-    if (bedFormData.name === "" || bedFormData.bed_number === "") {
-      alert("fill every field");
-      return;
+    // putting obj as data instead of taking data from the state of redux for patch req of bed
+    if (editableData) {
+      updataBeddata(
+        {
+          name: bedFormData.name.trim() || editableData.name,
+          bed_number: bedFormData.bed_number.trim() || editableData.bed_number,
+          status: bedFormData.status.trim() || editableData.status,
+        },
+        editableData.id
+      );
+    } else {
+      if (bedFormData.name === "" || bedFormData.bed_number === "") {
+        alert("fill every field");
+        return;
+      }
+      addBed(bedFormData);
     }
-    addBed(bedFormData);
     onClose();
   };
 
@@ -66,7 +78,7 @@ const AddBedModal = ({ onClose }) => {
               type="number"
               name="bed_number"
               placeholder="Enter Bed No"
-              value={bedFormData.bed_number}
+              value={editableData?.bed_number ?? bedFormData.bed_number}
               onChange={handleChange}
               className="w-full border border-blue-300 rounded-md px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm"
             />
@@ -78,7 +90,7 @@ const AddBedModal = ({ onClose }) => {
             </label>
             <select
               name="name"
-              value={bedFormData.name}
+              value={editableData?.name ?? bedFormData.name}
               onChange={handleChange}
               className="w-full border border-blue-300 rounded-md px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm"
             >
@@ -88,6 +100,22 @@ const AddBedModal = ({ onClose }) => {
                   {type}
                 </option>
               ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-gray-600 mb-1 block">
+              Bed Status
+            </label>
+            <select
+              name="status"
+              value={editableData?.status ?? bedFormData.status}
+              onChange={handleChange}
+              className="w-full border border-blue-300 rounded-md px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm"
+            >
+              <option value="">Select Bed Type</option>
+              <option value="vacant">Vacant</option>
+              <option value="occupied">Occupied</option>
             </select>
           </div>
         </div>

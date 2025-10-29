@@ -64,6 +64,10 @@ const useBedVM = () => {
     return dispatch(createBed(data));
   }
 
+  const updataBeddata = (data, id) => {
+    return dispatch(updateBed({data, id}))
+  }
+
   const updateBedStatus = (id, data) => {
     dispatch(updateBed(id, data));
   }
@@ -76,7 +80,8 @@ const useBedVM = () => {
     clearForm,
     addBed,
     allBeds,
-    updateBedStatus
+    updateBedStatus,
+    updataBeddata
   };
 };
 

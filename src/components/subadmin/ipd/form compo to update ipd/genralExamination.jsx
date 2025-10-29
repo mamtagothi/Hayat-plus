@@ -33,7 +33,7 @@ function GeneralExamination({commonStaff, mode}) {
       commonStaff={commonStaff}
       mode={mode}
       name="general_examination"
-      id={currentPatient.id}
+      id={currentPatient?.id}
       handleAddClick={(fd) => {
         dispatch({type: "ipd/setObjInSystematicandDailyExaminatio", payload: {name: "general_examination", data: fd}})
       }}

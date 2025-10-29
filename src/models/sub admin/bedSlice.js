@@ -4,8 +4,16 @@ import createEntitySlice from "../../utils/createEntitySlice";
 import { createGenericThunk } from "../../utils/thunkFactory";
 
 export const fetchBed = createGenericThunk("bed/fetchDBed", async () => {
-  const data = await apiGet(API_ENDPOINTS.BEDS);
-  return data.data || [];
+  let results = [];
+  let url = API_ENDPOINTS.BEDS;
+
+  while (url) {
+    const res = await apiGet(url);
+    results = [...results, ...res.data];
+    url = res.next; // keep looping until no next page
+  }
+
+  return results;
 });
 
 export const createBed = createGenericThunk("bed/createBed", async (data) => {
@@ -54,6 +62,7 @@ const bedSlice = createEntitySlice({
     formData: {
       name: "",
       bed_number: "",
+      status: ""
     },
   },
 });
