@@ -3,6 +3,7 @@ import BackBtn from "../../BackBtn";
 import { useDispatch } from "react-redux";
 import { updateStaff } from "../../../models/sub admin/staffSlice.js";
 import useStaffVM from "../../../viewmodels/sub admin/useStaffVM";
+import {useDebouncedCallback} from "../../../utils/debounce.js";
 
 const AddStaffPayment = ({ onBack, staff }) => {
   const [year] = useState(new Date().getFullYear());
@@ -96,6 +97,8 @@ const AddStaffPayment = ({ onBack, staff }) => {
     changeStatus();
     }
   };
+
+  const debounceSubmit = useDebouncedCallback(handleSubmit, 1000);
 
   return (
     <div className="container mx-auto p-4 max-w-full">
@@ -303,7 +306,7 @@ const AddStaffPayment = ({ onBack, staff }) => {
           </div>
 
           <button
-            onClick={handleSubmit}
+            onClick={debounceSubmit}
             className="mt-4 w-full bg-blue-600 text-white p-2 rounded-md hover:bg-blue-700"
           >
             Add Payment
