@@ -84,7 +84,7 @@ export default function DoctorsList() {
               </h2>
               <button
                 onClick={() => {setView("add"); setEditableData(null)}}
-                className="bg-indigo-600 hover:bg-indigo-700 cursor-pointer text-white font-medium px-4 py-2 rounded-lg flex items-center"
+                className="bg-blue-600 hover:bg-blue-700 cursor-pointer text-white font-medium px-4 py-2 rounded-lg flex items-center"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -114,17 +114,17 @@ export default function DoctorsList() {
                   <div className="max-h-[calc(100vh-260px)] overflow-y-auto">
                     <table className="min-w-full divide-y divide-gray-200 text-sm">
                       {/* Table Head */}
-                      <thead className="sticky top-0 bg-white z-10 shadow-sm">
+                      <thead className="sticky top-0 bg-white z-10">
                         <tr className="text-left text-gray-700 font-semibold">
-                          <th className="px-4 py-2">Sr. No</th>
-                          <th className="px-4 py-2">Doctor Name</th>
-                          <th className="px-4 py-2">Specialization</th>
-                          <th className="px-4 py-2 w-48">Address</th>
-                          <th className="px-4 py-2">Mobile No</th>
-                          <th className="px-4 py-2">Email</th>
-                          <th className="px-4 py-2">Date of Joining</th>
-                          <th className="px-4 py-2">Doctor ID</th>
-                          <th className="px-4 py-2 text-center">Actions</th>
+                          <th className="px-4 py-3">Sr. No</th>
+                          <th className="px-4 py-3">Doctor Name</th>
+                          <th className="px-4 py-3">Specialization</th>
+                          <th className="px-4 py-3 w-28">Address</th>
+                          <th className="px-4 py-3">Mobile No</th>
+                          <th className="px-4 py-3">Email</th>
+                          <th className="px-4 py-3">Date of Joining</th>
+                          <th className="px-4 py-3">Doctor ID</th>
+                          <th className="px-4 py-3 text-center">Actions</th>
                         </tr>
                       </thead>
 
@@ -155,10 +155,12 @@ export default function DoctorsList() {
                             <td className="px-4 py-3">
                               {doctor.mobile_no || "N/A"}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="px-4 py-3 max-w-[150px] truncate"
+                              title={doctor.email || "N/A"}
+                            >
                               {doctor.email || "N/A"}
                             </td>
-                            <td className="px-4 py-3">
+                            <td className="px-4 py-3 max-w-[150px]">
                               {doctor.date_of_joining || "N/A"}
                             </td>
                             <td className="px-4 py-3">{doctor.id || "N/A"}</td>

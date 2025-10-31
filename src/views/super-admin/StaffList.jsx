@@ -10,7 +10,6 @@ import {
 } from "../../models/sub admin/staffSlice.js";
 import Loader from "../../components/Loader.jsx";
 import { FaEye } from "react-icons/fa";
-import AddStaffPayment from "../../components/superadmin/staff/staffpaymentForm.jsx";
 import StaffPayment from "../../components/superadmin/staff/viewScreen.jsx";
 
 export default function StaffList() {
@@ -80,9 +79,7 @@ export default function StaffList() {
   }
 
   if (view === "view") {
-    return (
-      <StaffPayment onBack={onBack} data={editableData}/>
-    )
+    return <StaffPayment onBack={onBack} data={editableData} />;
   }
 
   if (isLoading) {
@@ -98,73 +95,79 @@ export default function StaffList() {
           {/* Header */}
 
           {/* Main Content */}
-          <main className="p-6">
+          <main className="p-3">
             <div className="mb-6 flex justify-between items-center">
               <h2 className="text-2xl font-bold text-gray-800">
                 Staff Directory
               </h2>
-              <button
-                onClick={() => {
-                  setView("add");
-                  setEditableData(null);
-                }}
-                className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg flex items-center"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-5 w-5 mr-2"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-                Add New Staff
-              </button>
-            </div>
-
-            {/* Search and Filter */}
-            <div className="bg-white rounded-lg shadow p-3 mb-6">
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
-                <div className="w-full md:w-1/2 relative">
-                  <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <svg
-                      className="h-5 w-5 text-gray-400"
-                      xmlns="http://www.w3.org/2000/svg"
-                      viewBox="0 0 20 20"
-                      fill="currentColor"
-                    >
-                      <path
-                        fillRule="evenodd"
-                        d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
-                        clipRule="evenodd"
+              {/* Search, Filter, and Add Button grouped on the right for better alignment and to eliminate excessive outer gaps around the search/filter card */}
+              <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3 md:gap-4">
+                {/* Search and Filter card – reduced horizontal padding (px-2) to shrink side space; increased overall section width via larger fixed widths on larger screens */}
+                <div className="bg-white rounded-lg shadow py-3 px-2 w-full md:w-auto">
+                  <div className="flex flex-col md:flex-row md:items-center space-y-4 md:space-y-0 md:gap-4">
+                    <div className="w-full md:w-[420px] relative">
+                      {" "}
+                      {/* Increased width for search input area; w-full on mobile for responsiveness */}
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <svg
+                          className="h-5 w-5 text-gray-400"
+                          xmlns="http://www.w3.org/2000/svg"
+                          viewBox="0 0 20 20"
+                          fill="currentColor"
+                        >
+                          <path
+                            fillRule="evenodd"
+                            d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z"
+                            clipRule="evenodd"
+                          />
+                        </svg>
+                      </div>
+                      <input
+                        type="text"
+                        placeholder="Search staff by name, role, or email..."
+                        className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                       />
-                    </svg>
+                    </div>
+                    <div className="w-full md:w-[180px]">
+                      {" "}
+                      {/* Reasonable fixed width for department filter on larger screens */}
+                      <select
+                        className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
+                        value={filterDepartment}
+                        onChange={(e) => setFilterDepartment(e.target.value)}
+                      >
+                        {departments.map((dept) => (
+                          <option key={dept} value={dept}>
+                            {dept === "All" ? "All Departments" : dept}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
                   </div>
-                  <input
-                    type="text"
-                    placeholder="Search staff by name, role, or email..."
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                  />
                 </div>
-                <div className="w-full md:w-1/4">
-                  <select
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-                    value={filterDepartment}
-                    onChange={(e) => setFilterDepartment(e.target.value)}
+                <button
+                  onClick={() => {
+                    setView("add");
+                    setEditableData(null);
+                  }}
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium px-4 py-2 rounded-lg flex items-center w-full md:w-auto justify-center"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    className="h-5 w-5 mr-2"
+                    viewBox="0 0 20 20"
+                    fill="currentColor"
                   >
-                    {departments.map((dept) => (
-                      <option key={dept} value={dept}>
-                        {dept === "All" ? "All Departments" : dept}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                    <path
+                      fillRule="evenodd"
+                      d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                  Add New Staff
+                </button>
               </div>
             </div>
 

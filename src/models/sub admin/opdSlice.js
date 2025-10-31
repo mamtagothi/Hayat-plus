@@ -24,7 +24,7 @@ export const createOpd = createGenericThunk('opd/createOpd', async (data) => {
 );
 
 export const updateOpd = createGenericThunk('opd/updateOpd', async ({ id, data }) => {
-  const res = await apiPatch(`${API_ENDPOINTS.OPD}/${id}/`, data);
+  const res = await apiPatch(`${API_ENDPOINTS.OPD}${id}/`, data);
   console.log(res, data, "update opd res");
   return res.data || [];
 }

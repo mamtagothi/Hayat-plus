@@ -1,5 +1,6 @@
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { useEffect, useRef } from "react";
+import React from "react";
 
 function VisitPad({ onBack, patient }) {
   const visitRefs = useRef({});
@@ -7,9 +8,9 @@ function VisitPad({ onBack, patient }) {
   // Scroll to specific visit when date is clicked
   const scrollToVisit = (visitId) => {
     if (visitRefs.current[visitId]) {
-      visitRefs.current[visitId].scrollIntoView({ 
-        behavior: 'smooth', 
-        block: 'start' 
+      visitRefs.current[visitId].scrollIntoView({
+        behavior: "smooth",
+        block: "start",
       });
     }
   };
@@ -17,9 +18,9 @@ function VisitPad({ onBack, patient }) {
   // Format date for display
   const formatDate = (dateString) => {
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      day: '2-digit',
-      month: 'short',
+    return date.toLocaleDateString("en-US", {
+      day: "2-digit",
+      month: "short",
       // year: 'numeric'
     });
   };
@@ -27,7 +28,7 @@ function VisitPad({ onBack, patient }) {
   // Get all visits including current data
   const getAllVisits = () => {
     const currentVisit = {
-      id: 'current',
+      id: "current",
       datetime: patient.date,
       chief_complaints: patient.chief_complaints || [],
       vitals: patient.vitals || {},
@@ -38,7 +39,7 @@ function VisitPad({ onBack, patient }) {
       Note: patient.Note || [],
       nextVisit: patient.nextVisit || [],
       suggested_diet: patient.suggested_diet || [],
-      past_history: patient.past_history || []
+      past_history: patient.past_history || [],
     };
 
     return [currentVisit, ...(patient.visits || [])];
@@ -48,359 +49,454 @@ function VisitPad({ onBack, patient }) {
 
   // Set ref for each visit
   useEffect(() => {
-    visits.forEach(visit => {
+    visits.forEach((visit) => {
       if (visit.id && !visitRefs.current[visit.id]) {
-        visitRefs.current[visit.id] = document.getElementById(`visit-${visit.id}`);
+        visitRefs.current[visit.id] = document.getElementById(
+          `visit-${visit.id}`
+        );
       }
     });
   }, [visits]);
 
   return (
-    <div className="p-3 bg-gray-50 min-h-screen">
-      {/* Header */}
-      <div className="flex items-center gap-4 sticky top-0 bg-white z-10 py-4 px-3 border-b print:hidden">
+    <div className="p-3 min-h-screen relative">
+      {/* === HEADER === */}
+      <div className="flex items-center gap-3 sticky top-0 bg-white z-50 py-3 px-2 border-b print:hidden shadow-sm">
         <button
           type="button"
           onClick={onBack}
-          className="px-2 py-1 text-sm text-black border border-blue-300 rounded hover:bg-blue-200 transition"
+          className="p-1.5 text-black border border-blue-300 rounded hover:bg-blue-50 transition"
         >
-          <IoMdArrowRoundBack className="text-2xl" />
+          <IoMdArrowRoundBack className="text-xl" />
         </button>
-        <h2 className="text-xl md:text-2xl font-bold text-gray-800">Visit Pad</h2>
+        <h2 className="text-lg md:text-xl font-bold text-gray-800">
+          Visit Pad
+        </h2>
       </div>
 
-      {/* Patient Info */}
-      <div className="bg-white rounded-lg shadow-sm border p-4 mx-3 my-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* === PATIENT INFO CARD (Top Layer) === */}
+      <div className="bg-white rounded-lg shadow-md border p-3 mx-3 my-4 sticky top-16 z-40 print:sticky print:top-0">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
           <div>
-            <label className="text-sm font-medium text-gray-600">Patient Name</label>
-            <p className="text-gray-900 font-semibold">{patient.patient_name}</p>
+            <label className="block text-xs font-medium text-gray-500">
+              Patient Name
+            </label>
+            <p className="font-semibold text-gray-900 truncate">
+              {patient.patient_name}
+            </p>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-600">Age</label>
-            <p className="text-gray-900 font-semibold">{patient.age} years</p>
+            <label className="block text-xs font-medium text-gray-500">
+              Age
+            </label>
+            <p className="font-semibold text-gray-900">{patient.age} yrs</p>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-600">Gender</label>
-            <p className="text-gray-900 font-semibold capitalize">{patient.gender}</p>
+            <label className="block text-xs font-medium text-gray-500">
+              Gender
+            </label>
+            <p className="font-semibold text-gray-900 capitalize">
+              {patient.gender}
+            </p>
           </div>
           <div>
-            <label className="text-sm font-medium text-gray-600">Mobile</label>
-            <p className="text-gray-900 font-semibold">{patient.mobile_no}</p>
+            <label className="block text-xs font-medium text-gray-500">
+              Mobile
+            </label>
+            <p className="font-semibold text-gray-900">{patient.mobile_no}</p>
           </div>
         </div>
       </div>
 
-      <div className="flex">
-  
-      {/* Visit Dates Navigation */}
-      <div className="mx-3 mb-6 fixed">
-        <h3 className="text-lg font-semibold text-gray-800 mb-3">Visit Dates</h3>
-        <div className="flex flex-wrap gap-2 w-min">
+      {/* === MAIN LAYOUT (Visit Dates + Content) === */}
+      <div className="flex flex-col lg:flex-row gap-6 mt-20 lg:mt-0 relative z-10">
+        {/* === STICKY VISIT DATES SIDEBAR (Desktop) === */}
+        <aside className="hidden lg:block w-28 flex-shrink-0">
+          <div className="sticky top-28 bg-gray-100 rounded-xl p-3 shadow-sm">
+            <h3 className="text-xs font-bold text-gray-600 uppercase tracking-wider mb-3">
+              Visit Dates
+            </h3>
+            <div className="flex flex-col items-center gap-3">
+              {visits.map((visit, index) => {
+                const dateParts = formatDate(visit.datetime).split(" ");
+                return (
+                  <React.Fragment key={visit.id || index}>
+                    {index !== 0 && (
+                      <div className="w-px h-3 bg-gray-300"></div>
+                    )}
+                    <button
+                      onClick={() => scrollToVisit(visit.id || index)}
+                      className="w-20 px-2 py-1.5 bg-blue-50 border border-blue-200 rounded-md text-center transition-transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-1 cursor-pointer"
+                    >
+                      <p className="text-blue-700 text-sm font-bold leading-tight">
+                        {dateParts[0]}
+                      </p>
+                      <p className="text-blue-600 text-xs">{dateParts[1]}</p>
+                    </button>
+                  </React.Fragment>
+                );
+              })}
+            </div>
+          </div>
+        </aside>
+
+        {/* === MAIN VISIT CONTENT === */}
+        <main className="flex-1 space-y-8 pb-24 lg:pb-8">
+          {visits.map((visit, index) => (
+            <article
+              key={visit.id || index}
+              id={`visit-${visit.id || index}`}
+              ref={(el) => (visitRefs.current[visit.id || index] = el)}
+              className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden"
+            >
+              {/* Visit Header */}
+              <header className="bg-gradient-to-r from-blue-500 to-blue-600 px-5 py-3 text-white">
+                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1">
+                  <h3 className="text-lg font-bold">
+                    {formatDate(visit.datetime)}
+                  </h3>
+                  {visit.doctor_data && (
+                    <span className="text-xs opacity-90">
+                      By:{" "}
+                      <span className="font-medium">
+                        {visit.doctor_data.doctor_name}
+                      </span>
+                    </span>
+                  )}
+                </div>
+              </header>
+
+              {/* Visit Content */}
+              <div className="p-5 space-y-6 text-sm">
+                {/* Chief Complaints */}
+                <Section title="Chief Complaints" icon="Speech bubble">
+                  {visit.chief_complaints?.length > 0 ? (
+                    <div className="space-y-2">
+                      {visit.chief_complaints.map((c, i) => (
+                        <div
+                          key={i}
+                          className="flex flex-wrap justify-between items-center gap-2 p-2.5 bg-gray-50 rounded-md text-sm"
+                        >
+                          <span className="font-medium text-gray-800">
+                            {c.complaints_data?.name}
+                          </span>
+                          {c.duration && (
+                            <span className="text-xs text-gray-600 bg-white px-2 py-0.5 rounded-full">
+                              {c.duration}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState message="No chief complaints recorded" />
+                  )}
+                </Section>
+
+                {/* Vitals */}
+                <Section title="Vitals" icon="Chart">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <VitalItem
+                      label="BP"
+                      value={visit.vitals?.BP}
+                      unit="mmHg"
+                    />
+                    <VitalItem
+                      label="Pulse"
+                      value={visit.vitals?.PR}
+                      unit="bpm"
+                    />
+                    <VitalItem
+                      label="SPO₂"
+                      value={visit.vitals?.SPO}
+                      unit="%"
+                    />
+                    <VitalItem
+                      label="Temp"
+                      value={visit.vitals?.Temp}
+                      unit="°F"
+                    />
+                    <VitalItem
+                      label="Sugar"
+                      value={visit.vitals?.Sugar}
+                      unit="mg/dL"
+                    />
+                    <VitalItem
+                      label="Weight"
+                      value={visit.vitals?.Weight}
+                      unit="kg"
+                    />
+                  </div>
+                </Section>
+
+                {/* Examination */}
+                <Section title="Examination" icon="Magnifying glass">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                    <ExamItem label="PA" value={visit.examination?.PA} />
+                    <ExamItem label="RS" value={visit.examination?.RS} />
+                    <ExamItem label="CNS" value={visit.examination?.CNS} />
+                    <ExamItem label="CVS" value={visit.examination?.CVS} />
+                    <ExamItem
+                      label="Others"
+                      value={visit.examination?.Others}
+                      fullWidth
+                    />
+                  </div>
+                </Section>
+
+                {/* Prescription */}
+                <Section title="Prescription" icon="Pill">
+                  {visit.given_medicine?.length > 0 ? (
+                    <div className="overflow-x-auto rounded-md border border-gray-200">
+                      <table className="min-w-full divide-y divide-gray-200 text-xs">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            {[
+                              "#",
+                              "Type",
+                              "Medicine",
+                              "Dosage",
+                              "When",
+                              "Freq",
+                              "Qty",
+                            ].map((h) => (
+                              <th
+                                key={h}
+                                className="px-3 py-2 text-left font-medium text-gray-600 uppercase tracking-wider"
+                              >
+                                {h}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="bg-white divide-y divide-gray-200">
+                          {visit.given_medicine.map((m, i) => (
+                            <tr key={i} className="hover:bg-blue-50">
+                              <td className="px-3 py-2">{i + 1}</td>
+                              <td className="px-3 py-2 text-gray-600">
+                                {m.medicine_data?.medicine_type || "TAB"}
+                              </td>
+                              <td className="px-3 py-2 font-medium">
+                                {m.medicine_data?.medicine_name ||
+                                  m.medicine_data?.composition}
+                              </td>
+                              <td className="px-3 py-2">{m.doses}</td>
+                              <td className="px-3 py-2">{m.intake_type}</td>
+                              <td className="px-3 py-2 text-gray-600">
+                                {m.frequency || "—"}
+                              </td>
+                              <td className="px-3 py-2 font-medium">
+                                {m.quantity}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <EmptyState message="No medicines prescribed" />
+                  )}
+                </Section>
+
+                {/* Diagnosis */}
+                <Section title="Diagnosis" icon="Tag">
+                  {visit.diagnosis_detail?.length > 0 ? (
+                    <div className="space-y-2">
+                      {visit.diagnosis_detail.map((d, i) => (
+                        <div
+                          key={i}
+                          className="flex justify-between items-center p-2 bg-amber-50 border border-amber-200 rounded-md text-sm"
+                        >
+                          <span className="font-medium text-amber-900">
+                            {d.diagnosis_data?.diagnosis_name}
+                          </span>
+                          {d.duration && (
+                            <span className="text-xs text-amber-700">
+                              {d.duration}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState message="No diagnosis recorded" />
+                  )}
+                </Section>
+
+                {/* Advice */}
+                <Section title="Advice" icon="Lightbulb">
+                  {visit.adviced?.length > 0 ? (
+                    <ul className="space-y-1.5 text-sm">
+                      {visit.adviced.map((a, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="text-green-600 mt-0.5">Check</span>
+                          <div>
+                            <span className="font-medium">
+                              {a.opinion_details_data?.opinion_name}
+                            </span>
+                            {a.datetime && (
+                              <span className="text-xs text-gray-500 ml-1">
+                                ({new Date(a.datetime).toLocaleDateString()})
+                              </span>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <EmptyState message="No advice given" />
+                  )}
+                </Section>
+
+                {/* Next Visit */}
+                <Section title="Next Visit" icon="Calendar">
+                  {visit.nextVisit?.length > 0 ? (
+                    <div className="space-y-2">
+                      {visit.nextVisit.map((n, i) => (
+                        <div
+                          key={i}
+                          className="flex justify-between p-2 bg-blue-50 border border-blue-200 rounded-md text-sm"
+                        >
+                          <span className="font-medium text-blue-900">
+                            {n.visit}
+                          </span>
+                          {n.datetime && (
+                            <span className="text-xs text-blue-700">
+                              {new Date(n.datetime).toLocaleDateString()}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState message="No next visit scheduled" />
+                  )}
+                </Section>
+
+                {/* Suggested Diet */}
+                <Section title="Suggested Diet" icon="Salad">
+                  {visit.suggested_diet?.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {visit.suggested_diet.map((d, i) => (
+                        <div
+                          key={i}
+                          className="p-2 bg-green-50 border border-green-200 rounded-md text-green-800 text-sm font-medium"
+                        >
+                          {d.name}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState message="No diet suggestions" />
+                  )}
+                </Section>
+
+                {/* Past History */}
+                <Section title="Past History" icon="Scroll">
+                  {visit.past_history?.length > 0 ? (
+                    <div className="space-y-2">
+                      {visit.past_history.map((h, i) => (
+                        <div
+                          key={i}
+                          className="flex justify-between p-2 bg-purple-50 border border-purple-200 rounded-md text-sm"
+                        >
+                          <span className="font-medium text-purple-900">
+                            {h.past_history_data?.name}
+                          </span>
+                          {h.duration && (
+                            <span className="text-xs text-purple-700">
+                              {h.duration}
+                            </span>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState message="No past history recorded" />
+                  )}
+                </Section>
+
+                {/* Notes */}
+                <Section title="Notes" icon="Pencil">
+                  {visit.Note?.length > 0 ? (
+                    <div className="space-y-2 text-sm">
+                      {visit.Note.map((n, i) => (
+                        <div
+                          key={i}
+                          className="p-3 bg-gray-50 border-l-4 border-gray-400 rounded-r-md italic text-gray-700"
+                        >
+                          {n.opinion_details_data?.opinion_name}
+                          {n.datetime && (
+                            <p className="text-xs text-gray-500 mt-1">
+                              — {new Date(n.datetime).toLocaleString()}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <EmptyState message="No notes recorded" />
+                  )}
+                </Section>
+              </div>
+            </article>
+          ))}
+        </main>
+      </div>
+
+      {/* === MOBILE BOTTOM NAV === */}
+      <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 p-2 z-30 shadow-lg">
+        <div className="flex gap-1.5 overflow-x-auto scrollbar-hide px-2">
           {visits.map((visit, index) => (
             <button
               key={visit.id || index}
               onClick={() => scrollToVisit(visit.id || index)}
-              className="px-4 py-2 bg-blue-100 text-blue-800 rounded-lg hover:bg-blue-200 transition-colors text-sm font-medium"
+              className="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 rounded-full whitespace-nowrap hover:bg-blue-100 transition"
             >
               {formatDate(visit.datetime)}
             </button>
           ))}
         </div>
       </div>
-
-      {/* Visits List */}
-      <div className="space-y-6 mx-3">
-        {visits.map((visit, index) => (
-          <div
-            key={visit.id || index}
-            id={`visit-${visit.id || index}`}
-            ref={el => visitRefs.current[visit.id || index] = el}
-            className="bg-white rounded-lg shadow-sm border overflow-hidden"
-          >
-            {/* Visit Header */}
-            <div className="bg-blue-50 px-6 py-4 border-b">
-              <div className="flex justify-between items-center">
-                <h3 className="text-lg font-semibold text-blue-800">
-                  {formatDate(visit.datetime)}
-                </h3>
-                {visit.doctor_data && (
-                  <span className="text-sm text-gray-600">
-                    By: {visit.doctor_data.doctor_name}
-                  </span>
-                )}
-              </div>
-            </div>
-
-            {/* Visit Content */}
-            <div className="p-6 space-y-6">
-              {/* Chief Complaints */}
-              <Section title="Chief Complaints">
-                {visit.chief_complaints && visit.chief_complaints.length > 0 ? (
-                  <div className="space-y-2">
-                    {visit.chief_complaints.map((complaint, idx) => (
-                      <div key={idx} className="flex justify-between items-start">
-                        <span className="font-medium text-gray-700">
-                          {complaint.complaints_data?.name}
-                        </span>
-                        <span className="text-sm text-gray-500 ml-4">
-                          {complaint.duration}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No chief complaints recorded</p>
-                )}
-              </Section>
-
-              {/* Vitals */}
-              <Section title="Vitals">
-                <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-                  <VitalItem label="BP" value={visit.vitals?.BP} />
-                  <VitalItem label="Pulse Rate" value={visit.vitals?.PR} />
-                  <VitalItem label="SPO2" value={visit.vitals?.SPO} />
-                  <VitalItem label="Temperature" value={visit.vitals?.Temp} />
-                  <VitalItem label="Sugar" value={visit.vitals?.Sugar} />
-                  <VitalItem label="Weight" value={visit.vitals?.Weight} />
-                </div>
-              </Section>
-
-              {/* Examination */}
-              <Section title="Examination">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <ExamItem label="PA" value={visit.examination?.PA} />
-                  <ExamItem label="RS" value={visit.examination?.RS} />
-                  <ExamItem label="CNS" value={visit.examination?.CNS} />
-                  <ExamItem label="CVS" value={visit.examination?.CVS} />
-                  <ExamItem 
-                    label="Others" 
-                    value={visit.examination?.Others} 
-                    fullWidth 
-                  />
-                </div>
-              </Section>
-
-              {/* Rx - Medicine Prescription */}
-              <Section title="Rx">
-                {visit.given_medicine && visit.given_medicine.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="min-w-full border-collapse border border-gray-300">
-                      <thead>
-                        <tr className="bg-gray-100">
-                          <th className="border border-gray-300 px-4 py-2 text-left">#</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Type</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Medicine</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Dosage</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">When</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Frequency</th>
-                          <th className="border border-gray-300 px-4 py-2 text-left">Qty</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {visit.given_medicine.map((medicine, idx) => (
-                          <tr key={idx} className="hover:bg-gray-50">
-                            <td className="border border-gray-300 px-4 py-2">{idx + 1}</td>
-                            <td className="border border-gray-300 px-4 py-2">
-                              {medicine.medicine_data?.medicine_type || 'TAB.'}
-                            </td>
-                            <td className="border border-gray-300 px-4 py-2">
-                              {medicine.medicine_data?.medicine_name || 
-                               medicine.medicine_data?.composition}
-                            </td>
-                            <td className="border border-gray-300 px-4 py-2">
-                              {medicine.doses}
-                            </td>
-                            <td className="border border-gray-300 px-4 py-2">
-                              {medicine.intake_type}
-                            </td>
-                            <td className="border border-gray-300 px-4 py-2">
-                              {/* Frequency can be calculated from doses if needed */}
-                            </td>
-                            <td className="border border-gray-300 px-4 py-2">
-                              {medicine.quantity}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No medicines prescribed</p>
-                )}
-              </Section>
-
-              {/* Diagnosis Details */}
-              <Section title="Diagnosis Details">
-                {visit.diagnosis_detail && visit.diagnosis_detail.length > 0 ? (
-                  <div className="space-y-2">
-                    {visit.diagnosis_detail.map((diagnosis, idx) => (
-                      <div key={idx} className="flex justify-between items-center">
-                        <span className="font-medium text-gray-700">
-                          {diagnosis.diagnosis_data?.diagnosis_name}
-                        </span>
-                        {diagnosis.duration && (
-                          <span className="text-sm text-gray-500">
-                            {diagnosis.duration}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No diagnosis details recorded</p>
-                )}
-              </Section>
-
-              {/* Advice */}
-              <Section title="Advice">
-                {visit.adviced && visit.adviced.length > 0 ? (
-                  <div className="space-y-2">
-                    {visit.adviced.map((advice, idx) => (
-                      <div key={idx} className="text-gray-700">
-                        {advice.opinion_details_data?.opinion_name}
-                        {advice.datetime && (
-                          <span className="text-sm text-gray-500 ml-2">
-                            ({new Date(advice.datetime).toLocaleString()})
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No advice given</p>
-                )}
-              </Section>
-
-              {/* Next Visit */}
-              <Section title="Next Visit">
-                {visit.nextVisit && visit.nextVisit.length > 0 ? (
-                  <div className="space-y-2">
-                    {visit.nextVisit.map((next, idx) => (
-                      <div key={idx} className="text-gray-700">
-                        <span className="font-medium">{next.visit}</span>
-                        {next.datetime && (
-                          <span className="text-sm text-gray-500 ml-2">
-                            ({new Date(next.datetime).toLocaleString()})
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No next visit scheduled</p>
-                )}
-              </Section>
-
-              {/* Suggested Diet */}
-              <Section title="Suggested Diet">
-                {visit.suggested_diet && visit.suggested_diet.length > 0 ? (
-                  <div className="space-y-2">
-                    {visit.suggested_diet.map((diet, idx) => (
-                      <div key={idx} className="text-gray-700">
-                        {diet.name}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No diet suggestions</p>
-                )}
-              </Section>
-
-              {/* Past History */}
-              <Section title="Past History">
-                {visit.past_history && visit.past_history.length > 0 ? (
-                  <div className="space-y-2">
-                    {visit.past_history.map((history, idx) => (
-                      <div key={idx} className="flex justify-between items-center">
-                        <span className="font-medium text-gray-700">
-                          {history.past_history_data?.name}
-                        </span>
-                        {history.duration && (
-                          <span className="text-sm text-gray-500">
-                            {history.duration}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No past history recorded</p>
-                )}
-              </Section>
-
-              {/* Notes */}
-              <Section title="Notes">
-                {visit.Note && visit.Note.length > 0 ? (
-                  <div className="space-y-2">
-                    {visit.Note.map((note, idx) => (
-                      <div key={idx} className="text-gray-700">
-                        {note.opinion_details_data?.opinion_name}
-                        {note.datetime && (
-                          <span className="text-sm text-gray-500 ml-2">
-                            ({new Date(note.datetime).toLocaleString()})
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-gray-500 italic">No notes recorded</p>
-                )}
-              </Section>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      </div>
-
     </div>
   );
 }
 
-// Reusable Section Component
-function Section({ title, children }) {
-  return (
-    <div>
-      <h4 className="text-md font-semibold text-gray-800 mb-3 border-b pb-2">
-        {title}
-      </h4>
-      {children}
-    </div>
-  );
-}
+const Section = ({ title, icon, children }) => (
+  <section>
+    <h4 className="flex items-center gap-1.5 text-sm font-semibold text-gray-800 mb-3">
+      {icon && <span>{icon}</span>}
+      {title}
+    </h4>
+    {children}
+  </section>
+);
 
-// Reusable Vital Item Component
-function VitalItem({ label, value }) {
-  return (
-    <div className="text-center">
-      <label className="block text-sm font-medium text-gray-600 mb-1">
-        {label}
-      </label>
-      <div className="bg-gray-50 rounded-lg p-2 border">
-        <span className="text-gray-900 font-semibold">
-          {value || '--'}
-        </span>
-      </div>
-    </div>
-  );
-}
+const VitalItem = ({ label, value, unit }) => (
+  <div className="bg-gray-50 rounded-md p-2 text-center border border-gray-200 text-xs">
+    <p className="font-medium text-gray-600">{label}</p>
+    <p className="font-bold text-gray-900">
+      {value ?? "—"}{" "}
+      {unit && (
+        <span className="text-xs font-normal text-gray-600">{unit}</span>
+      )}
+    </p>
+  </div>
+);
 
-// Reusable Examination Item Component
-function ExamItem({ label, value, fullWidth = false }) {
-  return (
-    <div className={fullWidth ? 'col-span-2' : ''}>
-      <label className="block text-sm font-medium text-gray-600 mb-1">
-        {label}
-      </label>
-      <div className="bg-gray-50 rounded-lg p-3 border min-h-[44px]">
-        <span className="text-gray-900">
-          {value || '--'}
-        </span>
-      </div>
+const ExamItem = ({ label, value, fullWidth }) => (
+  <div className={fullWidth ? "sm:col-span-2" : ""}>
+    <div className="bg-gray-50 rounded-md p-3 border border-gray-200 text-xs">
+      <p className="font-semibold text-gray-600 uppercase">{label}</p>
+      <p className="mt-1 text-gray-800 whitespace-pre-wrap">{value || "—"}</p>
     </div>
-  );
-}
+  </div>
+);
+
+const EmptyState = ({ message }) => (
+  <p className="text-xs text-gray-500 italic py-2 text-center bg-gray-50 rounded border border-dashed border-gray-300">
+    {message}
+  </p>
+);
 
 export default VisitPad;

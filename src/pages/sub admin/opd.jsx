@@ -164,7 +164,7 @@ const Opd = () => {
             className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
             onClick={() => handleViewChange("add")}
           >
-            + Add Data
+            + Add OPD
           </button>
         </div>
 
@@ -203,7 +203,7 @@ const Opd = () => {
 
                     <td className="px-4 py-3">{patient.address || "N/A"}</td>
                     <td className="px-4 py-3 truncate">
-                      {patient.date?.split("T")[0] || "N/A"}
+                      {patient.date?.split(" ")[0] || "N/A"}
                     </td>
                     <td className="px-4 py-3">{patient.sr_no || "N/A"}</td>
                     <td className="px-4 py-3">{patient.age || "N/A"}</td>
