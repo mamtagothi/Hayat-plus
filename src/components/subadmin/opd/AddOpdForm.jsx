@@ -11,6 +11,7 @@ import { addDays, addMonths, addWeeks, format } from "date-fns";
 import PastHistoryInput from "../ipd/form compo to update ipd/pastHistoryForm.jsx";
 import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
+import useDietSuggestionVM from "../../../viewmodels/sub admin/useDietVM.js";
 
 const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const {
@@ -30,7 +31,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const { allMedicine, createNewMedicine } = useMedicineVM();
   const { allComplaints, createNewComplaint } = useComplaintVM();
   const { allHistory } = useHistoryVM();
-
+  const { allDietSuggestion } = useDietSuggestionVM();  
   const [open, setOpen] = useState(false);
 
   //! logic for the cheif complaints
@@ -204,7 +205,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     payment_mode: "",
   });
 
-  const [allDeitsuggestions, setAllDietSuggestions] = useState([]);
+  const [allDeitsuggestions, setAllDietSuggestions] = useState([]);  
   const [deitsuggestions, setDietSuggestions] = useState("");
 
   const handleDietInput = (e) => {
@@ -561,7 +562,20 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       }));
     }
 
-    payloadForUpdate.suggested_diet = allDeitsuggestions.map((d) => d.trim());
+payloadForUpdate.suggested_diet = allDeitsuggestions
+  .map((d) => {
+    // handle both {id, name} objects and string values
+    const name = typeof d === "string" ? d : d.name;
+
+    // find matching diet by name
+    const match = allDietSuggestion.find(
+      (item) => item.name.toLowerCase() === name.toLowerCase()
+    );
+
+    return match ? match.id : null; // return id if found, else null
+  })
+  .filter((id) => id !== null); // remove nulls
+
 
     if (
       JSON.stringify(givenMedicine) !==
@@ -1239,7 +1253,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                       list="diagnosis-options"
                       className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                     />
-                    <datalist id="diagnosis-options">
+                    <datalist id="diagnosis-options"> 
                       {diagnosisList.map((d) => (
                         <option key={d.id} value={d.diagnosis_name} />
                       ))}
@@ -1531,13 +1545,21 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                   <div className="bg-white border border-gray-200 shadow-lg rounded-xl p-4 flex flex-col gap-4">
                     {/* Input + Add Button */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <InputField
+                      <input
                         name="dietary_advice"
                         value={deitsuggestions}
                         onChange={handleDietInput}
                         placeholder="e.g., Avoid oily food"
+                        list="diet-options"
                         className="flex-1 min-w-[200px] px-3 py-2 text-sm rounded-lg border border-gray-300 focus:outline-none focus:ring-1 focus:ring-blue-500"
                       />
+                      {allDietSuggestion.length > 0 && (
+                        <datalist id="diet-options">
+                          {allDietSuggestion.map((d) => (
+                            <option key={d.id} value={d.name} />
+                          ))}
+                        </datalist>
+                      )}
                       <button
                         onClick={handleAddDiet}
                         type="button"
@@ -1556,7 +1578,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
                           className="flex justify-between items-center px-3 py-2 hover:bg-gray-100 transition"
                         >
                           <span className="text-gray-700 truncate pr-3 text-sm">
-                            {/* {m} */}
+                            {m.name || m}
                           </span>
                           <button
                             onClick={() => handleRemoveDeit(index)}
