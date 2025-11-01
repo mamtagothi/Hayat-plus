@@ -1,10 +1,12 @@
 import { IoMdArrowRoundBack } from "react-icons/io";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import React from "react";
 import { IoAdd } from "react-icons/io5";
+import AddVisitForm from "./addVisitForm";
 
 function VisitPad({ onBack, patient }) {
   const visitRefs = useRef({});
+  const [view, setView] = useState("visit");
 
   // Scroll to specific visit when date is clicked
   const scrollToVisit = (visitId) => {
@@ -58,6 +60,12 @@ function VisitPad({ onBack, patient }) {
       }
     });
   }, [visits]);
+
+  if(view === "add")  {
+    return (
+      <AddVisitForm setView={setView} patient={patient}/>
+    )
+  }
 
   return (
     <div className="p-4 min-h-screen relative bg-gray-50">
@@ -465,7 +473,7 @@ function VisitPad({ onBack, patient }) {
       </div>
       <button
         className="fixed cursor-pointer bottom-8 right-8 z-30 bg-blue-600 text-white w-14 h-14 rounded-full shadow-lg text-4xl flex items-center justify-center hover:bg-blue-700 hover:scale-110 active:scale-95 transition-all duration-300 ease-in-out shadow-blue-300/50"
-        // onClick={() => setToggleForm(true)}
+        onClick={() => setView("add")}
       >
         <IoAdd size={30} />
       </button>

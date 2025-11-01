@@ -47,7 +47,7 @@ const Opd = () => {
   // View switch logic
   if (activeView === "add")
     return (
-      <AddOpdForm onBack={() => setActiveView("list")} isReadOnly={false} />
+      <AddOpdForm onBack={() => setActiveView("list")} isReadOnly={false} heading="Add OPD"/>
     );
   if (activeView === "view") {
     return (

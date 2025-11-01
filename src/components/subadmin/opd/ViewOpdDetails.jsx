@@ -15,6 +15,7 @@ function ViewOpdDetails({ onBack, patient, index }) {
         patchreq={patchreq}
         getComgetComplaintsByIndex={getComgetComplaintsByIndex}
         index={index}
+        heading="Add OPD"
       />
     </>
   );

@@ -13,7 +13,15 @@ import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 import useDietSuggestionVM from "../../../viewmodels/sub admin/useDietVM.js";
 
-const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
+const AddOpdForm = ({
+  onBack,
+  patient,
+  isReadOnly,
+  isDoctor,
+  patchreq,
+  visit,
+  heading
+}) => {
   const {
     createNewOpd,
     services,
@@ -31,7 +39,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
   const { allMedicine, createNewMedicine } = useMedicineVM();
   const { allComplaints, createNewComplaint } = useComplaintVM();
   const { allHistory } = useHistoryVM();
-  const { allDietSuggestion } = useDietSuggestionVM();  
+  const { allDietSuggestion } = useDietSuggestionVM();
   const [open, setOpen] = useState(false);
 
   //! logic for the cheif complaints
@@ -205,7 +213,7 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
     payment_mode: "",
   });
 
-  const [allDeitsuggestions, setAllDietSuggestions] = useState([]);  
+  const [allDeitsuggestions, setAllDietSuggestions] = useState([]);
   const [deitsuggestions, setDietSuggestions] = useState("");
 
   const handleDietInput = (e) => {
@@ -562,20 +570,19 @@ const AddOpdForm = ({ onBack, patient, isReadOnly, isDoctor, patchreq }) => {
       }));
     }
 
-payloadForUpdate.suggested_diet = allDeitsuggestions
-  .map((d) => {
-    // handle both {id, name} objects and string values
-    const name = typeof d === "string" ? d : d.name;
+    payloadForUpdate.suggested_diet = allDeitsuggestions
+      .map((d) => {
+        // handle both {id, name} objects and string values
+        const name = typeof d === "string" ? d : d.name;
 
-    // find matching diet by name
-    const match = allDietSuggestion.find(
-      (item) => item.name.toLowerCase() === name.toLowerCase()
-    );
+        // find matching diet by name
+        const match = allDietSuggestion.find(
+          (item) => item.name.toLowerCase() === name.toLowerCase()
+        );
 
-    return match ? match.id : null; // return id if found, else null
-  })
-  .filter((id) => id !== null); // remove nulls
-
+        return match ? match.id : null; // return id if found, else null
+      })
+      .filter((id) => id !== null); // remove nulls
 
     if (
       JSON.stringify(givenMedicine) !==
@@ -712,276 +719,281 @@ payloadForUpdate.suggested_diet = allDeitsuggestions
         </button>
 
         {/* Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-gray-800">Add OPD</h2>
+        <h2 className="text-xl md:text-2xl font-bold text-gray-800">{heading}</h2>
       </div>
 
       <div className="max-w-6xl mx-auto">
         <form onSubmit={handleSubmit} className="space-y-8">
           {/* Patient Info */}
-          <div className="bg-white rounded-lg shadow border border-gray-200">
-            {/* Dropdown Header */}
-            <button
-              type="button"
-              onClick={() => setOpen(!open)}
-              className="cursor-pointer w-full flex justify-between items-center px-4 py-2 text-left font-medium text-gray-700 hover:bg-gray-100 rounded-t-lg transition"
-            >
-              <span>Patient Information</span>
-              {open ? <FaAngleUp size={18} /> : <FaAngleDown size={18} />}
-            </button>
-
-            {/* Dropdown Content */}
-            {open && (
-              <div className="p-4 border-t border-gray-200">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                  {[
-                    {
-                      name: "sr_no",
-                      placeholder: "Sr. No",
-                      type: "number",
-                      label: "Sr. No",
-                    },
-                    {
-                      name: "date",
-                      placeholder: "",
-                      type: "datetime-local",
-                      label: "Date",
-                    },
-                    {
-                      name: "patient_name",
-                      placeholder: "Patient Name",
-                      type: "text",
-                      label: "Patient Name",
-                    },
-                    {
-                      name: "age",
-                      placeholder: "Age",
-                      type: "number",
-                      label: "Age",
-                    },
-                  ].map((field) => (
-                    <InputField
-                      key={field.name}
-                      name={field.name}
-                      placeholder={field.placeholder}
-                      type={field.type}
-                      value={form[field.name]}
-                      readOnly={isReadOnly || field.name === "date"}
-                      onChange={handleChange}
-                      label={field.label}
-                    />
-                  ))}
-
-                  {/* Gender */}
-                  <div className="flex flex-col">
-                    <label
-                      htmlFor="gender"
-                      className="mb-1 text-sm font-semibold"
-                    >
-                      Gender
-                    </label>
-                    <select
-                      id="gender"
-                      name="gender"
-                      className="bg-white input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      value={form.gender}
-                      disabled={isReadOnly}
-                      onChange={handleChange}
-                    >
-                      <option value="">Select Gender</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                    </select>
-                  </div>
-
-                  {/* Mobile */}
-                  <InputField
-                    name="mobile"
-                    placeholder="Mobile No"
-                    label="Mobile No"
-                    value={form.mobile_no}
-                    readOnly={isReadOnly}
-                    inputMode="numeric"
-                    maxLength={10}
-                    onChange={(e) => {
-                      const value = e.target.value;
-                      if (/^\d{0,10}$/.test(value)) {
-                        setForm((prev) => ({ ...prev, mobile_no: value }));
-                      }
-                    }}
-                  />
-
-                  {/* Address */}
-                  <div className="md:col-span-2">
-                    <InputField
-                      name="address"
-                      placeholder="Address"
-                      label="Address"
-                      value={form.address}
-                      readOnly={isReadOnly}
-                      onChange={handleChange}
-                    />
-                  </div>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Service Selection */}
-
-          <h3 className="font-semibold mb-1">Service Selection</h3>
-          <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4 shadow-lg">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
-              {/* Label + Select */}
-              <div className="flex flex-col gap-1">
-                <label
-                  htmlFor="serviceSelect"
-                  className="text-sm font-medium text-gray-600"
-                >
-                  Select a Service
-                </label>
-                <select
-                  id="serviceSelect"
-                  value={selectedServiceId}
-                  readOnly={isReadOnly}
-                  onChange={(e) => setSelectedServiceId(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 transition text-sm text-gray-800"
-                >
-                  <option value="">-- Choose Service --</option>
-                  {services?.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.service_name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Price input (read-only) */}
-              <InputField
-                value={
-                  services?.find((s) => s.id === parseInt(selectedServiceId))
-                    ?.service_price || ""
-                }
-                readOnly
-                placeholder="Price"
-                className="bg-gray-100 text-gray-800 border border-gray-300 rounded-lg px-3 py-2 text-sm"
-              />
-
-              {/* Add button */}
+          {!visit && (
+            <div className="bg-white rounded-lg shadow border border-gray-200">
+              {/* Dropdown Header */}
               <button
                 type="button"
-                onClick={handleAddService}
-                className="cursor-pointer bg-blue-600 hover:bg-blue-700 transition text-white px-3 py-2 rounded-lg flex items-center justify-center text-sm"
+                onClick={() => setOpen(!open)}
+                className="cursor-pointer w-full flex justify-between items-center px-4 py-2 text-left font-medium text-gray-700 hover:bg-gray-100 rounded-t-lg transition"
               >
-                <AiOutlinePlus className="mr-1" /> Add Service
+                <span>Patient Information</span>
+                {open ? <FaAngleUp size={18} /> : <FaAngleDown size={18} />}
               </button>
-            </div>
 
-            {/* Selected Services */}
-            {addedServices?.length > 0 && (
-              <div className="flex flex-col gap-2">
-                <h4 className="text-sm font-semibold text-gray-800">
-                  Selected Services
-                </h4>
+              {/* Dropdown Content */}
+              {open && (
+                <div className="p-4 border-t border-gray-200">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    {[
+                      {
+                        name: "sr_no",
+                        placeholder: "Sr. No",
+                        type: "number",
+                        label: "Sr. No",
+                      },
+                      {
+                        name: "date",
+                        placeholder: "",
+                        type: "datetime-local",
+                        label: "Date",
+                      },
+                      {
+                        name: "patient_name",
+                        placeholder: "Patient Name",
+                        type: "text",
+                        label: "Patient Name",
+                      },
+                      {
+                        name: "age",
+                        placeholder: "Age",
+                        type: "number",
+                        label: "Age",
+                      },
+                    ].map((field) => (
+                      <InputField
+                        key={field.name}
+                        name={field.name}
+                        placeholder={field.placeholder}
+                        type={field.type}
+                        value={form[field.name]}
+                        readOnly={isReadOnly || field.name === "date"}
+                        onChange={handleChange}
+                        label={field.label}
+                      />
+                    ))}
 
-                <ul className="divide-y border border-gray-200 rounded-lg overflow-hidden">
-                  {addedServices.map((s) => (
-                    <li
-                      key={s.id}
-                      className="grid grid-cols-3 items-center p-2 bg-white hover:bg-gray-50 transition text-sm"
-                    >
-                      <span className="text-gray-700 truncate">
-                        {s.service_name}
-                      </span>
-                      <span className="text-gray-700 text-center font-medium">
-                        ₹{s.service_price}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveService(s.id)}
-                        className="text-red-500 hover:text-red-600 transition justify-self-end"
+                    {/* Gender */}
+                    <div className="flex flex-col">
+                      <label
+                        htmlFor="gender"
+                        className="mb-1 text-sm font-semibold"
                       >
-                        <AiOutlineDelete />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                        Gender
+                      </label>
+                      <select
+                        id="gender"
+                        name="gender"
+                        className="bg-white input border border-gray-300 rounded px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        value={form.gender}
+                        disabled={isReadOnly}
+                        onChange={handleChange}
+                      >
+                        <option value="">Select Gender</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                      </select>
+                    </div>
+
+                    {/* Mobile */}
+                    <InputField
+                      name="mobile"
+                      placeholder="Mobile No"
+                      label="Mobile No"
+                      value={form.mobile_no}
+                      readOnly={isReadOnly}
+                      inputMode="numeric"
+                      maxLength={10}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (/^\d{0,10}$/.test(value)) {
+                          setForm((prev) => ({ ...prev, mobile_no: value }));
+                        }
+                      }}
+                    />
+
+                    {/* Address */}
+                    <div className="md:col-span-2">
+                      <InputField
+                        name="address"
+                        placeholder="Address"
+                        label="Address"
+                        value={form.address}
+                        readOnly={isReadOnly}
+                        onChange={handleChange}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Service Selection */}
+          {!visit && <h3 className="font-semibold mb-1">Service Selection</h3>}
+          {!visit && (
+            <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-4 shadow-lg">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
+                {/* Label + Select */}
+                <div className="flex flex-col gap-1">
+                  <label
+                    htmlFor="serviceSelect"
+                    className="text-sm font-medium text-gray-600"
+                  >
+                    Select a Service
+                  </label>
+                  <select
+                    id="serviceSelect"
+                    value={selectedServiceId}
+                    readOnly={isReadOnly}
+                    onChange={(e) => setSelectedServiceId(e.target.value)}
+                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 transition text-sm text-gray-800"
+                  >
+                    <option value="">-- Choose Service --</option>
+                    {services?.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.service_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Price input (read-only) */}
+                <InputField
+                  value={
+                    services?.find((s) => s.id === parseInt(selectedServiceId))
+                      ?.service_price || ""
+                  }
+                  readOnly
+                  placeholder="Price"
+                  className="bg-gray-100 text-gray-800 border border-gray-300 rounded-lg px-3 py-2 text-sm"
+                />
+
+                {/* Add button */}
+                <button
+                  type="button"
+                  onClick={handleAddService}
+                  className="cursor-pointer bg-blue-600 hover:bg-blue-700 transition text-white px-3 py-2 rounded-lg flex items-center justify-center text-sm"
+                >
+                  <AiOutlinePlus className="mr-1" /> Add Service
+                </button>
               </div>
-            )}
-          </div>
+
+              {/* Selected Services */}
+              {addedServices?.length > 0 && (
+                <div className="flex flex-col gap-2">
+                  <h4 className="text-sm font-semibold text-gray-800">
+                    Selected Services
+                  </h4>
+
+                  <ul className="divide-y border border-gray-200 rounded-lg overflow-hidden">
+                    {addedServices.map((s) => (
+                      <li
+                        key={s.id}
+                        className="grid grid-cols-3 items-center p-2 bg-white hover:bg-gray-50 transition text-sm"
+                      >
+                        <span className="text-gray-700 truncate">
+                          {s.service_name}
+                        </span>
+                        <span className="text-gray-700 text-center font-medium">
+                          ₹{s.service_price}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleRemoveService(s.id)}
+                          className="text-red-500 hover:text-red-600 transition justify-self-end"
+                        >
+                          <AiOutlineDelete />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Total */}
           {/* Total Amount Display */}
           {/* Section Heading */}
-          <h3 className="font-medium mb-1">Billing Summary</h3>
-          <div className="bg-white p-3 rounded-md  shadow-lg">
-            {/* Total Amount */}
-            <div className="mb-4">
-              <label className="text-xs text-gray-500 mb-0.5 block">
-                Total
-              </label>
-              <InputField
-                value={`₹${totalAmount || patient?.total_amount || 0}`}
-                readOnly
-                className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+          {!visit && <h3 className="font-medium mb-1">Billing Summary</h3>}
+          {!visit && (
+            <div className="bg-white p-3 rounded-md  shadow-lg">
+              {/* Total Amount */}
+              <div className="mb-4">
+                <label className="text-xs text-gray-500 mb-0.5 block">
+                  Total
+                </label>
+                <InputField
+                  value={`₹${totalAmount || patient?.total_amount || 0}`}
+                  readOnly
+                  className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
                  bg-gray-100 text-gray-700"
-              />
-            </div>
-
-            {/* Doctor & Payment Mode */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {/* Doctor */}
-              <div className="flex flex-col">
-                <label
-                  htmlFor="doctor_data"
-                  className="text-xs text-gray-500 mb-0.5"
-                >
-                  Doctor
-                </label>
-                <select
-                  name="doctor_data"
-                  id="doctor_data"
-                  value={form.doctor_data}
-                  disabled={isReadOnly}
-                  onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
-                   bg-white text-gray-700 focus:outline-none focus:ring-1 
-                   focus:ring-blue-400"
-                >
-                  <option value="">Select Doctor</option>
-                  {doctors?.map((doc) => (
-                    <option key={doc.id} value={doc.id}>
-                      {doc.doctor_name}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
-              {/* Payment Mode */}
-              <div className="flex flex-col">
-                <label
-                  htmlFor="payment_mode"
-                  className="text-xs text-gray-500 mb-0.5"
-                >
-                  Payment Mode
-                </label>
-                <select
-                  id="payment_mode"
-                  name="payment_mode"
-                  value={form.payment_mode}
-                  disabled={isReadOnly}
-                  onChange={handleChange}
-                  className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+              {/* Doctor & Payment Mode */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {/* Doctor */}
+                <div className="flex flex-col">
+                  <label
+                    htmlFor="doctor_data"
+                    className="text-xs text-gray-500 mb-0.5"
+                  >
+                    Doctor
+                  </label>
+                  <select
+                    name="doctor_data"
+                    id="doctor_data"
+                    value={form.doctor_data}
+                    disabled={isReadOnly}
+                    onChange={handleChange}
+                    className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
                    bg-white text-gray-700 focus:outline-none focus:ring-1 
                    focus:ring-blue-400"
-                >
-                  <option value="">Select Payment Mode</option>
-                  <option value="cash">Cash</option>
-                  <option value="card">Card</option>
-                  <option value="upi">UPI</option>
-                </select>
+                  >
+                    <option value="">Select Doctor</option>
+                    {doctors?.map((doc) => (
+                      <option key={doc.id} value={doc.id}>
+                        {doc.doctor_name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {/* Payment Mode */}
+                <div className="flex flex-col">
+                  <label
+                    htmlFor="payment_mode"
+                    className="text-xs text-gray-500 mb-0.5"
+                  >
+                    Payment Mode
+                  </label>
+                  <select
+                    id="payment_mode"
+                    name="payment_mode"
+                    value={form.payment_mode}
+                    disabled={isReadOnly}
+                    onChange={handleChange}
+                    className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+                   bg-white text-gray-700 focus:outline-none focus:ring-1 
+                   focus:ring-blue-400"
+                  >
+                    <option value="">Select Payment Mode</option>
+                    <option value="cash">Cash</option>
+                    <option value="card">Card</option>
+                    <option value="upi">UPI</option>
+                  </select>
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {isDoctor && (
             <>
@@ -1253,7 +1265,7 @@ payloadForUpdate.suggested_diet = allDeitsuggestions
                       list="diagnosis-options"
                       className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
                     />
-                    <datalist id="diagnosis-options"> 
+                    <datalist id="diagnosis-options">
                       {diagnosisList.map((d) => (
                         <option key={d.id} value={d.diagnosis_name} />
                       ))}
@@ -1336,9 +1348,6 @@ payloadForUpdate.suggested_diet = allDeitsuggestions
                   </div>
                 )}
               </div>
-
-
-              
 
               {/* RX */}
               <h3 className="font-semibold mb-1">RX</h3>
@@ -1695,7 +1704,7 @@ payloadForUpdate.suggested_diet = allDeitsuggestions
               type="submit"
               className=" cursor-pointer bg-green-600 hover:bg-green-700 transition duration-200 text-white font-semibold py-2 px-6 rounded-md shadow"
             >
-              Add OPD
+              {heading}
             </button>
           </div>
         </form>
