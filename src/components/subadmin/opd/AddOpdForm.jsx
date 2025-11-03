@@ -46,7 +46,6 @@ const AddOpdForm = ({
   const { allOpinion } = useOpinionVM();
   const [open, setOpen] = useState(false);
 
-  
   //! logic for the cheif complaints
   //? ---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -238,6 +237,8 @@ const AddOpdForm = ({
     setAllDietSuggestions((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const [existingAdvices, setExistingAdvices] = useState([]); // similar to existingDiagnosisDetail
+
   useEffect(() => {
     if (patient) {
       const {
@@ -252,7 +253,7 @@ const AddOpdForm = ({
         payment_mode,
         service_id,
         next_visit,
-        advice,
+        adviced,
         suggested_diet,
         notes,
         past_history,
@@ -273,7 +274,7 @@ const AddOpdForm = ({
         doctor_data: doctor_data?.id || "",
         payment_mode: payment_mode || "",
         next_visit: next_visit || "",
-        advise: advice || "",
+        advise: adviced || "",
         notes: notes || "",
       });
 
@@ -305,6 +306,7 @@ const AddOpdForm = ({
       setAllDietSuggestions(suggested_diet || []);
 
       setExistingDiagnosisDetail(patient?.diagnosis_detail || []);
+      setExistingAdvices(adviced || []);
     }
   }, [patient]);
 
@@ -554,9 +556,23 @@ const AddOpdForm = ({
       payloadForUpdate.notes = form.notes;
     }
 
-    if (form.advice !== "") {
-      payloadForUpdate.advice = form.advice;
-      console.log("adding advice data", form.advice);
+    if (addedAdvices.length > 0 || existingAdvices.length > 0) {
+      const existing = existingAdvices
+        .filter((a) => a.opinion_details_data?.id || a.opinion_details_data)
+        .map((a) => ({
+          opinion_details_data:
+            typeof a.opinion_details_data === "object"
+              ? a.opinion_details_data.id
+              : a.opinion_details_data,
+        }));
+
+      const newlyAdded = addedAdvices
+        .filter((a) => a.id)
+        .map((a) => ({
+          opinion_details_data: a.id,
+        }));
+
+      payloadForUpdate.adviced = [...existing, ...newlyAdded];
     }
 
     if (
@@ -717,6 +733,39 @@ const AddOpdForm = ({
       setVisitOffset(value);
       calculateNextVisit("days", value);
     }
+  };
+
+  const [addedAdvices, setAddedAdvices] = useState([]);
+
+  const handleAddAdvice = () => {
+    const adviceText = form.adviceInput?.trim();
+    if (!adviceText) return;
+
+    const match = allOpinion.find(
+      (item) => item.opinion_name.toLowerCase() === adviceText.toLowerCase()
+    );
+
+    // prevent duplicates
+    if (
+      addedAdvices.some(
+        (a) => a.name.toLowerCase() === adviceText.toLowerCase()
+      )
+    ) {
+      alert("This advice is already added.");
+      return;
+    }
+
+    const newAdvice = {
+      name: adviceText,
+      id: match ? match.id : null,
+    };
+
+    setAddedAdvices((prev) => [...prev, newAdvice]);
+    setForm((prev) => ({ ...prev, adviceInput: "" }));
+  };
+
+  const handleRemoveAdvice = (index) => {
+    setAddedAdvices((prev) => prev.filter((_, i) => i !== index));
   };
 
   if (services.length === 0 && doctors.length === 0) {
@@ -1541,29 +1590,158 @@ const AddOpdForm = ({
                 </div>
               </div>
 
-              {/* Advise textarea */}
-              <h3 className="font-semibold mb-1">Advise</h3>
-              <div className="bg-white p-4 rounded-xl shadow-lg border border-gray-200">
-                {/* Header */}
+              {/* Advise Section */}
+              <h3 className="m-0 font-semibold mb-1">Advise</h3>
+              <div className="bg-white p-4 rounded-xl shadow border border-gray-200">
+                <div className="flex items-end gap-3">
+                  {/* Advice Input */}
+                  <div className="flex-1">
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      Advice
+                    </label>
+                    <InputField
+                      name="adviceInput"
+                      placeholder="e.g., Bring old records"
+                      value={form.adviceInput || ""}
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          adviceInput: e.target.value,
+                        }))
+                      }
+                      list="advice-options"
+                      className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-blue-500 transition"
+                    />
+                    <datalist id="advice-options">
+                      {allOpinion.map((o) => (
+                        <option key={o.id} value={o.opinion_name} />
+                      ))}
+                    </datalist>
+                  </div>
 
-                {/* Textarea */}
-                <div className="flex flex-col gap-1">
-                  <label
-                    htmlFor="advice"
-                    className="text-xs font-medium text-gray-600"
-                  >
-                    Write your advise
-                  </label>
-                  <textarea
-                    id="advice"
-                    name="advice"
-                    value={form.advice || ""}
-                    onChange={handleChange}
-                    placeholder="e.g., Take complete bed rest for 3 days..."
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500 transition resize-none"
-                    rows={3}
-                  />
+                  {/* Add Button */}
+                  <div>
+                    <button
+                      type="button"
+                      onClick={handleAddAdvice}
+                      className="min-w-[140px] bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-3 py-1.5 rounded-lg transition"
+                    >
+                      + Add Advice
+                    </button>
+                  </div>
                 </div>
+
+                {/* Recently Added Advices */}
+                {addedAdvices.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="text-sm font-semibold text-green-700 mb-2">
+                      To Be Submitted
+                    </h4>
+                    <ul className="space-y-2">
+                      {addedAdvices.map((item, idx) => {
+                        const name = item.name;
+                        return (
+                          <li
+                            key={idx}
+                            className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition px-3 py-1.5 rounded-lg border border-green-200 text-sm"
+                          >
+                            <span className="text-gray-800">{name}</span>
+                            <button
+                              onClick={() => handleRemoveAdvice(idx)}
+                              className="text-red-500 hover:text-red-600 transition"
+                              type="button"
+                            >
+                              <AiOutlineDelete size={16} />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Existing Advices */}
+                {/* {existingAdvices.length > 0 && (
+    <div className="mt-4">
+      <h4 className="text-sm font-semibold text-gray-700 mb-2">
+        Previous Advices
+      </h4>
+      <ul className="space-y-2">
+        {existingAdvices.map((item, idx) => {
+          const adviceId =
+            typeof item.opinion_details_data === "object"
+              ? item.opinion_details_data.id
+              : item.opinion_details_data;
+
+          const name =
+            allOpinion.find((o) => o.id === adviceId)?.opinion_name ??
+            (typeof item.opinion_details_data === "string"
+              ? item.opinion_details_data
+              : "Unknown");
+
+          return (
+            <li
+              key={idx}
+              className="bg-gray-50 hover:bg-gray-100 transition px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-700"
+            >
+              {name}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )} */}
+
+                {existingAdvices.length > 0 && (
+                  <div className="mt-4">
+                    <h4 className="text-sm font-semibold text-gray-700 mb-2">
+                      Previous Advices
+                    </h4>
+                    <ul className="space-y-2">
+                      {existingAdvices.map((item, idx) => {
+                        const adviceId =
+                          typeof item.opinion_details_data === "object"
+                            ? item.opinion_details_data.id
+                            : item.opinion_details_data;
+
+                        const name =
+                          allOpinion.find((o) => o.id === adviceId)
+                            ?.opinion_name ??
+                          (typeof item.opinion_details_data === "string"
+                            ? item.opinion_details_data
+                            : "Unknown");
+
+                        const handleDelete = () => {
+                          const confirmDelete = window.confirm(
+                            `Are you sure you want to remove this advice: "${name}"?`
+                          );
+                          if (confirmDelete) {
+                            setExistingAdvices((prev) =>
+                              prev.filter((_, index) => index !== idx)
+                            );
+                          }
+                        };
+
+                        return (
+                          <li
+                            key={idx}
+                            className="flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-700"
+                          >
+                            <span className="truncate">{name}</span>
+                            <button
+                              type="button"
+                              onClick={handleDelete}
+                              className="text-red-500 hover:text-red-600 transition"
+                              title="Delete Advice"
+                            >
+                              <AiOutlineDelete size={16} />
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                )}
               </div>
 
               {/* deitry Advice and Next Visit */}
