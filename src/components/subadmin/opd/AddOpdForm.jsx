@@ -12,6 +12,7 @@ import PastHistoryInput from "../ipd/form compo to update ipd/pastHistoryForm.js
 import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 import useDietSuggestionVM from "../../../viewmodels/sub admin/useDietVM.js";
+import useVisitVM from "../../../viewmodels/useVisitVM.js";
 
 const AddOpdForm = ({
   onBack,
@@ -20,7 +21,7 @@ const AddOpdForm = ({
   isDoctor,
   patchreq,
   visit,
-  heading
+  heading,
 }) => {
   const {
     createNewOpd,
@@ -40,6 +41,7 @@ const AddOpdForm = ({
   const { allComplaints, createNewComplaint } = useComplaintVM();
   const { allHistory } = useHistoryVM();
   const { allDietSuggestion } = useDietSuggestionVM();
+  const { createVisitData } = useVisitVM();
   const [open, setOpen] = useState(false);
 
   //! logic for the cheif complaints
@@ -519,17 +521,23 @@ const AddOpdForm = ({
       "payment_mode",
     ];
 
-    const hasEmpty = requiredFields.some(
-      (key) => !form[key] || form[key].toString().trim() === ""
-    );
-
-    if (hasEmpty || addedServices.length === 0) {
-      return alert(
-        "Please fill all required fields and add at least one service."
+    if (!visit) {
+      const hasEmpty = requiredFields.some(
+        (key) => !form[key] || form[key].toString().trim() === ""
       );
+
+      if (hasEmpty || addedServices.length === 0) {
+        return alert(
+          "Please fill all required fields and add at least one service."
+        );
+      }
     }
 
     const payloadForUpdate = {};
+
+    if(visit) {
+      payloadForUpdate.opd_data = patient?.id;
+    }
 
     if (JSON.stringify(vitals) !== JSON.stringify(initialData.vitals || {})) {
       payloadForUpdate.vitals = vitals;
@@ -622,15 +630,22 @@ const AddOpdForm = ({
     };
 
     try {
-      if (patchreq) {
-        console.log(payloadForUpdate, "payload to patch the data");
+      if (visit) {
+        const res = await createVisitData(payloadForUpdate);
+        console.log(res,  "res on creating data");
+        
+      } else {  
+        if (patchreq) {
+          console.log(payloadForUpdate, "payload to patch the data");
 
-        const id = patient?.id;
-        await updateExistingOpd({ id, data: payloadForUpdate });
-      } else {
-        const res = await createNewOpd(payloadForCreate);
-        console.log(res, "responnse of the create opd patient");
+          const id = patient?.id;
+          await updateExistingOpd({ id, data: payloadForUpdate });
+        } else {
+          const res = await createNewOpd(payloadForCreate);
+          console.log(res, "responnse of the create opd patient");
+        }
       }
+
       onBack();
     } catch (error) {
       console.error("Error adding OPD:", error);
@@ -719,7 +734,9 @@ const AddOpdForm = ({
         </button>
 
         {/* Title */}
-        <h2 className="text-xl md:text-2xl font-bold text-gray-800">{heading}</h2>
+        <h2 className="text-xl md:text-2xl font-bold text-gray-800">
+          {heading}
+        </h2>
       </div>
 
       <div className="max-w-6xl mx-auto">

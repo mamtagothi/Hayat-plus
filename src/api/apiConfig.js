@@ -1,4 +1,4 @@
-const BASE_URL = "https://hayatplus.pythonanywhere.com";
+const BASE_URL = "https://adminapi.hayatplus.online";
 
 const API_ENDPOINTS = {
 LOGIN: `${BASE_URL}/admin_login/`,
@@ -19,7 +19,8 @@ DAILYROUND: `${BASE_URL}/ipd_daily_round/`,
 DELETEINVESTIGATION: `${BASE_URL}/ipd_update/`,
 HOSPITAL_SERVICE:  `${BASE_URL}/hospital_service/`,
 SPECIALIZATION: `${BASE_URL}/specialization/`,
-DIET: `${BASE_URL}/diet/`
+DIET: `${BASE_URL}/diet/`,
+VISIT: `${BASE_URL}/opd_visit/`
 };
 
 
