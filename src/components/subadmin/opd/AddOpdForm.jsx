@@ -252,7 +252,7 @@ const AddOpdForm = ({
         doctor_data,
         payment_mode,
         service_id,
-        next_visit,
+        nextVisit,
         adviced,
         suggested_diet,
         notes,
@@ -273,7 +273,7 @@ const AddOpdForm = ({
         mobile_no: mobile_no?.toString() || "",
         doctor_data: doctor_data?.id || "",
         payment_mode: payment_mode || "",
-        next_visit: next_visit || "",
+        next_visit: nextVisit[0]?.visit || "",
         advise: adviced || "",
         notes: notes || "",
       });
@@ -312,6 +312,9 @@ const AddOpdForm = ({
 
   const apiData = patient;
 
+  console.log(apiData?.nextVisit[0]?.visit, "this is api data");
+  
+
   const initialData = {
     vitals: apiData?.vitals || {},
 
@@ -331,7 +334,7 @@ const AddOpdForm = ({
 
     advice: apiData?.advice || "",
 
-    next_visit: apiData?.next_visit || "",
+    next_visit: apiData?.nextVisit[0]?.visit || "",
   };
 
   //? passing the patient data to the form state
@@ -629,7 +632,7 @@ const AddOpdForm = ({
     }
 
     if (form.next_visit?.trim() !== (initialData.next_visit || "").trim()) {
-      payloadForUpdate.next_visit = form.next_visit;
+      payloadForUpdate.next_visit = [{visit: form.next_visit}];
     }
 
     if (diagnosisDetail.length > 0) {
