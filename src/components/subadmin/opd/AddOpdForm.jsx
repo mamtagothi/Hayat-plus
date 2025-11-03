@@ -238,75 +238,79 @@ const AddOpdForm = ({
   };
 
   const [existingAdvices, setExistingAdvices] = useState([]); // similar to existingDiagnosisDetail
+  const [existingNotes, setExistingNotes] = useState([]); // existing notes from API
 
   useEffect(() => {
-    if (patient) {
-      const {
-        sr_no,
-        date,
-        patient_name,
-        age,
-        gender,
-        address,
-        mobile_no,
-        doctor_data,
-        payment_mode,
-        service_id,
-        nextVisit,
-        adviced,
-        suggested_diet,
-        notes,
-        past_history,
-      } = patient;
-
-      setAddedServices(service_id || []);
-
-      setPreviousPastHistory(past_history);
-
-      setForm({
-        sr_no: sr_no || "",
-        date: date || "",
-        patient_name: patient_name || "",
-        age: age?.toString() || "",
-        gender: gender || "",
-        address: address || "",
-        mobile_no: mobile_no?.toString() || "",
-        doctor_data: doctor_data?.id || "",
-        payment_mode: payment_mode || "",
-        next_visit: nextVisit[0]?.visit || "",
-        advise: adviced || "",
-        notes: notes || "",
-      });
-
-      if (patient?.chief_complaints?.length) {
-        const flatComplaints = patient.chief_complaints.map((c) => ({
-          id: c.complaints_data.id,
-          name: c.complaints_data.name,
-          duration: c.duration,
-          optional: c.optional,
-        }));
-        setSelectedComplaints(flatComplaints);
+    if(!visit) {
+      if (patient) {
+        const {
+          sr_no,
+          date,
+          patient_name,
+          age,
+          gender,
+          address,
+          mobile_no,
+          doctor_data,
+          payment_mode,
+          service_id,
+          nextVisit,
+          adviced,
+          suggested_diet,
+          Note,
+          past_history,
+        } = patient;
+  
+        setAddedServices(service_id || []);
+  
+        setPreviousPastHistory(past_history);
+  
+        setForm({
+          sr_no: sr_no || "",
+          date: date || "",
+          patient_name: patient_name || "",
+          age: age?.toString() || "",
+          gender: gender || "",
+          address: address || "",
+          mobile_no: mobile_no?.toString() || "",
+          doctor_data: doctor_data?.id || "",
+          payment_mode: payment_mode || "",
+          next_visit: nextVisit[0]?.visit || "",
+          advise: adviced || "",
+          notes: Note || "",
+        });
+  
+        if (patient?.chief_complaints?.length) {
+          const flatComplaints = patient.chief_complaints.map((c) => ({
+            id: c.complaints_data.id,
+            name: c.complaints_data.name,
+            duration: c.duration,
+            optional: c.optional,
+          }));
+          setSelectedComplaints(flatComplaints);
+        }
+  
+        setVitals(patient?.vitals || {});
+  
+        // setExamination(patient?.examination || {});
+  
+        if (patient?.given_medicine?.length) {
+          const flattened = patient?.given_medicine.map((item) => ({
+            id: item.medicine_data.id,
+            name: item.medicine_data.name,
+            quantity: item.quantity,
+            doses: item.doses,
+            intake: item.intake_type,
+          }));
+          setSelectedMedicine(flattened || []);
+        }
+  
+        setAllDietSuggestions(suggested_diet || []);
+  
+        setExistingDiagnosisDetail(patient?.diagnosis_detail || []);
+        setExistingAdvices(adviced || []);
+        setExistingNotes(Note || []);
       }
-
-      setVitals(patient?.vitals || {});
-
-      // setExamination(patient?.examination || {});
-
-      if (patient?.given_medicine?.length) {
-        const flattened = patient?.given_medicine.map((item) => ({
-          id: item.medicine_data.id,
-          name: item.medicine_data.name,
-          quantity: item.quantity,
-          doses: item.doses,
-          intake: item.intake_type,
-        }));
-        setSelectedMedicine(flattened || []);
-      }
-
-      setAllDietSuggestions(suggested_diet || []);
-
-      setExistingDiagnosisDetail(patient?.diagnosis_detail || []);
-      setExistingAdvices(adviced || []);
     }
   }, [patient]);
 
@@ -543,6 +547,9 @@ const AddOpdForm = ({
 
     const payloadForUpdate = {};
 
+    console.log(patient?.id, "patient id");
+    
+
     if (visit) {
       payloadForUpdate.opd_data = patient?.id;
     }
@@ -555,9 +562,22 @@ const AddOpdForm = ({
       payloadForUpdate.past_history = currentPastHistory;
     }
 
-    if (form.notes !== "") {
-      payloadForUpdate.notes = form.notes;
-    }
+    if (existingNotes.length > 0 || addedNotes.length > 0) {
+  payloadForUpdate.Note = [
+    ...existingNotes
+      .filter((n) => n.opinion_details_data)
+      .map((n) => ({
+        opinion_details_data:
+          typeof n.opinion_details_data === "object"
+            ? n.opinion_details_data.id
+            : n.opinion_details_data,
+      })),
+    ...addedNotes
+      .filter((n) => n.id)
+      .map((n) => ({ opinion_details_data: n.id })),
+  ];
+}
+
 
     if (addedAdvices.length > 0 || existingAdvices.length > 0) {
       const existing = existingAdvices
@@ -770,6 +790,40 @@ const AddOpdForm = ({
   const handleRemoveAdvice = (index) => {
     setAddedAdvices((prev) => prev.filter((_, i) => i !== index));
   };
+
+const [addedNotes, setAddedNotes] = useState([]); // newly added notes
+
+// ---- Handlers ----
+const handleAddNote = () => {
+  if (!form.notesInput.trim()) return;
+
+  // Find ID from allOpinion list
+  const selected = allOpinion.find(
+    (o) => o.opinion_name.toLowerCase() === form.notesInput.toLowerCase()
+  );
+
+  const newNote = selected
+    ? { id: selected.id, name: selected.opinion_name }
+    : { name: form.notesInput.trim() };
+
+  setAddedNotes((prev) => [...prev, newNote]);
+  setForm((prev) => ({ ...prev, notesInput: "" }));
+};
+
+const handleRemoveNote = (index) => {
+  const confirmDelete = window.confirm("Are you sure you want to remove this note?");
+  if (confirmDelete) {
+    setAddedNotes((prev) => prev.filter((_, i) => i !== index));
+  }
+};
+
+const handleRemoveExistingNote = (index) => {
+  const confirmDelete = window.confirm("Are you sure you want to remove this existing note?");
+  if (confirmDelete) {
+    setExistingNotes((prev) => prev.filter((_, i) => i !== index));
+  }
+};
+
 
   if (services.length === 0 && doctors.length === 0) {
     return <Loader />;
@@ -1875,28 +1929,119 @@ const AddOpdForm = ({
           {/* comment out becuse it was removed */}
           {/* Notes textarea */}
           {patchreq && (
-            <div>
-              <h3 className="font-semibold mb-1">Notes</h3>
-              <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-col gap-3 shadow-lg">
-                <div className="flex flex-col gap-1">
-                  <label
-                    htmlFor="notes"
-                    className="text-sm font-medium text-gray-600"
-                  >
-                    Additional Notes
-                  </label>
-                  <textarea
-                    id="notes"
-                    name="notes"
-                    value={form.notes || ""}
-                    onChange={handleChange}
-                    placeholder="e.g., Patient requested to review reports on next visit..."
-                    className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition text-sm text-gray-800 resize-none placeholder:text-blue-500"
-                    rows={3}
-                  />
-                </div>
-              </div>
-            </div>
+<div>
+{/* Notes Section */}
+<h3 className="text-base font-medium mb-1">Notes</h3>
+<div className="bg-white p-3 rounded-md shadow-lg">
+  {/* Input Row */}
+  <div className="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-4">
+    {/* Notes Input */}
+    <div className="md:col-span-3">
+      <label className="text-xs text-gray-500 mb-0.5 block">Notes</label>
+      <InputField
+        type="text"
+        name="notesInput"
+        value={form.notesInput || ""}
+        onChange={(e) =>
+          setForm((prev) => ({ ...prev, notesInput: e.target.value }))
+        }
+        placeholder="Type note..."
+        list="notesSuggestions"
+        className="w-full border border-gray-300 rounded-md px-2 py-1 text-sm 
+        focus:outline-none focus:ring-1 focus:ring-blue-400"
+      />
+      <datalist id="notesSuggestions">
+        {allOpinion.map((item) => (
+          <option key={item.id} value={item.opinion_name} />
+        ))}
+      </datalist>
+    </div>
+
+    {/* Add Button */}
+    <div>
+      <button
+        type="button"
+        onClick={handleAddNote}
+        className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-sm 
+        rounded-md font-medium transition w-full flex items-center justify-center"
+      >
+        <AiOutlinePlus className="mr-1" /> Add
+      </button>
+    </div>
+  </div>
+
+  {/* Recently Added Notes */}
+  {addedNotes.length > 0 && (
+    <div className="mt-3">
+      <h4 className="text-sm font-medium text-green-600 mb-2">
+        To Be Submitted
+      </h4>
+      <ul className="space-y-1">
+        {addedNotes.map((n, index) => (
+          <li
+            key={index}
+            className="flex items-center justify-between bg-green-50 hover:bg-green-100 
+            px-2 py-1 rounded-md border border-green-200 text-sm"
+          >
+            <div className="truncate text-gray-700">{n.name}</div>
+            <button
+              type="button"
+              onClick={() => handleRemoveNote(index)}
+              className="text-red-500 hover:text-red-600"
+              title="Remove"
+            >
+              <AiOutlineDelete />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
+
+  {/* Existing Notes */}
+  {existingNotes.length > 0 && (
+    <div className="mt-4">
+      <h4 className="text-sm font-semibold text-gray-700 mb-2">
+        Previous Notes
+      </h4>
+      <ul className="space-y-2">
+        {existingNotes.map((item, idx) => {
+          const noteId =
+            typeof item.opinion_details_data === "object"
+              ? item.opinion_details_data.id
+              : item.opinion_details_data;
+
+          const name =
+            allOpinion.find((o) => o.id === noteId)?.opinion_name ??
+            (typeof item.opinion_details_data === "string"
+              ? item.opinion_details_data
+              : "Unknown");
+
+          return (
+            <li
+              key={idx}
+              className="flex items-center justify-between bg-gray-50 hover:bg-gray-100 transition 
+              px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-700"
+            >
+              <span className="truncate">{name}</span>
+              <button
+                type="button"
+                onClick={() => handleRemoveExistingNote(idx)}
+                className="text-red-500 hover:text-red-600 transition"
+                title="Delete Note"
+              >
+                <AiOutlineDelete size={16} />
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )}
+</div>
+
+</div>
+
           )}
 
           {/* Submit */}

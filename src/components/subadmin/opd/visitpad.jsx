@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import React from "react";
 import { IoAdd } from "react-icons/io5";
 import AddVisitForm from "./addVisitForm";
+import { HiTrash } from "react-icons/hi";
 
 function VisitPad({ onBack, patient }) {
   const visitRefs = useRef({});
@@ -167,24 +168,37 @@ function VisitPad({ onBack, patient }) {
               ref={(el) => (visitRefs.current[visit.id || index] = el)}
               className="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden"
             >
-              {/* Visit Header */}
-              <header className="bg-blue-600 px-6 py-4 text-white">
-                {" "}
-                {/* Solid color for professionalism; increased padding */}
-                <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
-                  <h3 className="text-lg font-semibold">
-                    {formatDate(visit.datetime)}
-                  </h3>
-                  {visit.doctor_data && (
-                    <span className="text-sm opacity-90">
-                      By:{" "}
-                      <span className="font-medium">
-                        {visit.doctor_data.doctor_name}
-                      </span>
-                    </span>
-                  )}
-                </div>
-              </header>
+{/* Visit Header */}
+<header className="bg-blue-600 px-6 py-4 text-white rounded-t-xl">
+  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
+    {/* Left: Date */}
+    <h3 className="text-lg font-semibold">
+      {formatDate(visit.datetime)}
+    </h3>
+
+    {/* Right: Doctor + Delete */}
+    <div className="flex items-center gap-3">
+      {visit.doctor_data && (
+        <span className="text-sm opacity-90">
+          By:{" "}
+          <span className="font-medium">
+            {visit.doctor_data.doctor_name}
+          </span>
+        </span>
+      )}
+
+      {/* Delete Button */}
+      <button
+        // onClick={() => handleDeleteVisit(visit.id)}
+        className="p-2 transition text-red-600 bg-white cursor-pointer"
+        title="Delete this visit"
+      >
+        <HiTrash className="w-5 h-5" />
+      </button>
+    </div>
+  </div>
+</header>
+
 
               {/* Visit Content */}
               <div className="p-6 space-y-8 text-sm">

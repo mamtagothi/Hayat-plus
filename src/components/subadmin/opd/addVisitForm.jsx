@@ -1,6 +1,6 @@
 import AddOpdForm from "./AddOpdForm.jsx";
 
-function AddVisitForm({ setView }) {
+function AddVisitForm({ setView, patient }) {
 
   return (
     <>
@@ -8,10 +8,10 @@ function AddVisitForm({ setView }) {
         onBack={() => setView("visit")}
         isReadOnly={true}
         patchreq={true}
-        // patient={patient}
         isDoctor={true}
         visit={true}
         heading="Add Visit"
+        patient={patient}
       />
     </>
   );
