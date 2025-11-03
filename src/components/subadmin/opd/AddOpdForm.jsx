@@ -13,6 +13,7 @@ import useHistoryVM from "../../../viewmodels/sub admin/useHIstoryVM.js";
 import { FaAngleDown, FaAngleUp } from "react-icons/fa";
 import useDietSuggestionVM from "../../../viewmodels/sub admin/useDietVM.js";
 import useVisitVM from "../../../viewmodels/useVisitVM.js";
+import useOpinionVM from "../../../viewmodels/sub admin/useOpinionVM.js";
 
 const AddOpdForm = ({
   onBack,
@@ -42,8 +43,10 @@ const AddOpdForm = ({
   const { allHistory } = useHistoryVM();
   const { allDietSuggestion } = useDietSuggestionVM();
   const { createVisitData } = useVisitVM();
+  const { allOpinion } = useOpinionVM();
   const [open, setOpen] = useState(false);
 
+  
   //! logic for the cheif complaints
   //? ---------------------------------------------------------------------------------------------------------------------------------------------
 
@@ -535,7 +538,7 @@ const AddOpdForm = ({
 
     const payloadForUpdate = {};
 
-    if(visit) {
+    if (visit) {
       payloadForUpdate.opd_data = patient?.id;
     }
 
@@ -551,8 +554,9 @@ const AddOpdForm = ({
       payloadForUpdate.notes = form.notes;
     }
 
-    if (form.advise !== "") {
-      payloadForUpdate.advice = form.advise;
+    if (form.advice !== "") {
+      payloadForUpdate.advice = form.advice;
+      console.log("adding advice data", form.advice);
     }
 
     if (
@@ -632,9 +636,8 @@ const AddOpdForm = ({
     try {
       if (visit) {
         const res = await createVisitData(payloadForUpdate);
-        console.log(res,  "res on creating data");
-        
-      } else {  
+        console.log(res, "res on creating data");
+      } else {
         if (patchreq) {
           console.log(payloadForUpdate, "payload to patch the data");
 
@@ -1553,8 +1556,8 @@ const AddOpdForm = ({
                   </label>
                   <textarea
                     id="advice"
-                    name="advise"
-                    value={form.advise || ""}
+                    name="advice"
+                    value={form.advice || ""}
                     onChange={handleChange}
                     placeholder="e.g., Take complete bed rest for 3 days..."
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-1 focus:ring-blue-500 transition resize-none"
