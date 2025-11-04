@@ -19,7 +19,7 @@ export const fetchDVisit = createGenericThunk('visit/fetchAllVisit', async () =>
 export const createVisit = createGenericThunk('visit/createVisit', async (data) => {
   const res = await apiPost(API_ENDPOINTS.VISIT, data);
   console.log(res, data, "create visit res");
-  return res.data || [];
+  return res || [];
 }
 );
 
@@ -31,7 +31,7 @@ export const updateVisit = createGenericThunk('visit/updateVisit', async ({ id, 
 );
 
 export const deleteVisit = createGenericThunk('visit/deleteVisit', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.VISIT}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.VISIT}${id}/`);
   return id;
 });
 

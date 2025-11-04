@@ -6,7 +6,8 @@ import {
   selectAllOpd,
   selectOpdStatus,
   selectOpdError,
-  updateOpd
+  updateOpd,
+  setStatusIdle
 } from "../../models/sub admin/opdSlice";
 import axios from "axios";
 
@@ -65,6 +66,10 @@ export const useOpdViewModel = () => {
   );
   }
 
+  const changeStatus = () => {
+    dispatch(setStatusIdle());
+  }
+
   return {
     patients,
     error,
@@ -81,6 +86,7 @@ export const useOpdViewModel = () => {
     addedServices,
     setAddedServices,
     updateExistingOpd,
-    todaysTotalCollection
+    todaysTotalCollection,
+    changeStatus
     };
 };

@@ -4,10 +4,14 @@ import React from "react";
 import { IoAdd } from "react-icons/io5";
 import AddVisitForm from "./addVisitForm";
 import { HiTrash } from "react-icons/hi";
+import useVisitVM from "../../../viewmodels/useVisitVM";
+import { useOpdViewModel } from "../../../viewmodels/sub admin/useOpdVM";
 
 function VisitPad({ onBack, patient }) {
   const visitRefs = useRef({});
   const [view, setView] = useState("visit");
+  const { deleteVisitData } = useVisitVM();
+  const { changeStatus } = useOpdViewModel();
 
   // Scroll to specific visit when date is clicked
   const scrollToVisit = (visitId) => {
@@ -49,7 +53,28 @@ function VisitPad({ onBack, patient }) {
     return [currentVisit, ...(patient.visits || [])];
   };
 
-  const visits = getAllVisits();
+const [visits, setVisits] = useState(getAllVisits());
+
+// Handle Delete Visit
+const handleDeleteVisit = async (id) => {
+  const confirmed = window.confirm("Are you sure you want to delete this visit?");
+  if (!confirmed) return;
+
+  try {
+    const response = await deleteVisitData(id); // delete from API
+    console.log(response, "delete res from the api");
+    if (response.meta.requestStatus ===  "fulfilled") {
+      // filter out the deleted visit locally
+      setVisits((prev) => prev.filter((v) => v.id !== id));
+      alert("Visit deleted successfully.");
+    } else {
+      alert("Failed to delete visit. Please try again.");
+    }
+  } catch (error) {
+    console.error("Error deleting visit:", error);
+    alert("Something went wrong while deleting.");
+  }
+};
 
   // Set ref for each visit
   useEffect(() => {
@@ -64,7 +89,7 @@ function VisitPad({ onBack, patient }) {
 
   if(view === "add")  {
     return (
-      <AddVisitForm setView={setView} patient={patient}/>
+      <AddVisitForm setView={setView} patient={patient} setVisits={setVisits}/>
     )
   }
 
@@ -76,7 +101,7 @@ function VisitPad({ onBack, patient }) {
       <div className="flex items-center gap-4 sticky top-0 bg-white z-50 py-3 px-4 border-b print:hidden shadow-sm">
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => {onBack(); changeStatus()}}
           className="p-2 text-gray-600 border border-gray-300 rounded-md hover:bg-gray-100 transition"
         >
           <IoMdArrowRoundBack className="text-xl" />
@@ -188,13 +213,13 @@ function VisitPad({ onBack, patient }) {
       )}
 
       {/* Delete Button */}
-      <button
-        // onClick={() => handleDeleteVisit(visit.id)}
+{index !== 0 && (      <button
         className="p-2 transition text-red-600 bg-white cursor-pointer"
         title="Delete this visit"
+        onClick={() => handleDeleteVisit(visit.id)}
       >
         <HiTrash className="w-5 h-5" />
-      </button>
+      </button>)}
     </div>
   </div>
 </header>

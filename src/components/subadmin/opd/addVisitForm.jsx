@@ -1,6 +1,6 @@
 import AddOpdForm from "./AddOpdForm.jsx";
 
-function AddVisitForm({ setView, patient }) {
+function AddVisitForm({ setView, patient, setVisits }) {
 
   return (
     <>
@@ -12,6 +12,7 @@ function AddVisitForm({ setView, patient }) {
         visit={true}
         heading="Add Visit"
         patient={patient}
+        setVisits={setVisits}
       />
     </>
   );

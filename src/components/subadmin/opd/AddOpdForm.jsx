@@ -23,6 +23,7 @@ const AddOpdForm = ({
   patchreq,
   visit,
   heading,
+  setVisits
 }) => {
   const {
     createNewOpd,
@@ -314,10 +315,7 @@ const AddOpdForm = ({
     }
   }, [patient]);
 
-  const apiData = patient;
-
-  console.log(apiData?.nextVisit[0]?.visit, "this is api data");
-  
+  const apiData = patient;  
 
   const initialData = {
     vitals: apiData?.vitals || {},
@@ -545,10 +543,7 @@ const AddOpdForm = ({
       }
     }
 
-    const payloadForUpdate = {};
-
-    console.log(patient?.id, "patient id");
-    
+    const payloadForUpdate = {};    
 
     if (visit) {
       payloadForUpdate.opd_data = patient?.id;
@@ -675,11 +670,10 @@ const AddOpdForm = ({
     try {
       if (visit) {
         const res = await createVisitData(payloadForUpdate);
-        console.log(res, "res on creating data");
+        console.log(res.data, "res on creating data visit");
+        setVisits((prev) => [...prev,  res.data]);
       } else {
         if (patchreq) {
-          console.log(payloadForUpdate, "payload to patch the data");
-
           const id = patient?.id;
           await updateExistingOpd({ id, data: payloadForUpdate });
         } else {
