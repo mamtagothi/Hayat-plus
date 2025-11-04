@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useAuthVM } from "../../viewmodels/useAuthVM";
 import Scalp from "../../pages/sub admin/scalp.jsx";
 import Fc from "../../pages/sub admin/fc.jsx"
+import Lab from "../../pages/sub admin/labs.jsx";
 
 export default function SubAdminDashboard() {
   const { doctorId } = useParams();
@@ -51,6 +52,7 @@ export default function SubAdminDashboard() {
               <Route path="ipd" element={<Ipd />} />
               <Route path="scalp" element={<Scalp />} />
               <Route path="fc" element={<Fc />} />
+              <Route path="labs" element={<Lab />} />
             </Routes>
           )}
         </div>

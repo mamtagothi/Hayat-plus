@@ -21,7 +21,8 @@ HOSPITAL_SERVICE:  `${BASE_URL}/hospital_service/`,
 SPECIALIZATION: `${BASE_URL}/specialization/`,
 DIET: `${BASE_URL}/diet/`,
 VISIT: `${BASE_URL}/opd_visit/`,
-OPINION: `${BASE_URL}/opinion/`
+OPINION: `${BASE_URL}/opinion/`,
+LAB: `${BASE_URL}/labform/`
 };
 
 
