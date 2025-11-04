@@ -1,9 +1,14 @@
+import Loader from "../../components/Loader";
 import useLabVM from "../../viewmodels/sub admin/useLabsVM";
 
 function Lab() {
-  const { allLabsData } = useLabVM();
+  const { allLabsData, loading } = useLabVM();
 
   console.log(allLabsData, "labs data to display");
+
+  if (loading) {
+    return <Loader />;
+  }
 
   return (
     <>
