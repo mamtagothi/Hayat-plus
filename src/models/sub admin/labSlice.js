@@ -31,7 +31,7 @@ export const updateLab = createGenericThunk('lab/updateLab', async ({ id, data }
 );
 
 export const deleteLab = createGenericThunk('lab/deleteLab', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.LAB}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.LAB}${id}/`);
   return id;
 });
 

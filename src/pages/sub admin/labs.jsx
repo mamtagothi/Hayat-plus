@@ -11,9 +11,6 @@ import { format, addDays, subDays, isSameDay } from "date-fns";
 import Loader from "../../components/Loader";
 import useLabViewModel from "../../viewmodels/sub admin/useLabsVM.js"; // <-- create this
 import LabForm from "../../components/subadmin/lab/labform.jsx";
-// import ViewLabDetails from "../../components/subadmin/lab/ViewLabDetails";
-// import UpdateLabForm from "../../components/subadmin/lab/UpdateLabForm";
-// import DeleteLabConfirm from "../../components/subadmin/lab/DeleteLabConfirm";
 
 const Lab = () => {
   /* ------------------------------------------------------------------ */
@@ -24,6 +21,7 @@ const Lab = () => {
     isLoading,
     isError,
     error,
+    deleteLabData,
     todaysTotalCollection, // (labsArray) => number
   } = useLabViewModel();
 
@@ -87,25 +85,17 @@ const Lab = () => {
     );
 
   /* ---------- MODAL VIEWS ---------- */
-  if (activeView === "view")
+  if (activeView === "view") {
     return (
       <ViewLabDetails lab={selectedLab} onBack={() => setActiveView("list")} />
     );
-  if (activeView === "update")
-    return (
-      <LabForm lab={selectedLab} onBack={() => setActiveView("list")} />
-    );
-  if (activeView === "delete")
-    return (
-      <DeleteLabConfirm
-        lab={selectedLab}
-        onBack={() => setActiveView("list")}
-      />
-    );
-
-    if(activeView ===  "add")  {
-      return  <LabForm onBack={() => setActiveView("list")}/>
-    }
+  }
+  if (activeView === "update") {
+    return <LabForm lab={selectedLab} onBack={() => setActiveView("list")} />;
+  }
+  if (activeView === "add") {
+    return <LabForm onBack={() => setActiveView("list")} />;
+  }
 
   /* ------------------------------------------------------------------ */
   /* 6. MAIN LIST VIEW                                                  */
@@ -242,7 +232,7 @@ const Lab = () => {
                       <button
                         title="Delete"
                         className="bg-red-600 hover:bg-red-700 text-white p-1.5 rounded-md"
-                        onClick={() => switchView("delete", lab)}
+                        onClick={() => deleteLabData(lab.id)}
                       >
                         <span className="flex gap-1">
                           <AiOutlineDelete className="text-lg" /> Delete{" "}
@@ -285,13 +275,13 @@ const Lab = () => {
                     </button>
                     <button
                       className="bg-blue-600 hover:bg-blue-700 text-white flex items-center px-2 py-1 rounded-md text-xs"
-                      // onClick={() => switchView("update", lab)}
+                      onClick={() => switchView("update", lab)}
                     >
                       <AiOutlineEdit className="mr-1" /> Update
                     </button>
                     <button
                       className="bg-red-600 hover:bg-red-700 text-white flex items-center px-2 py-1 rounded-md text-xs"
-                      // onClick={() => switchView("delete", lab)}
+                        onClick={() => deleteLabData(lab.id)}
                     >
                       <AiOutlineDelete className="mr-1" /> Delete
                     </button>

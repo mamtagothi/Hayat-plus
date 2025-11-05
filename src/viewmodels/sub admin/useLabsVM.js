@@ -4,7 +4,8 @@ import {
   selectLabStatus,
   fetchDLab,
   createLab,
-  updateLab
+  updateLab,
+  deleteLab
 } from "../../models/sub admin/labSlice.js";
 import { useEffect } from "react";
 
@@ -32,12 +33,17 @@ function useLabVM() {
     return dispatch(updateLab({id, data}))
   }
 
+  const deleteLabData = async (id) => {   
+    return dispatch(deleteLab(id));
+  }
+
   return {
     allLabsData,
     loading: status === "loading",
     todaysTotalCollection,
     createLabData,
-    updateLabData
+    updateLabData,
+    deleteLabData
   };
 }
 
