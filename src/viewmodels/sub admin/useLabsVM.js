@@ -19,9 +19,13 @@ function useLabVM() {
 
   const allLabsData = useSelector(selectAllLab);
 
+  const todaysTotalCollection = (arr) =>
+    arr.reduce((sum, l) => sum + Number(l.total_amount || 0), 0);
+
   return {
     allLabsData,
     loading: status === "loading",
+    todaysTotalCollection
   };
 }
 
