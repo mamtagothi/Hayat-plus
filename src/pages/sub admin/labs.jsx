@@ -93,7 +93,7 @@ const Lab = () => {
     );
   if (activeView === "update")
     return (
-      <UpdateLabForm lab={selectedLab} onBack={() => setActiveView("list")} />
+      <LabForm lab={selectedLab} onBack={() => setActiveView("list")} />
     );
   if (activeView === "delete")
     return (

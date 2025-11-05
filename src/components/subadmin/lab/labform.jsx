@@ -1,21 +1,3 @@
-// import { useOpdViewModel } from "../../../viewmodels/sub admin/useOpdVM";
-
-// function LabForm({onBack}) {
-
-//     const { services } = useOpdViewModel();
-
-//     console.log(services, "this is the data of service");
-
-//   return (
-//     <>
-//       <h1 onClick={onBack}>hello world</h1>
-//     </>
-//   );
-// }
-
-// export default LabForm;
-
-// src/components/subadmin/lab/LabForm.jsx
 import { useEffect, useState } from "react";
 import { format } from "date-fns";
 import { AiOutlinePlus, AiOutlineDelete } from "react-icons/ai";
@@ -25,7 +7,7 @@ import BackBtn from "../../BackBtn.jsx";
 
 const LabForm = ({ lab = null, onBack, onSuccess }) => {
   const { services } = useOpdViewModel();
-  const { createLabData } = useLabVM();
+  const { createLabData, updateLabData } = useLabVM();
 
   // ---------- Form State ----------
   const [form, setForm] = useState({
@@ -121,9 +103,14 @@ const LabForm = ({ lab = null, onBack, onSuccess }) => {
     };
 
     try {
+    if(lab) {
+        await updateLabData(lab.id, payload);
+    } else {
       await createLabData(payload);
-      onSuccess?.();
-      onBack();
+    }
+    onSuccess?.();
+    onBack();        
+
     } catch (err) {
       alert("Failed to save. Check console.");
       console.error(err);
