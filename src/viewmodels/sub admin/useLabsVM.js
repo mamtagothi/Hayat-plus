@@ -3,6 +3,7 @@ import {
   selectAllLab,
   selectLabStatus,
   fetchDLab,
+  createLab
 } from "../../models/sub admin/labSlice.js";
 import { useEffect } from "react";
 
@@ -22,10 +23,15 @@ function useLabVM() {
   const todaysTotalCollection = (arr) =>
     arr.reduce((sum, l) => sum + Number(l.total_amount || 0), 0);
 
+  const createLabData = async (data) => {
+    return dispatch(createLab(data))
+  }
+
   return {
     allLabsData,
     loading: status === "loading",
-    todaysTotalCollection
+    todaysTotalCollection,
+    createLabData
   };
 }
 

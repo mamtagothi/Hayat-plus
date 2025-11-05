@@ -10,6 +10,7 @@ import { format, addDays, subDays, isSameDay } from "date-fns";
 
 import Loader from "../../components/Loader";
 import useLabViewModel from "../../viewmodels/sub admin/useLabsVM.js"; // <-- create this
+import LabForm from "../../components/subadmin/lab/labform.jsx";
 // import ViewLabDetails from "../../components/subadmin/lab/ViewLabDetails";
 // import UpdateLabForm from "../../components/subadmin/lab/UpdateLabForm";
 // import DeleteLabConfirm from "../../components/subadmin/lab/DeleteLabConfirm";
@@ -101,6 +102,10 @@ const Lab = () => {
         onBack={() => setActiveView("list")}
       />
     );
+
+    if(activeView ===  "add")  {
+      return  <LabForm onBack={() => setActiveView("list")}/>
+    }
 
   /* ------------------------------------------------------------------ */
   /* 6. MAIN LIST VIEW                                                  */
