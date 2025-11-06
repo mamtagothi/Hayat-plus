@@ -4,8 +4,16 @@ import createEntitySlice from "../../utils/createEntitySlice";
 import { createGenericThunk } from "../../utils/thunkFactory";
 
 export const fetchFc = createGenericThunk("fc/fetchFc", async () => {
-  const data = await apiGet(API_ENDPOINTS.FC);
-  return data.data || [];
+  let results = [];
+  let url = API_ENDPOINTS.FC;
+
+  while (url) {
+    const res = await apiGet(url);
+    results = [...results, ...res.data];
+    url = res.next; // keep looping until no next page
+  }
+
+  return results;
 });
 
 export const createFc = createGenericThunk("fc/createFc", async (data) => {

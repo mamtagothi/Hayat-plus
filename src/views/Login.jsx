@@ -15,7 +15,7 @@ export default function Login() {
     const role = localStorage.getItem("userRole");
     
     if (token && role === "superadmin") {
-      navigate("/super-admin/dashboard");
+      navigate("/super-admin/");
     } else if (token && role === "staff") {
       navigate("/sub-admin/dashboard");
     }

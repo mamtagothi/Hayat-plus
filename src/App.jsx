@@ -11,8 +11,7 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
 
-        <Route
-          path="/super-admin/dashboard"
+        <Route path="/super-admin/*"
           element={
             <ProtectedRoute allowedRole="superadmin">
               <SuperAdminDashboard />
