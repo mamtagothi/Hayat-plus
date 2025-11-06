@@ -11,6 +11,7 @@ import { format, addDays, subDays, isSameDay } from "date-fns";
 import Loader from "../../components/Loader";
 import useLabViewModel from "../../viewmodels/sub admin/useLabsVM.js"; // <-- create this
 import LabForm from "../../components/subadmin/lab/labform.jsx";
+import ViewDetails from "../../components/subadmin/lab/viewDetails.jsx";
 
 const Lab = () => {
   /* ------------------------------------------------------------------ */
@@ -87,7 +88,7 @@ const Lab = () => {
   /* ---------- MODAL VIEWS ---------- */
   if (activeView === "view") {
     return (
-      <ViewLabDetails lab={selectedLab} onBack={() => setActiveView("list")} />
+      <ViewDetails lab={selectedLab} onBack={() => setActiveView("list")} />
     );
   }
   if (activeView === "update") {
