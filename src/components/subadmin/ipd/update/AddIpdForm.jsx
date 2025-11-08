@@ -288,7 +288,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               <GenralExamination commonStaff={commonStaff}  mode="ipd"/>
               <SystematicExamination commonStaff={commonStaff} mode="ipd"/>
               {/* <DailyExamination /> */}
-              <DailyTreatment commonStaff={commonStaff}/>
+              <DailyTreatment commonStaff={commonStaff} mode="ipd"/>
               <PersonalHo />
               {/* <GivenMedicine /> */}
               {/* <Payments /> */}

@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import InputField from "../../../../components/subadmin/input.jsx";
 import { FiTrash2, FiChevronDown, FiChevronUp } from "react-icons/fi";
 import { useDispatch } from "react-redux";
+import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM.js";
 
 function ExaminationSection({
   title,
@@ -14,13 +15,17 @@ function ExaminationSection({
   handleAddClick,
   handleDeleteClick,
   id,
-  name
+  name,
+  handleRemoveClick
 }) {
   const [formData, setFormData] = useState(
     Object.fromEntries(fields.map((f) => [f.name, ""]))
   );
   const [showTaken, setShowTaken] = useState(false);
   const dispatch = useDispatch();
+  const { patchReqFormData } = useIpdVM();
+
+  console.log(patchReqFormData[name], "added data by the user");
 
   const formatIndianDate = () => {
     const now = new Date();
@@ -125,6 +130,49 @@ function ExaminationSection({
             </button>
           )}
         </div>
+
+        {/* ✅ To Be Submitted Section */}
+        {mode === "ipd" && patchReqFormData[name]?.length > 0 && (
+          <div className="mb-4">
+            <h4 className="text-sm font-semibold text-green-700 mb-3">
+              To Be Submitted
+            </h4>
+
+            {patchReqFormData[name].map((item, i) => (
+              <div
+                key={i}
+                className="flex justify-between items-start bg-green-50 hover:bg-green-100 transition p-3 my-2 rounded-xl border border-green-200"
+              >
+                <div>
+                  <p className="text-xs text-green-900 mb-1">
+                    <strong>Date:</strong>{" "}
+                    {item.date_time || formatIndianDate()}
+                  </p>
+                  <ul className="ml-2 text-xs text-green-900 space-y-1 flex flex-wrap gap-x-3">
+                    {fields.map((f) => (
+                      <li key={f.name}>
+                        <strong>{f.label}:</strong> {item[f.name] || "—"}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <FiTrash2
+                  className="text-red-500 cursor-pointer hover:text-red-600 transition text-sm mt-1"
+                  onClick={() => {
+                    mode === "ipd"
+                      ? handleRemoveClick(i, name)
+                      : dispatch({
+                          type: "DailyRound/removeFromExaminationPayload",
+                          payload: i,
+                        });
+                  }}
+                  title="Remove this entry"
+                />
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Toggleable Taken Section */}
         <div className={`${mode === "daily_round" ? "hidden" : ""}`}>

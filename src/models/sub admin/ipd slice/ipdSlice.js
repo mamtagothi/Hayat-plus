@@ -17,7 +17,7 @@ export const createIpd = createGenericThunk("ipd/createIpd", async (data) => {
 export const updateIpd = createGenericThunk(
   "ipd/updateIpd",
   async ({ id, data }) => {
-    const res = await apiPatch(`${API_ENDPOINTS.IPD}/${id}/`, data);
+    const res = await apiPatch(`${API_ENDPOINTS.IPD}${id}/`, data);
     console.log("IPD created:", res);
     return res.data || [];
   }

@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 
 function SystematicExamination({commonStaff, mode}) {
   const { allStaff } = useStaffVM();
-  const { updateSystematicExamination, existingSystematicExamination, currentPatient, delteIpdOtherService } = useIpdVM();
+  const { updateSystematicExamination, existingSystematicExamination, currentPatient, delteIpdOtherService, removeToArray } = useIpdVM();
   const dispatch = useDispatch();
 
   const systematicFields = [
@@ -32,6 +32,9 @@ function SystematicExamination({commonStaff, mode}) {
       id={currentPatient?.id}
       handleDeleteClick={(id, i, name) => {
         delteIpdOtherService(id,i , name)
+      }}
+      handleRemoveClick={(i, type) =>  {
+        removeToArray(i, type)
       }}
     />
   );

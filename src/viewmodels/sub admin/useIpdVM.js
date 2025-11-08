@@ -223,7 +223,6 @@ function useIpdVM() {
       const res = await apiDelete(
         `${API_ENDPOINTS.DELETEINVESTIGATION}/${id}/${serviceName}/${index}/`
       );
-      console.log(res, "checking the res");
       
       if(res.message === `Item at index ${index} deleted` || res.message === 'Item deleted successfully') {
         dispatch({

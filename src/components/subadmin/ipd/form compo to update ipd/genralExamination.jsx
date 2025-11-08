@@ -3,9 +3,15 @@ import useStaffVM from "../../../../viewmodels/sub admin/useStaffVM";
 import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 import { useDispatch } from "react-redux";
 
-function GeneralExamination({commonStaff, mode}) {
+function GeneralExamination({ commonStaff, mode }) {
   const { allStaff } = useStaffVM();
-  const { updateGeneralExamination, existingGenralExamination, delteIpdOtherService, currentPatient } = useIpdVM();
+  const {
+    updateGeneralExamination,
+    existingGenralExamination,
+    delteIpdOtherService,
+    currentPatient,
+    removeToArray,
+  } = useIpdVM();
   const dispatch = useDispatch();
 
   const generalFields = [
@@ -17,17 +23,21 @@ function GeneralExamination({commonStaff, mode}) {
     { name: "RR", label: "RR", placeholder: "RR" },
   ];
 
-    const generalFieldsForDailyRound = [
+  const generalFieldsForDailyRound = [
     { name: "BP", label: "Blood Pressure", placeholder: "BP" },
     { name: "PR", label: "PR", placeholder: "PR" },
-    { name: "SPO2", label: "SPO2", placeholder: "SPO2" }
+    { name: "SPO2", label: "SPO2", placeholder: "SPO2" },
   ];
 
   return (
     <ExaminationSection
-      title={`${mode === "daily_round" ? "Daily Examination" : "General Examination"}`}
+      title={`${
+        mode === "daily_round" ? "Daily Examination" : "General Examination"
+      }`}
       allStaff={allStaff}
-      fields={mode === "daily_round" ? generalFieldsForDailyRound : generalFields}
+      fields={
+        mode === "daily_round" ? generalFieldsForDailyRound : generalFields
+      }
       updateFunction={updateGeneralExamination}
       existingData={existingGenralExamination}
       commonStaff={commonStaff}
@@ -35,10 +45,16 @@ function GeneralExamination({commonStaff, mode}) {
       name="general_examination"
       id={currentPatient?.id}
       handleAddClick={(fd) => {
-        dispatch({type: "ipd/setObjInSystematicandDailyExaminatio", payload: {name: "general_examination", data: fd}})
+        dispatch({
+          type: "ipd/setObjInSystematicandDailyExaminatio",
+          payload: { name: "general_examination", data: fd },
+        });
       }}
       handleDeleteClick={(id, i, name) => {
-        delteIpdOtherService(id, i, name)
+        delteIpdOtherService(id, i, name);
+      }}
+      handleRemoveClick={(index, type) => {
+        removeToArray(index, type);
       }}
     />
   );
