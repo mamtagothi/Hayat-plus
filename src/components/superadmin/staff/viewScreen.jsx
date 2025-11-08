@@ -61,31 +61,33 @@ const StaffPayment = ({ onBack, data }) => {
                 className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4 flex justify-between items-center"
               >
                 <div>
-                  <p className="text-gray-600">{payment.month} {payment.year}</p>
+                  <p className="text-gray-600">
+                    {payment.month} {payment.year}
+                  </p>
                   <p className="text-blue-600 font-semibold">
                     ₹{payment.net_payable.toFixed(2)}
                   </p>
                 </div>
-                <div className="flex space-x-2">
+                <div className="flex gap-2">
                   <button
-                    className="text-red-600 hover:text-red-800"
-                    onClick={() =>
-                      console.log(
-                        `Delete payment for ${payment.month} ${payment.year}`
-                      )
-                    }
-                  >
-                    Delete
-                  </button>
-                  <button
-                    className="text-blue-600 hover:text-blue-800"
                     onClick={() =>
                       console.log(
                         `Edit payment for ${payment.month} ${payment.year}`
                       )
                     }
+                    className="px-3 py-1.5 text-sm cursor-pointer font-medium text-blue-600 bg-blue-50 rounded-full border border-blue-200 hover:bg-blue-100 transition-colors duration-200"
                   >
                     Edit
+                  </button>
+                  <button
+                    onClick={() =>
+                      console.log(
+                        `Delete payment for ${payment.month} ${payment.year}`
+                      )
+                    }
+                    className="px-3 py-1.5 text-sm cursor-pointer font-medium text-red-600 bg-red-50 rounded-full border border-red-200 hover:bg-red-100 transition-colors duration-200"
+                  >
+                    Delete
                   </button>
                 </div>
               </div>
@@ -105,9 +107,9 @@ const StaffPayment = ({ onBack, data }) => {
       <div className="fixed bottom-4 right-4">
         <button
           onClick={() => setView("add")}
-          className="bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700 transition duration-300"
+          className="bg-blue-600 text-white cursor-pointer px-6 py-2 rounded-full hover:bg-blue-700 transition duration-300"
         >
-          + Add First Payment
+          + Add Payment
         </button>
       </div>
     </div>

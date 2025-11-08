@@ -10,6 +10,7 @@ import {
   setStatusIdle
 } from "../../models/sub admin/opdSlice";
 import axios from "axios";
+import API_ENDPOINTS from "../../api/apiConfig";
 
 export const useOpdViewModel = () => {
   const dispatch = useDispatch();
@@ -30,10 +31,10 @@ export const useOpdViewModel = () => {
   const [doctors, setDoctors] = useState([]);
   useEffect(() => {
     axios
-      .get("https://hayatplus.pythonanywhere.com/service/")
+      .get(API_ENDPOINTS.SERVICE)
       .then((res) => setServices(res.data.data));
     axios
-      .get("https://hayatplus.pythonanywhere.com/doctor/")
+      .get(API_ENDPOINTS.DOCTORS)
       .then((res) => setDoctors(res.data.data));
   }, []);
 

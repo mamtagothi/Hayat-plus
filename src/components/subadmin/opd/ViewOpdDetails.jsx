@@ -16,6 +16,8 @@ function ViewOpdDetails({ onBack, patient, index }) {
         getComgetComplaintsByIndex={getComgetComplaintsByIndex}
         index={index}
         heading="Update OPD"
+        showPatientInfo={true}
+        reqType={"updateOpd"}
       />
     </>
   );

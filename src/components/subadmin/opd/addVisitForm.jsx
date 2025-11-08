@@ -1,6 +1,6 @@
 import AddOpdForm from "./AddOpdForm.jsx";
 
-function AddVisitForm({ setView, patient, setVisits }) {
+function AddVisitForm({ setView, patient, setVisits, visitData = null, showPreviousData, showPatientInfo, reqtype}) {
 
   return (
     <>
@@ -9,10 +9,13 @@ function AddVisitForm({ setView, patient, setVisits }) {
         isReadOnly={true}
         patchreq={true}
         isDoctor={true}
-        visit={true}
+        visit={showPreviousData}
         heading="Add Visit"
         patient={patient}
         setVisits={setVisits}
+        visitEditData={visitData}
+        showPatientInfo={showPatientInfo}
+        reqType={reqtype}
       />
     </>
   );

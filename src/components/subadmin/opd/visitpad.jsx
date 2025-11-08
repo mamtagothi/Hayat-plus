@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import React from "react";
 import { IoAdd } from "react-icons/io5";
 import AddVisitForm from "./addVisitForm";
-import { HiTrash } from "react-icons/hi";
+import { HiPencilAlt, HiTrash } from "react-icons/hi";
 import useVisitVM from "../../../viewmodels/useVisitVM";
 import { useOpdViewModel } from "../../../viewmodels/sub admin/useOpdVM";
 
 function VisitPad({ onBack, patient }) {
   const visitRefs = useRef({});
   const [view, setView] = useState("visit");
+  const [editableVisitPadData, setEditableVsistPadData] = useState(null);
   const { deleteVisitData } = useVisitVM();
   const { changeStatus } = useOpdViewModel();
 
@@ -89,7 +90,13 @@ const handleDeleteVisit = async (id) => {
 
   if(view === "add")  {
     return (
-      <AddVisitForm setView={setView} patient={patient} setVisits={setVisits}/>
+      <AddVisitForm setView={setView} patient={patient} setVisits={setVisits} showPreviousData={true} showPatientInfo={false} reqtype="createVisit"/>
+    )
+  }
+
+  if (view === "edit") {
+    return (
+      <AddVisitForm setView={setView} patient={patient} setVisits={setVisits} visitData={editableVisitPadData} showPreviousData={false} showPatientInfo={false} reqtype="updateVisit"/>
     )
   }
 
@@ -197,11 +204,9 @@ const handleDeleteVisit = async (id) => {
 <header className="bg-blue-600 px-6 py-4 text-white rounded-t-xl">
   <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
     {/* Left: Date */}
-    <h3 className="text-lg font-semibold">
-      {formatDate(visit.datetime)}
-    </h3>
+    <h3 className="text-lg font-semibold">{formatDate(visit.datetime)}</h3>
 
-    {/* Right: Doctor + Delete */}
+    {/* Right: Doctor + Action Buttons */}
     <div className="flex items-center gap-3">
       {visit.doctor_data && (
         <span className="text-sm opacity-90">
@@ -212,17 +217,32 @@ const handleDeleteVisit = async (id) => {
         </span>
       )}
 
-      {/* Delete Button */}
-{index !== 0 && (      <button
-        className="p-2 transition text-red-600 bg-white cursor-pointer"
-        title="Delete this visit"
-        onClick={() => handleDeleteVisit(visit.id)}
-      >
-        <HiTrash className="w-5 h-5" />
-      </button>)}
+      {/* Action Buttons (Edit + Delete) */}
+      {index !== 0 && (
+        <div className="flex items-center gap-2">
+          {/* Edit Button */}
+          <button
+            className="p-2 transition text-blue-600 bg-white cursor-pointer hover:bg-blue-50 hover:scale-105 rounded"
+            title="Edit this visit"
+            onClick={() => {setView("edit"); setEditableVsistPadData(visit)} }
+          >
+            <HiPencilAlt className="w-5 h-5" />
+          </button>
+
+          {/* Delete Button */}
+          <button
+            className="p-2 transition text-red-600 bg-white cursor-pointer hover:bg-red-50 hover:scale-105 rounded"
+            title="Delete this visit"
+            onClick={() => handleDeleteVisit(visit.id)}
+          >
+            <HiTrash className="w-5 h-5" />
+          </button>
+        </div>
+      )}
     </div>
   </div>
 </header>
+
 
 
               {/* Visit Content */}
@@ -297,7 +317,7 @@ const handleDeleteVisit = async (id) => {
                     <ExamItem label="CVS" value={visit.examination?.CVS} />
                     <ExamItem
                       label="Others"
-                      value={visit.examination?.Others}
+                      value={visit.examination?.opinion}
                       fullWidth
                     />
                   </div>

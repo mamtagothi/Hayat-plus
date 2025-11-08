@@ -47,7 +47,13 @@ const Opd = () => {
   // View switch logic
   if (activeView === "add")
     return (
-      <AddOpdForm onBack={() => setActiveView("list")} isReadOnly={false} heading="Add OPD"/>
+      <AddOpdForm
+        onBack={() => setActiveView("list")}
+        isReadOnly={false}
+        heading="Add OPD"
+        showPatientInfo={true}
+        reqType="createOpd"
+      />
     );
   if (activeView === "view") {
     return (
@@ -290,6 +296,13 @@ const Opd = () => {
                     >
                       <AiFillPrinter className="inline-block text-xl mr-1" />
                       Prescription
+                    </button>
+                    <button
+                      className="bg-pink-600 hover:bg-pink-700 flex items-center text-white px-3 py-1 rounded-md text-[12px] whitespace-nowrap"
+                      onClick={() => handleViewChange("visit", patient)}
+                    >
+                      <LuNotepadText className="inline-block text-xl mr-1" />
+                      Visit pad
                     </button>{" "}
                   </div>
                 </div>
