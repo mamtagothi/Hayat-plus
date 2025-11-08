@@ -23,7 +23,8 @@ DIET: `${BASE_URL}/diet/`,
 VISIT: `${BASE_URL}/opd_visit/`,
 OPINION: `${BASE_URL}/opinion/`,
 LAB: `${BASE_URL}/labform/`,
-SERVICE: `${BASE_URL}/service/`
+SERVICE: `${BASE_URL}/service/`,
+UPDATE_sTAFF_SALARY: `${BASE_URL}/staff_update/`
 };
 
 

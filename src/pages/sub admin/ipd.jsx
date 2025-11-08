@@ -145,7 +145,7 @@ const Ipd = () => {
       icon: <AiFillPrinter className="text-sm" />,
       color: "bg-green-600 hover:bg-green-700",
       onClick: (patient) => {
-        setActiveView("bill");
+        setActiveView("dc");
         setSelectedPatient(patient);
       },
       title: "Print Receipt",
@@ -251,7 +251,7 @@ const Ipd = () => {
   if (activeView === "view")
     return <ViewDetails patient={selectedPatient} onBack={onBack} />;
 
-  if (activeView === "bill")
+  if (activeView === "dc")
     return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
 
   if (activeView === "payment") return <Payment onBack={onBack} />;

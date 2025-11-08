@@ -6,7 +6,7 @@ import { createGenericThunk } from "../../../utils/thunkFactory";
 export const createBpSugar = createGenericThunk(
   "bpsugar/createBpSugar",
   async ({ id, data }) => {
-    const res = await apiPatch(`${API_ENDPOINTS.IPD}/${id}/`, data);
+    const res = await apiPatch(`${API_ENDPOINTS.IPD}${id}/`, data);
     console.log(res, data, "create bpsugar res");
     return res.data || [];
   }
@@ -16,7 +16,7 @@ export const updateBpSugar = createGenericThunk(
   "bpsugar/updateBpSugar",
   async ({ id, data, idx }) => {
     const res = await apiPatch(
-      `${API_ENDPOINTS.DELETEINVESTIGATION}/${id}/bp_sugar_chart/${idx}/`,
+      `${API_ENDPOINTS.DELETEINVESTIGATION}${id}/bp_sugar_chart/${idx}/`,
       data
     );
     console.log(res, data, "update bpsugar res");
@@ -28,7 +28,7 @@ export const deleteBpSugar = createGenericThunk(
   "bpsugar/deleteBpSugar",
   async ({ id, idx }) => {
     await apiDelete(
-      `${API_ENDPOINTS.DELETEINVESTIGATION}/${id}/bp_sugar_chart/${idx}/`
+      `${API_ENDPOINTS.DELETEINVESTIGATION}${id}/bp_sugar_chart/${idx}/`
     );
     return id;
   }

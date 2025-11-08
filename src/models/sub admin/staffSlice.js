@@ -28,7 +28,7 @@ export const createStaff = createGenericThunk(
 export const updateStaff = createGenericThunk(
   "staff/updateStaff",
   async ({ id, data }) => {
-    const res = await apiPatch(`${API_ENDPOINTS.STAFF}/${id}/`, data);
+    const res = await apiPatch(`${API_ENDPOINTS.STAFF}${id}/`, data);
     return res || [];
   }
 );

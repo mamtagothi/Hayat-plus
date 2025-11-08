@@ -18,8 +18,15 @@ const StaffPayment = ({ onBack, data }) => {
     setStaff(result);
   }, [allStaff, data.id]);
 
-  if (view === "add") {
-    return <AddStaffPayment onBack={() => setView("")} staff={data} />;
+  if (view === "add" || view?.mode === "edit") {
+    return (
+      <AddStaffPayment
+        onBack={() => setView("")}
+        staff={staff}
+        payment={view?.payment || null} // pass payment only in edit
+        index={view?.index}
+      />
+    );
   }
 
   if (staff === null) {
@@ -70,11 +77,7 @@ const StaffPayment = ({ onBack, data }) => {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    onClick={() =>
-                      console.log(
-                        `Edit payment for ${payment.month} ${payment.year}`
-                      )
-                    }
+                    onClick={() => setView({ mode: "edit", payment, index })}
                     className="px-3 py-1.5 text-sm cursor-pointer font-medium text-blue-600 bg-blue-50 rounded-full border border-blue-200 hover:bg-blue-100 transition-colors duration-200"
                   >
                     Edit
