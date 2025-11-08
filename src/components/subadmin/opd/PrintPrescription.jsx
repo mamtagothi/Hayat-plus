@@ -150,7 +150,15 @@ const PrintPrescription = ({ patient, onBack }) => {
           </p>
           <p>
             <strong className="text-blue-800">Next Visit:</strong>{" "}
-            {patient.nextVisit[0].visit}
+            {patient?.nextVisit[0]?.visit}
+          </p>
+          <p>
+            <strong className="text-blue-800">Note:</strong>{" "}
+            {patient.Note.map((d, i) =>
+              patient.Note.length - 1 === i
+                ? d.opinion_details_data.opinion_name
+                : d.opinion_details_data.opinion_name + " | "
+            )}
           </p>
         </div>
 
