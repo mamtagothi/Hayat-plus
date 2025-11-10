@@ -9,7 +9,7 @@ const StaffPayment = ({ onBack, data }) => {
   const staffName = data.staff_name;
   const [view, setView] = useState("");
   const [staff, setStaff] = useState(null);
-  const { allStaff } = useStaffVM();
+  const { allStaff, deleteStaffSalaryDetails, changeStatus } = useStaffVM();
 
   useEffect(() => {
     const result = allStaff.find((d) => d.id === data.id);
@@ -83,11 +83,23 @@ const StaffPayment = ({ onBack, data }) => {
                     Edit
                   </button>
                   <button
-                    onClick={() =>
-                      console.log(
-                        `Delete payment for ${payment.month} ${payment.year}`
-                      )
-                    }
+                    onClick={async () => {
+                      const confirmation = window.confirm(
+                        "Deleting Staff Salary Cannot Be Undone"
+                      );
+                      if (confirmation) {
+                        const res = await deleteStaffSalaryDetails(
+                          staff.id,
+                          index
+                        );
+                        if (res.message === `Item at index ${index} deleted`) {
+                          changeStatus();
+                        } else {
+                          alert("Error in deleting process");
+                        }
+                        console.log(res, "this is the delete res");
+                      }
+                    }}
                     className="px-3 py-1.5 text-sm cursor-pointer font-medium text-red-600 bg-red-50 rounded-full border border-red-200 hover:bg-red-100 transition-colors duration-200"
                   >
                     Delete
