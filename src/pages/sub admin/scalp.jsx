@@ -22,12 +22,23 @@ function Scalp() {
     setActiveTab("list");
   };
 
-  useEffect(() => {
-    const filtered = allScalpData.filter((p) =>
-      isSameDay(new Date(p.date), currentDate)
-    );
-    setFilteredPatients(filtered); // initial table display
-  }, [currentDate, loading]);
+useEffect(() => {
+  const filtered = allScalpData.filter((p) => {
+    if (!p.date) return false;
+
+    // Split date string like "10-11-2025 00:00"
+    const [day, month, yearAndTime] = p.date.split("-");
+    const [year] = yearAndTime.split(" "); // remove the time part
+
+    // Construct a valid JS date
+    const parsedDate = new Date(`${year}-${month}-${day}`); // YYYY-MM-DD format
+
+    return isSameDay(parsedDate, currentDate);
+  });
+
+  setFilteredPatients(filtered);
+}, [currentDate, loading]);
+  
 
   const handlePrevDate = () => setCurrentDate((prev) => subDays(prev, 1));
   const handleNextDate = () => setCurrentDate((prev) => addDays(prev, 1));
