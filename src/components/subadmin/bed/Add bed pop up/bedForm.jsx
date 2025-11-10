@@ -1,8 +1,20 @@
+import { useEffect } from "react";
 import useBedVM from "../../../../viewmodels/sub admin/useBedVM";
 import { IoMdArrowRoundBack } from "react-icons/io";
 
 const AddBedModal = ({ onClose, editableData }) => {
   const { bedFormData, handleChange, addBed, updataBeddata } = useBedVM();
+
+  useEffect(() => {
+    if (editableData) {
+      // populate redux form state with existing values
+      handleChange({ target: { name: "name", value: editableData.name } });
+      handleChange({
+        target: { name: "bed_number", value: editableData.bed_number },
+      });
+      handleChange({ target: { name: "status", value: editableData.status } });
+    }
+  }, [editableData]);
 
   const handleSubmit = () => {
     // putting obj as data instead of taking data from the state of redux for patch req of bed
@@ -10,7 +22,7 @@ const AddBedModal = ({ onClose, editableData }) => {
       updataBeddata(
         {
           name: bedFormData.name.trim() || editableData.name,
-          bed_number: bedFormData.bed_number.trim() || editableData.bed_number,
+          bed_number: bedFormData.bed_number || editableData.bed_number,
           status: bedFormData.status.trim() || editableData.status,
         },
         editableData.id
@@ -78,7 +90,7 @@ const AddBedModal = ({ onClose, editableData }) => {
               type="number"
               name="bed_number"
               placeholder="Enter Bed No"
-              value={editableData?.bed_number ?? bedFormData.bed_number}
+              value={bedFormData.bed_number}
               onChange={handleChange}
               className="w-full border border-blue-300 rounded-md px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm"
             />
@@ -90,7 +102,7 @@ const AddBedModal = ({ onClose, editableData }) => {
             </label>
             <select
               name="name"
-              value={editableData?.name ?? bedFormData.name}
+              value={bedFormData.name}
               onChange={handleChange}
               className="w-full border border-blue-300 rounded-md px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm"
             >
@@ -109,7 +121,7 @@ const AddBedModal = ({ onClose, editableData }) => {
             </label>
             <select
               name="status"
-              value={editableData?.status ?? bedFormData.status}
+              value={bedFormData.status}
               onChange={handleChange}
               className="w-full border border-blue-300 rounded-md px-3 py-2 mt-1 focus:outline-none focus:ring-2 focus:ring-blue-400 shadow-sm"
             >
@@ -134,7 +146,7 @@ const AddBedModal = ({ onClose, editableData }) => {
             className="bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-600 transition"
             onClick={handleSubmit}
           >
-            Yes, Add
+            {editableData ? "Update Bed" : "Yes, Add"}
           </button>
         </div>
       </div>

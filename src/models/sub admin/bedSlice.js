@@ -25,14 +25,14 @@ export const createBed = createGenericThunk("bed/createBed", async (data) => {
 export const updateBed = createGenericThunk(
   "bed/updateBed",
   async ({ id, data }) => {
-    const res = await apiPatch(`${API_ENDPOINTS.BEDS}/${id}/`, data);
+    const res = await apiPatch(`${API_ENDPOINTS.BEDS}${id}/`, data);
     console.log(res, "update bed status");
     return res.data || [];
   }
 );
 
 export const deleteBed = createGenericThunk("bed/deleteBed", async (id) => {
-  const res = await apiDelete(`${API_ENDPOINTS.BEDS}/${id}/`);
+  const res = await apiDelete(`${API_ENDPOINTS.BEDS}${id}/`);
     console.log(res, "this is delete res");
   return id;
 });
