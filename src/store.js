@@ -21,6 +21,8 @@ import doctorSpecializationReducer from "./models/super admin/specializationSlic
 import dietSuggestionReducer from "./models/sub admin/dietSuggestionSlice.js";
 import opinionReducer from "./models/sub admin/opinionSlice.js";
 import labReducer from "./models/sub admin/labSlice.js";
+import DischargeIpd from "./models/sub admin/ipd slice/dischargeSlice.js"
+import ServiceReducer from "./models/sub admin/serviceSlice.js";
 
  const store = configureStore({
   reducer: {
@@ -45,7 +47,9 @@ import labReducer from "./models/sub admin/labSlice.js";
     doctorSpecialization: doctorSpecializationReducer,
     dietSuggestion: dietSuggestionReducer,
     opinion: opinionReducer,
-    lab: labReducer
+    lab: labReducer,
+    discharge: DischargeIpd,
+    service: ServiceReducer
   },
     middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

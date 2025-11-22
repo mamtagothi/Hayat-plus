@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./views/Login";
 import SuperAdminDashboard from "./views/super-admin/Dashboard";
 import SubAdminDashboard from "./views/sub-admin/Dashboard";
+import LabDashboard from "./views/labs/dashboard.jsx";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 
@@ -11,18 +12,8 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
 
-        <Route path="/super-admin/*"
-          element={
-            <ProtectedRoute allowedRole="superadmin">
-              <SuperAdminDashboard />
-              {/* <DoctorsList /> */}
-              {/* <StaffList /> */}
-            </ProtectedRoute>
-          }
-        />
-
         <Route
-          path="/super-admin/dashboard/doctorId/:doctorId"
+          path="/super-admin/*"
           element={
             <ProtectedRoute allowedRole="superadmin">
               <SuperAdminDashboard />
@@ -34,6 +25,14 @@ function App() {
           element={
             <ProtectedRoute allowedRole="staff">
               <SubAdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/lab/dashboard/*"
+          element={
+            <ProtectedRoute allowedRole="lab">
+              <LabDashboard />
             </ProtectedRoute>
           }
         />

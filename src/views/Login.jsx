@@ -8,50 +8,52 @@ export default function Login() {
   const navigate = useNavigate();
   const { loading, login } = useAuthVM();
 
-  
-  
   useEffect(() => {
     const token = localStorage.getItem("accessToken");
     const role = localStorage.getItem("userRole");
-    
+
     if (token && role === "superadmin") {
       navigate("/super-admin/");
     } else if (token && role === "staff") {
       navigate("/sub-admin/dashboard");
     }
   }, []);
-  
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     const res = await login(form);
-    console.log(res, 'user sign in');
+    console.log(res, "user sign in");
     if (res.payload.status === "success") {
       const { type } = res.payload.data;
       const { token } = res.payload;
-      console.log('get res successfully');
+      console.log("get res successfully", type);
 
-      
-      if (form.type === type) {
+      if ("superadmin" === type) {
         console.log("Navigating to /super-admin/dashboard");
         navigate("/super-admin/dashboard");
         localStorage.setItem("accessToken", token);
         localStorage.setItem("userRole", type);
-      } else if (type === form.type) {
+      } else if (type === "staff") {
         console.log("Navigating to /sub-admin/dashboard");
         navigate("/sub-admin/dashboard");
         localStorage.setItem("accessToken", token);
         localStorage.setItem("userRole", type);
-      }else {
+      } else if (type === "lab") {
+        console.log("Navigating to /lab");
+        navigate("/lab/dashboard/");
+        localStorage.setItem("accessToken", token);
+        localStorage.setItem("userRole", type);
+      } else {
         setError("Invalid credential");
       }
     } else {
-      setError("Invalid credential")
+      setError("Invalid credential");
     }
   };
 
-  if (localStorage.getItem("accessToken")) {
-  return null;
-  }
+  // if (localStorage.getItem("accessToken")) {
+  // return null;
+  // }
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 px-4 sm:px-6 lg:px-8">
       <div className="max-w-md w-full space-y-8 bg-white p-10 rounded-xl shadow-lg transform transition-all hover:shadow-2xl">
@@ -133,6 +135,7 @@ export default function Login() {
                 </option>
                 <option value="superadmin">Superadmin</option>
                 <option value="staff">Staff</option>
+                <option value="lab">Lab</option>
               </select>
 
               {/* Arrow Icon */}

@@ -4,8 +4,9 @@ import useIpdVM from "../../../../viewmodels/sub admin/useIpdVM";
 import InputField from "../../input";
 import { AiOutlineDelete } from "react-icons/ai";
 import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
+import useDischargeIpdVM from "../../../../viewmodels/sub admin/useDischargeIpdVM";
 
-function ProvisonalDiagnosis() {
+function ProvisonalDiagnosis({ mode }) {
   const [diagnosisInput, setDiagnosisInput] = useState("");
   const { diagnosisList } = useDiagnosisVM();
   const {
@@ -14,8 +15,13 @@ function ProvisonalDiagnosis() {
     removeToArray,
     patchReqFormData,
     currentPatient,
-    delteIpdOtherService
+    delteIpdOtherService,
   } = useIpdVM();
+  const {
+    addToArray: addDiagnosisDis,
+    patchReqFormData: recentlyAddedDis,
+    removeToArray: removeRecentlyAdded,
+  } = useDischargeIpdVM();
   const [formDiagnosis, setFormDiagnosis] = useState({
     diagnosis_data: "",
     numberOfDays: "",
@@ -58,11 +64,22 @@ function ProvisonalDiagnosis() {
       return;
     }
 
-    const entry = {
-      diagnosis_data: parseInt(formDiagnosis.diagnosis_data),
-    };
+    if (mode === "ipd") {
+      const entry = {
+        diagnosis_data: parseInt(formDiagnosis.diagnosis_data),
+      };
 
-    addToArray(entry, "provisional_diagnosis");
+      addToArray(entry, "provisional_diagnosis");
+    }
+
+    if (mode === "discharge") {
+      const entry = {
+        diagnosis_data: parseInt(formDiagnosis.diagnosis_data),
+      };
+
+      addDiagnosisDis(entry, "diagnosis");
+    }
+
     setFormDiagnosis({
       diagnosis_data: "",
       numberOfDays: "",
@@ -110,13 +127,19 @@ function ProvisonalDiagnosis() {
           </div>
         </div>
 
-        {patchReqFormData.provisional_diagnosis.length > 0 && (
+        {(mode === "ipd"
+          ? patchReqFormData.provisional_diagnosis
+          : recentlyAddedDis.diagnosis
+        ).length > 0 && (
           <div className="mt-4">
             <h4 className="text-sm font-semibold text-green-700 mb-2">
               Recently Added
             </h4>
             <ul className="space-y-2">
-              {patchReqFormData.provisional_diagnosis.map((item, idx) => {
+              {(mode === "ipd"
+                ? patchReqFormData.provisional_diagnosis
+                : recentlyAddedDis.diagnosis
+              ).map((item, idx) => {
                 const name =
                   diagnosisList.find((d) => d.id === item.diagnosis_data)
                     ?.diagnosis_name || item.diagnosis_data;
@@ -128,9 +151,11 @@ function ProvisonalDiagnosis() {
                   >
                     <span className="text-gray-800">{name}</span>
                     <button
-                      onClick={() =>
-                        removeToArray(idx, "provisional_diagnosis")
-                      }
+                      onClick={() => {
+                        mode === "ipd"
+                          ? removeToArray(idx, "provisional_diagnosis")
+                          : removeRecentlyAdded(idx, "diagnosis");
+                      }}
                       className="text-red-500 hover:text-red-600 transition"
                       type="button"
                     >
@@ -181,7 +206,17 @@ function ProvisonalDiagnosis() {
                           key={idx}
                           className="bg-gray-50 flex items-center justify-between hover:bg-gray-100 transition px-3 py-1.5 rounded-lg border border-gray-200 text-sm text-gray-700"
                         >
-                          {name} <FiTrash2 className="cursor-pointer" onClick={() => delteIpdOtherService(currentPatient.id, idx, "provisional_diagnosis")}/>
+                          {name}{" "}
+                          <FiTrash2
+                            className="cursor-pointer"
+                            onClick={() =>
+                              delteIpdOtherService(
+                                currentPatient.id,
+                                idx,
+                                "provisional_diagnosis"
+                              )
+                            }
+                          />
                         </li>
                       );
                     })}

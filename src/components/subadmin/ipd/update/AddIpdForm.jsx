@@ -293,7 +293,7 @@ function AddIpdForm({ onBack, readOnly, heading }) {
               {/* <GivenMedicine /> */}
               {/* <Payments /> */}
               {/* <DischargeNote /> */}
-              <ProvisonalDiagnosis />
+              <ProvisonalDiagnosis mode={"ipd"}/>
             </>
             {/* )} */}
 

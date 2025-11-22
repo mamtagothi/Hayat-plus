@@ -34,6 +34,8 @@ import Investigation from "../../components/subadmin/ipd/investigation/investiga
 import BpSugar from "../../components/subadmin/ipd/bp Sugar Chart/bpSugarChart.jsx";
 import Invoice from "../../components/subadmin/ipd/invoice/invoice.jsx";
 import { useDispatch } from "react-redux";
+import { GrCertificate } from "react-icons/gr";
+import DischargeCertificate from "../../components/subadmin/ipd/discharge certificate/dischargeCertificate.jsx";
 
 const Ipd = () => {
   const {
@@ -141,14 +143,14 @@ const Ipd = () => {
       primary: false,
     },
     {
-      label: "Print Receipt",
-      icon: <AiFillPrinter className="text-sm" />,
-      color: "bg-green-600 hover:bg-green-700",
+      label: "D Certificate",
+      icon: <GrCertificate className="text-sm" />,
+      color: "bg-red-600 hover:bg-red-700",
       onClick: (patient) => {
         setActiveView("dc");
         setSelectedPatient(patient);
       },
-      title: "Print Receipt",
+      title: "D Certificate",
       primary: false,
     },
     {
@@ -252,7 +254,8 @@ const Ipd = () => {
     return <ViewDetails patient={selectedPatient} onBack={onBack} />;
 
   if (activeView === "dc")
-    return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
+    // return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
+    return <DischargeCertificate patient={demoPatientData} onBack={onBack} />;
 
   if (activeView === "payment") return <Payment onBack={onBack} />;
 
