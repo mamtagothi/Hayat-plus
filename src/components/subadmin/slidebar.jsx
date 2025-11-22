@@ -7,11 +7,11 @@ const Sidebar = React.memo(({ handleLogout, closeSidebar }) => {
   const location = useLocation();
 
   const tabs = [
-    { label: "Home", path: "/sub-admin/dashboard" },
-    { label: "OPD", path: "/sub-admin/dashboard/opd" },
-    { label: "IPD", path: "/sub-admin/dashboard/ipd" },
-    { label: "Scalp", path: "/sub-admin/dashboard/scalp"},
-    { label: "FC", path: "/sub-admin/dashboard/fc"},
+    { label: "Home", path: "/sub-admin" },
+    { label: "OPD", path: "/sub-admin/opd" },
+    { label: "IPD", path: "/sub-admin/ipd" },
+    { label: "Scalp", path: "/sub-admin/scalp"},
+    { label: "FC", path: "/sub-admin/fc"},
     // { label: "Lab", path: "/sub-admin/dashboard/labs"},
   ];
 

@@ -1,14 +1,17 @@
-/* eslint-disable react-refresh/only-export-components */
-import { Navigate } from "react-router-dom";
+// routes/ProtectedRoute.jsx
+import { Navigate, useLocation } from "react-router-dom";
 
-export const role = localStorage.getItem("userRole");  
-
-export function ProtectedRoute({ children, allowedRoles = [] }) {
+function ProtectedRoute({ children, allowedRoles = [] }) {
   const token = localStorage.getItem("accessToken");
+  const role = localStorage.getItem("userRole");
+  const location = useLocation();
 
-  if (!token || !allowedRoles.includes(role)) {
-    return <Navigate to="/" replace />;
+  if (!token || !role || !allowedRoles.includes(role)) {
+    // Redirect to login but save the current location they were trying to go to
+    return <Navigate to="/" state={{ from: location }} replace />;
   }
 
   return children;
 }
+
+export default ProtectedRoute;

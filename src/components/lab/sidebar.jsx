@@ -17,7 +17,7 @@ const Sidebar = React.memo(({ handleLogout, closeSidebar }) => {
         {tabs.map((tab) => (
           <NavLink
             key={tab.path}  
-            to={`/lab/dashboard${tab.path}`}
+            to={`/lab${tab.path}`}
             onClick={closeSidebar}
             className={({ isActive }) =>
               `block w-full text-left px-6 py-3 rounded-lg mb-2 transition-colors ${

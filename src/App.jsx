@@ -1,10 +1,10 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./views/Login";
-import SuperAdminDashboard from "./views/super-admin/Dashboard";
-import SubAdminDashboard from "./views/sub-admin/Dashboard";
-import LabDashboard from "./views/labs/dashboard.jsx";
+import SuperAdminLayout from "./views/super-admin/Dashboard.jsx"; // better: use layout
+import SubAdminLayout from "./views/sub-admin/Dashboard.jsx";
+import LabLayout from "./views/labs/dashboard.jsx";
 
-import { ProtectedRoute } from "./routes/ProtectedRoute.jsx";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
   return (
@@ -16,23 +16,25 @@ function App() {
           path="/super-admin/*"
           element={
             <ProtectedRoute allowedRoles={["superadmin"]}>
-              <SuperAdminDashboard />
+              <SuperAdminLayout />
             </ProtectedRoute>
           }
         />
+
         <Route
-          path="/sub-admin/dashboard/*"
+          path="/sub-admin/*"
           element={
             <ProtectedRoute allowedRoles={["subadmin", "accountant"]}>
-              <SubAdminDashboard />
+              <SubAdminLayout />
             </ProtectedRoute>
           }
         />
+
         <Route
-          path="/lab/dashboard/*"
+          path="/lab/*"
           element={
             <ProtectedRoute allowedRoles={["lab"]}>
-              <LabDashboard />
+              <LabLayout />
             </ProtectedRoute>
           }
         />
