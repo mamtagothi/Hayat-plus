@@ -4,7 +4,7 @@ import SuperAdminDashboard from "./views/super-admin/Dashboard";
 import SubAdminDashboard from "./views/sub-admin/Dashboard";
 import LabDashboard from "./views/labs/dashboard.jsx";
 
-import ProtectedRoute from "./routes/ProtectedRoute";
+import { ProtectedRoute } from "./routes/ProtectedRoute.jsx";
 
 function App() {
   return (
@@ -15,7 +15,7 @@ function App() {
         <Route
           path="/super-admin/*"
           element={
-            <ProtectedRoute allowedRole="superadmin">
+            <ProtectedRoute allowedRoles={["superadmin"]}>
               <SuperAdminDashboard />
             </ProtectedRoute>
           }
@@ -23,7 +23,7 @@ function App() {
         <Route
           path="/sub-admin/dashboard/*"
           element={
-            <ProtectedRoute allowedRole="staff">
+            <ProtectedRoute allowedRoles={["subadmin", "accountant"]}>
               <SubAdminDashboard />
             </ProtectedRoute>
           }
@@ -31,7 +31,7 @@ function App() {
         <Route
           path="/lab/dashboard/*"
           element={
-            <ProtectedRoute allowedRole="lab">
+            <ProtectedRoute allowedRoles={["lab"]}>
               <LabDashboard />
             </ProtectedRoute>
           }

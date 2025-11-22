@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 
 export default function Login() {
-  const [form, setForm] = useState({ email: "", password: "", type: null });
+  const [form, setForm] = useState({ email: "", password: "" });
   const [error, setError] = useState(null);
   const navigate = useNavigate();
   const { loading, login } = useAuthVM();
@@ -13,9 +13,17 @@ export default function Login() {
     const role = localStorage.getItem("userRole");
 
     if (token && role === "superadmin") {
-      navigate("/super-admin/");
-    } else if (token && role === "staff") {
-      navigate("/sub-admin/dashboard");
+      setTimeout(() => {
+        navigate("/super-admin/dashboard");
+      }, 1000);
+    } else if (token && (role === "subadmin" || role === "accountant")) {
+      setTimeout(() => {
+        navigate("/sub-admin/dashboard");
+      }, 1000);
+    } else if (role === "lab" && token) {
+      setTimeout(() => {
+        navigate("/lab/dashboard/");
+      }, 1000);
     }
   }, []);
 
@@ -30,17 +38,23 @@ export default function Login() {
 
       if ("superadmin" === type) {
         console.log("Navigating to /super-admin/dashboard");
-        navigate("/super-admin/dashboard");
         localStorage.setItem("accessToken", token);
         localStorage.setItem("userRole", type);
-      } else if (type === "staff") {
+        setTimeout(() => {
+          navigate("/super-admin/dashboard");
+        }, 1000);
+      } else if (type === "subadmin" || type === "accountant") {
         console.log("Navigating to /sub-admin/dashboard");
-        navigate("/sub-admin/dashboard");
         localStorage.setItem("accessToken", token);
         localStorage.setItem("userRole", type);
+        setTimeout(() => {
+          navigate("/sub-admin/dashboard");
+        }, 1000);
       } else if (type === "lab") {
         console.log("Navigating to /lab");
-        navigate("/lab/dashboard/");
+        setTimeout(() => {
+          navigate("/lab/dashboard/");
+        }, 1000);
         localStorage.setItem("accessToken", token);
         localStorage.setItem("userRole", type);
       } else {
@@ -118,7 +132,7 @@ export default function Login() {
               />
             </div>
 
-            <div className="relative">
+            {/* <div className="relative">
               <label htmlFor="role" className="sr-only">
                 Role
               </label>
@@ -138,7 +152,6 @@ export default function Login() {
                 <option value="lab">Lab</option>
               </select>
 
-              {/* Arrow Icon */}
               <div className="absolute inset-y-0 right-3 flex items-center pointer-events-none">
                 <svg
                   className="w-4 h-4 text-gray-500"
@@ -155,7 +168,7 @@ export default function Login() {
                   />
                 </svg>
               </div>
-            </div>
+            </div> */}
           </div>
 
           {/* Error Message */}
