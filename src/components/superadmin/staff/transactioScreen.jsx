@@ -1,19 +1,37 @@
+import { useState } from "react";
 import useStaffTrasnactionVM from "../../../viewmodels/sub admin/useStaffTransactionVM.js";
 import BackBtn from "../../BackBtn.jsx";
 import Loader from "../../Loader.jsx";
 import { format } from "date-fns";
+import AddTransactionForm from "../../../components/superadmin/staff/addTransactionForm.jsx";
 
 function TransactionScreen({ onBack, data }) {
   const { allTransaction, isLoading } = useStaffTrasnactionVM();
+
+  const [view, setView] = useState("");
 
   const staffName = data.staff_name?.toUpperCase() || "STAFF";
 
   // Filter transactions for this staff
   const filterData =
-    allTransaction?.filter((d) => d.staff_data?.id === data.id) || [];
+    allTransaction?.filter((d) => d.staff_data?.id === data.id).reverse() || [];
+
+  const latestBalance =
+    filterData.length > 0 ? parseFloat(filterData[0].running_balance) : 0;
 
   if (isLoading) {
     return <Loader />;
+  }
+
+  if (view === "Add Cash in" || view === "Add Cash out") {
+    return (
+      <AddTransactionForm
+        heading={view}
+        onClose={() => setView("")}
+        staffId={data.id}
+        latestBalance={latestBalance}
+      />
+    );
   }
 
   return (
@@ -101,10 +119,16 @@ function TransactionScreen({ onBack, data }) {
             {/* Bottom Action Buttons - Fixed */}
             <div className="max-w-4xl px-4 py-4 fixed bottom-0">
               <div className="grid grid-cols-2 gap-4">
-                <button className="bg-green-600 hover:bg-green-700 text-white font-semibold py-4 px-6 cursor-pointer rounded-xl transition transform active:scale-95">
+                <button
+                  className="bg-green-600 hover:bg-green-700 text-white font-semibold py-4 px-6 cursor-pointer rounded-xl transition transform active:scale-95"
+                  onClick={() => setView("Add Cash in")}
+                >
                   Cash In
                 </button>
-                <button className="bg-red-600 hover:bg-red-700 text-white font-semibold py-4 px-6 cursor-pointer rounded-xl transition transform active:scale-95">
+                <button
+                  className="bg-red-600 hover:bg-red-700 text-white font-semibold py-4 px-6 cursor-pointer rounded-xl transition transform active:scale-95"
+                  onClick={() => setView("Add Cash out")}
+                >
                   Cash Out
                 </button>
               </div>
