@@ -12,8 +12,16 @@ import { LuNotepadText } from "react-icons/lu";
 import VisitPad from "../../components/subadmin/opd/visitpad";
 
 const Opd = () => {
-  const { patients, error, isLoading, isError, todaysTotalCollection } =
-    useOpdViewModel();
+  const {
+    patients,
+    error,
+    isLoading,
+    isError,
+    todaysTotalCollection,
+    monthlyCash,
+    monthlyOnline,
+    monthlyUPI,
+  } = useOpdViewModel();
   const [activeView, setActiveView] = useState("list");
   const [selectedPatient, setSelectedPatient] = useState(null);
 
@@ -111,52 +119,149 @@ const Opd = () => {
   return (
     <div className="p-4">
       <div className="max-w-7xl mx-auto space-y-4">
-        {/* Header Controls */}
-        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
-          {/* Total Collection */}
-          <div className="flex items-center gap-2 bg-green-100 px-4 py-2 rounded-lg border border-green-300 shadow-sm">
-            <FaMoneyBillWave className="text-green-700 text-2xl" />
-            <span className="text-green-800 font-semibold">
-              ₹ {todaysTotalCollection(filteredPatients).toFixed(2)}
-            </span>
+        {/* <div className="space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-2 bg-green-100 px-4 py-2 rounded-lg border border-green-300 shadow-md">
+              <FaMoneyBillWave
+                className="text-green-700 text-2xl"
+                aria-hidden="true"
+              />
+              <span className="text-green-800 font-semibold">
+                ₹ {todaysTotalCollection(filteredPatients).toFixed(2)}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg shadow transition focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+              onClick={() => handleViewChange("add")}
+            >
+              + Add OPD
+            </button>
           </div>
 
-          {/* Search Bar */}
-          <div className="relative w-full sm:w-80">
-            <AiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg" />
-            <input
-              type="text"
-              placeholder="Search by Name, ID, or Address"
-              onChange={(e) => handleSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-3 border placeholder:text-blue-700 border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm"
-            />
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            <div className="bg-gradient-to-r from-green-50 to-green-100 border border-green-300 rounded-lg p-5 shadow-sm hover:shadow-md transition">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-green-700 text-sm font-medium">
+                    Cash (This Month)
+                  </p>
+                  <p className="text-2xl font-bold text-green-800 mt-1">
+                    ₹ {monthlyCash.toFixed(2)}
+                  </p>
+                </div>
+                <div className="bg-green-600 text-white p-4 rounded-full">
+                  <FaMoneyBillWave className="text-2xl" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-blue-50 to-blue-100 border border-blue-300 rounded-lg p-5 shadow-sm hover:shadow-md transition">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-blue-700 text-sm font-medium">
+                    UPI (This Month)
+                  </p>
+                  <p className="text-2xl font-bold text-blue-800 mt-1">
+                    ₹ {monthlyUPI.toFixed(2)}
+                  </p>
+                </div>
+                <div className="bg-blue-600 text-white p-4 rounded-full">
+                  <svg
+                    className="w-8 h-8"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2C6.48 2 2 6.48 2 12...Z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-purple-50 to-purple-100 border border-purple-300 rounded-lg p-5 shadow-sm hover:shadow-md transition">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-purple-700 text-sm font-medium">
+                    Online (This Month)
+                  </p>
+                  <p className="text-2xl font-bold text-purple-800 mt-1">
+                    ₹ {monthlyOnline.toFixed(2)}
+                  </p>
+                </div>
+                <div className="bg-purple-600 text-white p-4 rounded-full">
+                  <svg
+                    className="w-8 h-8"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M19 3H5c-1.1 0-2...Z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-gradient-to-r from-indigo-50 to-indigo-100 border border-indigo-300 rounded-lg p-5 shadow-sm hover:shadow-md transition">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-indigo-700 text-sm font-medium">
+                    Total (This Month)
+                  </p>
+                  <p className="text-3xl font-extrabold text-indigo-800 mt-1">
+                    ₹ {(monthlyCash + monthlyUPI + monthlyOnline).toFixed(2)}
+                  </p>
+                </div>
+                <div className="bg-indigo-600 text-white p-4 rounded-full">
+                  <svg
+                    className="w-8 h-8"
+                    fill="currentColor"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2C6.48 2 2...Z" />
+                  </svg>
+                </div>
+              </div>
+            </div>
           </div>
 
-          {/* Date Filter + Total */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-4 bg-white border border-gray-200 rounded-lg shadow-sm">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="relative w-full sm:w-80">
+              <AiOutlineSearch
+                className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg"
+                aria-hidden="true"
+              />
+              <input
+                type="text"
+                aria-label="Search patients"
+                placeholder="Search by Name, ID, or Address"
+                onChange={(e) => handleSearch(e.target.value)}
+                className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-md shadow-sm placeholder-blue-500 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-500 text-sm transition"
+              />
+            </div>
             <div className="flex items-center gap-3">
               <button
+                type="button"
                 onClick={handlePrevDate}
-                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 Previous
               </button>
-
               <input
                 type="date"
                 value={format(currentDate, "yyyy-MM-dd")}
                 onChange={(e) => setCurrentDate(new Date(e.target.value))}
-                className="px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                className="px-3 py-1.5 border border-gray-300 rounded-md shadow-sm text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-
               <button
+                type="button"
                 onClick={handleNextDate}
-                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition"
+                className="flex items-center gap-1 bg-blue-100 hover:bg-blue-200 text-blue-700 font-medium px-3 py-1.5 rounded-md transition focus:outline-none focus:ring-2 focus:ring-blue-500"
               >
                 Next
               </button>
             </div>
-
             <div className="text-gray-700 text-sm sm:text-base font-medium">
               Total:{" "}
               <span className="text-blue-600 font-semibold">
@@ -164,14 +269,104 @@ const Opd = () => {
               </span>
             </div>
           </div>
+        </div> */}
 
-          {/* Add Button */}
-          <button
-            className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow transition-colors"
-            onClick={() => handleViewChange("add")}
-          >
-            + Add OPD
-          </button>
+        <div className="space-y-4">
+          {/* Top Row: Today's Collection + Add Button */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2 bg-green-100 px-3 py-1.5 rounded-md text-sm font-semibold text-green-800 border border-green-300">
+              <FaMoneyBillWave className="text-green-700" />
+              <span>
+                Today: ₹{todaysTotalCollection(filteredPatients).toFixed(0)}
+              </span>
+            </div>
+
+            <button
+              onClick={() => handleViewChange("add")}
+              className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-4 py-2 rounded-md shadow-sm transition"
+            >
+              + Add OPD
+            </button>
+          </div>
+
+          {/* Monthly Summary - Compact Cards */}
+          <div className="grid grid-cols-3 gap-3 text-xs">
+            {/* Cash */}
+            <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-center">
+              <div className="text-green-700 font-medium">Cash</div>
+              <div className="text-lg font-bold text-green-800">
+                ₹{monthlyCash.toFixed(0)}
+              </div>
+            </div>
+
+            {/* UPI */}
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-center">
+              <div className="text-blue-700 font-medium">UPI</div>
+              <div className="text-lg font-bold text-blue-800">
+                ₹{monthlyUPI.toFixed(0)}
+              </div>
+            </div>
+
+            {/* Online */}
+            {/* <div className="bg-purple-50 border border-purple-200 rounded-lg p-3 text-center">
+              <div className="text-purple-700 font-medium">Online</div>
+              <div className="text-lg font-bold text-purple-800">
+                ₹{monthlyOnline.toFixed(0)}
+              </div>
+            </div> */}
+
+            {/* Total */}
+            <div className="bg-indigo-50 border-2 border-indigo-300 rounded-lg p-3 text-center font-bold">
+              <div className="text-indigo-700">Total</div>
+              <div className="text-xl text-indigo-800">
+                ₹{(monthlyCash + monthlyUPI + monthlyOnline).toFixed(0)}
+              </div>
+            </div>
+          </div>
+
+          {/* Search + Date + Count Row */}
+          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between text-sm">
+            {/* Search */}
+            <div className="relative flex-1 max-w-md">
+              <AiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
+              <input
+                type="text"
+                placeholder="Search patient..."
+                onChange={(e) => handleSearch(e.target.value)}
+                className="w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+              />
+            </div>
+
+            {/* Date Navigator */}
+            <div className="flex items-center gap-2 bg-gray-50 px-3 py-2 rounded-md border">
+              <button
+                onClick={handlePrevDate}
+                className="text-blue-600 hover:bg-blue-100 px-2 py-1 rounded"
+              >
+                Prev
+              </button>
+              <input
+                type="date"
+                value={format(currentDate, "yyyy-MM-dd")}
+                onChange={(e) => setCurrentDate(new Date(e.target.value))}
+                className="text-sm font-medium text-gray-700 bg-transparent border-none outline-none cursor-pointer"
+              />
+              <button
+                onClick={handleNextDate}
+                className="text-blue-600 hover:bg-blue-100 px-2 py-1 rounded"
+              >
+                Next
+              </button>
+            </div>
+
+            {/* Total Patients */}
+            <div className="text-gray-600 font-medium whitespace-nowrap">
+              Total:{" "}
+              <span className="text-blue-600 font-bold">
+                {filteredPatients.length}
+              </span>
+            </div>
+          </div>
         </div>
 
         {/* Table / Card View */}

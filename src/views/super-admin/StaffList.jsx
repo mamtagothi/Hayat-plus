@@ -85,7 +85,7 @@ export default function StaffList() {
   }
 
   if (view === "pay") {
-    return <TransactionScreen onBack={onBack} data={editableData}/>;
+    return <TransactionScreen onBack={onBack} data={editableData} />;
   }
 
   if (isLoading) {
@@ -222,11 +222,14 @@ export default function StaffList() {
                             <td className="px-4 py-3">
                               {member.mobile_no || "N/A"}
                             </td>
-                            <td className="px-4 py-3">
+                            <td
+                              className="px-4 py-3  max-w-[150px] truncate"
+                              title={member.email}
+                            >
                               {member.email || "N/A"}
                             </td>
                             <td
-                              className="px-4 py-3 max-w-[200px] truncate"
+                              className="px-4 py-3 max-w-[200px] truncate"  
                               title={member.address}
                             >
                               {member.address || "N/A"}
