@@ -11,6 +11,8 @@ import {
 import Loader from "../../components/Loader.jsx";
 import { FaEye } from "react-icons/fa";
 import StaffPayment from "../../components/superadmin/staff/viewScreen.jsx";
+import { BsCashCoin } from "react-icons/bs";
+import TransactionScreen from "../../components/superadmin/staff/transactioScreen.jsx";
 
 export default function StaffList() {
   const { allStaff, changeStatus, isLoading } = useStaffVM();
@@ -80,6 +82,10 @@ export default function StaffList() {
 
   if (view === "view") {
     return <StaffPayment onBack={onBack} data={editableData} />;
+  }
+
+  if (view === "pay") {
+    return <TransactionScreen onBack={onBack} data={editableData}/>;
   }
 
   if (isLoading) {
@@ -241,6 +247,16 @@ export default function StaffList() {
                               >
                                 <FiEdit className="text-sm" />
                                 Edit
+                              </button>
+                              <button
+                                className="bg-yellow-600 hover:bg-yellow-700 text-white px-3 py-1 rounded-md text-[12px] flex items-center gap-1"
+                                onClick={() => {
+                                  setView("pay");
+                                  setEditableData(member);
+                                }}
+                              >
+                                <BsCashCoin className="text-sm" />
+                                Pay
                               </button>
                               <button
                                 className="bg-green-600 hover:bg-green-700 text-white px-3 py-1 rounded-md text-[12px] flex items-center gap-1"

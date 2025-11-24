@@ -536,6 +536,9 @@ import Ipd from "../../pages/sub admin/ipd.jsx";
 import Bed from "./Bed.jsx";
 import Patient from "./patients.jsx";
 import Report from "./report.jsx";
+import Scalp from "../../pages/sub admin/scalp.jsx";
+import Fc from "../../pages/sub admin/fc.jsx";
+import Lab from "../../pages/sub admin/labs.jsx";
 
 export default function SuperAdminDashboard() {
   const { doctorId } = useParams();
@@ -628,6 +631,9 @@ export default function SuperAdminDashboard() {
             <Route path="ipd" element={<Ipd />} />
             <Route path="beds" element={<Bed />} />
             <Route path="patients" element={<Patient />} />
+            <Route path="scalp" element={<Scalp />} />
+            <Route path="fc" element={<Fc />} />
+            <Route path="lab" element={<Lab />} />
             <Route path="opd-form/:doctorId" element={<OPDForm />} />
             <Route path="report" element={<Report />} />
           </Routes>

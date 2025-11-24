@@ -25,7 +25,8 @@ OPINION: `${BASE_URL}/opinion/`,
 LAB: `${BASE_URL}/labform/`,
 SERVICE: `${BASE_URL}/service/`,
 UPDATE_sTAFF_SALARY: `${BASE_URL}/staff_update/`,
-DISCHARGE_IPD: `${BASE_URL}/discharge_ipd/`
+DISCHARGE_IPD: `${BASE_URL}/discharge_ipd/`,
+STAFF_TRANSACTION: `${BASE_URL}/staff_transactions/`
 };
 
 
