@@ -36,6 +36,8 @@ import Invoice from "../../components/subadmin/ipd/invoice/invoice.jsx";
 import { useDispatch } from "react-redux";
 import { GrCertificate } from "react-icons/gr";
 import DischargeCertificate from "../../components/subadmin/ipd/discharge certificate/dischargeCertificate.jsx";
+import { clearDischargeState } from "../../models/sub admin/ipd slice/dischargeSlice.js";
+import useDischargeIpdVM from "../../viewmodels/sub admin/useDischargeIpdVM.js";
 
 const Ipd = () => {
   const {
@@ -58,10 +60,12 @@ const Ipd = () => {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [filteredPatients, setFilteredPatients] = useState([]);
   const dispatch = useDispatch();
+  const { allDischargeIpdData } = useDischargeIpdVM();
 
   const onBack = () => {
     setActiveView("list");
     clearFormData();
+    dispatch(clearDischargeState());
   };
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -147,8 +151,15 @@ const Ipd = () => {
       icon: <GrCertificate className="text-sm" />,
       color: "bg-red-600 hover:bg-red-700",
       onClick: (patient) => {
-        setActiveView("dc");
-        setSelectedPatient(patient);
+        const isAlreadyGenerated = allDischargeIpdData.find(
+          (d) => d.ipd_data == patient.id
+        );
+        // if (isAlreadyGenerated) {
+          // alert("Discharge Certificate already exist");
+        // } else {
+          setActiveView("dc");
+          setSelectedPatient(patient);
+        // }
       },
       title: "D Certificate",
       primary: false,
@@ -254,8 +265,7 @@ const Ipd = () => {
     return <ViewDetails patient={selectedPatient} onBack={onBack} />;
 
   if (activeView === "dc")
-    // return <PrintReceipt patient={demoPatientData} onBack={onBack} />;
-    return <DischargeCertificate patient={demoPatientData} onBack={onBack} />;
+    return <DischargeCertificate patient={selectedPatient} onBack={onBack} />;
 
   if (activeView === "payment") return <Payment onBack={onBack} />;
 
@@ -273,7 +283,11 @@ const Ipd = () => {
     <>
       {toggleDischargeForm && (
         <DischargeForm
-          title={selectedPatient.is_discharge === 1 ? `Undischarge Patient` : `Discharge Patient`}
+          title={
+            selectedPatient.is_discharge === 1
+              ? `Undischarge Patient`
+              : `Discharge Patient`
+          }
           onClose={() => setToggleDischargeForm(false)}
           fields={[
             {
@@ -310,13 +324,19 @@ const Ipd = () => {
                 datetime_discharge: form.dischargeDateTime,
                 dd_note: form.dischargeNote,
                 is_discharge: selectedPatient.is_discharge === 1 ? 0 : 1,
-                discharge_status: selectedPatient.is_discharge === 1 ? "Admitted" : "Discharged",
+                discharge_status:
+                  selectedPatient.is_discharge === 1
+                    ? "Admitted"
+                    : "Discharged",
               },
             });
 
             await updateBedStatus({
               id: selectedPatient.bed_data.id,
-              data: { status: selectedPatient.is_discharge === 1 ? "occupied" : "vacant" },
+              data: {
+                status:
+                  selectedPatient.is_discharge === 1 ? "occupied" : "vacant",
+              },
             });
 
             setToggleDischargeForm(false);
@@ -334,9 +354,7 @@ const Ipd = () => {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
             {/* Title */}
-            <h2 className="text-2xl font-bold text-gray-800">
-              IPD Patient
-            </h2>
+            <h2 className="text-2xl font-bold text-gray-800">IPD Patient</h2>
             {/* Search Bar */}
             <div className="relative w-full sm:w-80">
               <AiOutlineSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-blue-700 text-lg" />

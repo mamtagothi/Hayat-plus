@@ -93,6 +93,26 @@ const dischargeSlice = createEntitySlice({
         state.patchReqFormData[field].splice(index, 1);
       }
     },
+    clearDischargeState: (state) => {
+      state.formData = {
+        sr_no: "",
+        date: "",
+        bed_data: "",
+        doctor_data: "",
+        patient_name: "",
+        age: "",
+        gender: "",
+        address: "",
+        mobile: "",
+        datetime_admission: "",
+        referred_by: "",
+        date_of_refer: "",
+      };
+
+      state.patchReqFormData = {
+        diagnosis: [],
+      };
+    },
   },
 });
 
@@ -101,6 +121,7 @@ export const {
   clearCurrentItem: clearCurrentDoctor,
   clearErrors,
   setStatusIdle,
+  clearDischargeState,
 } = dischargeSlice.actions;
 
 // Export selectors

@@ -221,7 +221,7 @@ function useIpdVM() {
     const confirm = window.confirm("Are you sure you want to delete this data");
     if (confirm) {
       const res = await apiDelete(
-        `${API_ENDPOINTS.DELETEINVESTIGATION}/${id}/${serviceName}/${index}/`
+        `${API_ENDPOINTS.DELETEINVESTIGATION}${id}/${serviceName}/${index}/`
       );
       
       if(res.message === `Item at index ${index} deleted` || res.message === 'Item deleted successfully') {

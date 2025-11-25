@@ -16,7 +16,14 @@ function PersonalHo() {
   const [others, setOthers] = useState("");
 
   const { allPersonalHo } = usePersonalHoVm();
-  const { patchReqFormData, addToArray, removeToArray, existingPersonalHO, currentPatient, delteIpdOtherService } = useIpdVM();
+  const {
+    patchReqFormData,
+    addToArray,
+    removeToArray,
+    existingPersonalHO,
+    currentPatient,
+    delteIpdOtherService,
+  } = useIpdVM();
 
   const [showTaken, setShowTaken] = useState(false);
 
@@ -60,22 +67,22 @@ function PersonalHo() {
   };
 
   // Handle uncheck remove
-  const handleUncheck = (type) => {
-    if (type === "smoking") {
-      setSmoking(false);
-      const idx = patchReqFormData.personal_H_O.findIndex(
-        (item) => item.personal_H_O_data === "smoking"
-      );
-      if (idx !== -1) removeToArray(idx, "personal_H_O");
-    }
-    if (type === "alcohol") {
-      setAlcohol(false);
-      const idx = patchReqFormData.personal_H_O.findIndex(
-        (item) => item.personal_H_O_data === "alcohol"
-      );
-      if (idx !== -1) removeToArray(idx, "personal_H_O");
-    }
-  };
+  // const handleUncheck = (type) => {
+  //   if (type === "smoking") {
+  //     setSmoking(false);
+  //     const idx = patchReqFormData.personal_H_O.findIndex(
+  //       (item) => item.personal_H_O_data === "smoking"
+  //     );
+  //     if (idx !== -1) removeToArray(idx, "personal_H_O");
+  //   }
+  //   if (type === "alcohol") {
+  //     setAlcohol(false);
+  //     const idx = patchReqFormData.personal_H_O.findIndex(
+  //       (item) => item.personal_H_O_data === "alcohol"
+  //     );
+  //     if (idx !== -1) removeToArray(idx, "personal_H_O");
+  //   }
+  // };
 
   return (
     <>
@@ -84,7 +91,7 @@ function PersonalHo() {
         <p className="text-sm font-medium mb-2">Mandatory Fields</p>
 
         {/* Smoking */}
-        <div className="mb-4">
+        {/* <div className="mb-4">
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -138,10 +145,10 @@ function PersonalHo() {
               </div>
             </div>
           )}
-        </div>
+        </div> */}
 
         {/* Alcohol */}
-        <div className="mb-4">
+        {/* <div className="mb-4">
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
@@ -195,7 +202,7 @@ function PersonalHo() {
               </div>
             </div>
           )}
-        </div>
+        </div> */}
 
         {/* Other Fields */}
         <div className="grid grid-cols-2 gap-3 mb-3">
@@ -205,13 +212,13 @@ function PersonalHo() {
             </label>
             <input
               type="text"
-              list="condition-options"
+              list="condition-suggestions-57"
               value={condition}
               onChange={(e) => setCondition(e.target.value)}
               placeholder="e.g., Diabetes"
               className="w-full border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-1 focus:ring-blue-500 outline-none"
             />
-            <datalist id="condition-options">
+            <datalist id="condition-suggestions-57">
               {allPersonalHo.map((item) => (
                 <option key={item.id} value={item.name} />
               ))}
@@ -276,8 +283,9 @@ function PersonalHo() {
                   className="flex items-center justify-between bg-green-50 hover:bg-green-100 transition px-3 py-1.5 rounded-lg border border-green-200 text-sm"
                 >
                   <span className="text-gray-800">
-                    {allPersonalHo.find((ho) => ho.id == item[`personal_H/O_data`])
-                      ?.name || "Unknown"}{" "}
+                    {allPersonalHo.find(
+                      (ho) => ho.id == item[`personal_H/O_data`]
+                    )?.name || "Unknown"}{" "}
                     - {item.duration}
                   </span>
                   <button
@@ -329,7 +337,13 @@ function PersonalHo() {
                       <FiTrash2
                         className="text-gray-400 cursor-pointer"
                         title="Cannot delete existing entry"
-                        onClick={() => delteIpdOtherService(currentPatient.id, i, "personal_H_O")}
+                        onClick={() =>
+                          delteIpdOtherService(
+                            currentPatient.id,
+                            i,
+                            "personal_H_O"
+                          )
+                        }
                       />
                     </div>
                   </div>

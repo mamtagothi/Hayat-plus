@@ -24,7 +24,7 @@ export const updateIpd = createGenericThunk(
 );
 
 export const deleteIpd = createGenericThunk("ipd/deleteIpd", async (id) => {
-  await apiDelete(`${API_ENDPOINTS.IPD}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.IPD}${id}/`);
   return id;
 });
 
@@ -82,8 +82,10 @@ const ipdSlice = createEntitySlice({
       state.existingData = action.payload;
     },
     filterOutExistingData: (state, action) => {
-      const {index, name} = action.payload;
-      state.existingData[name] = state.existingData[name].filter((d, i) => i != index)
+      const { index, name } = action.payload;
+      state.existingData[name] = state.existingData[name].filter(
+        (d, i) => i != index
+      );
     },
     mergeIntoPatchArray: (state, action) => {
       const { field, chief_complaints } = action.payload;
@@ -274,9 +276,9 @@ const ipdSlice = createEntitySlice({
       state.hospital_service_data.services = action.payload;
     },
     setObjInSystematicandDailyExaminatio: (state, action) => {
-      const {name, data} = action.payload;
+      const { name, data } = action.payload;
       state.patchReqFormData[name].push(data);
-    }
+    },
   },
   initialStateOverrides: {
     items: [], // Will store ipd list
