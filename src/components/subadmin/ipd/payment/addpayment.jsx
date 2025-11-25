@@ -22,7 +22,7 @@ function AddPayment({ onBack,  }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const res = await fetch(`https://hayatplus.pythonanywhere.com/ipd_update/${currentPatient?.id}/payment/`, {
+    const res = await fetch(`https://adminapi.hayatplus.online/ipd_update/${currentPatient?.id}/payment/`, {
       method: 'POST',
       headers: {
         "content-type" : "application/json"
@@ -36,7 +36,7 @@ function AddPayment({ onBack,  }) {
     }
 
     if(formData.remarks ===  "Final Payment" && status === "paid") {
-    const res = await fetch(`https://hayatplus.pythonanywhere.com/ipd_update/${currentPatient?.id}/payment/`, {
+    const res = await fetch(`https://adminapi.hayatplus.online/ipd_update/${currentPatient?.id}/payment/`, {
       method: 'POST',
       headers: {
         "content-type" : "application/json"

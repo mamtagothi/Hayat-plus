@@ -7,6 +7,10 @@ import useHospitalServiceVM from "../../../../viewmodels/sub admin/useHospitalSe
 import DischargeForm from "../discharge form/discharge";
 import { useDispatch, useSelector } from "react-redux";
 import store from "../../../../store.js";
+import { format } from "date-fns";
+
+import jsPDF from "jspdf";
+import { autoTable } from "jspdf-autotable";
 
 function Invoice({ onBack }) {
   const { currentPatient, updateIpdData } = useIpdVM();
@@ -49,6 +53,122 @@ function Invoice({ onBack }) {
       id: currentPatient.id,
       data: { hospital_service_data: payload },
     });
+  };
+
+  const generatePDF = () => {
+    if (!services || services.length === 0) {
+      alert(
+        "No services added yet. Please add at least one service to generate PDF."
+      );
+      return;
+    }
+
+    const doc = new jsPDF({
+      orientation: "portrait",
+      unit: "mm",
+      format: "a4",
+    });
+
+    // ← This is the CORRECT way in 2025 (jspdf-autotable v3+)
+    // Do NOT do doc.autoTable = autoTable anymore
+    // Just call autoTable(doc, { ... })
+
+    // Header
+    doc.setFontSize(10);
+    doc.text("Patient Name:", 14, 20);
+    doc.text("Mobile:", 14, 26);
+    doc.text("Address:", 14, 32);
+    doc.text("DOA:", 14, 38);
+
+    doc.text(
+      `${patient_name} (${age}/${gender === "M" ? "Male" : "Female"})`,
+      50,
+      20
+    );
+    doc.text(address || "-", 50, 32);
+    doc.text(datetime_admission || "-", 50, 38);
+
+    doc.text("Date:", 140, 20);
+    doc.text("Bill No:", 140, 26);
+    doc.text("Bed No:", 140, 32);
+    doc.text("DOD:", 140, 38);
+
+    const today = format(new Date(), "yyyy-MM-dd");
+    doc.text(today, 170, 20);
+    doc.text(sr_no || "-", 170, 26);
+    doc.text(
+      `${bed_data?.name || ""} - ${bed_data?.bed_number || ""}`,
+      170,
+      32
+    );
+    doc.text("-", 170, 38);
+
+    // Table – THIS IS THE ONLY CHANGE NEEDED
+    const tableColumn = ["Sr", "Service Particulars", "Rate", "Qty", "Total"];
+    const tableRows = services.map((srv, index) => {
+      const serviceName =
+        typeof srv.hospital_service_data === "object"
+          ? srv.hospital_service_data?.name
+          : hospital_services.find(
+              (s) => s.id === Number(srv.hospital_service_data)
+            )?.name || "Unknown";
+
+      return [
+        index + 1,
+        serviceName,
+        srv.fees,
+        srv.quantity,
+        Number(srv.total).toFixed(2),
+      ];
+    });
+
+    // ← CORRECT way to use autoTable in modern versions
+    autoTable(doc, {
+      head: [tableColumn],
+      body: tableRows,
+      startY: 50,
+      theme: "grid",
+      styles: { fontSize: 10, cellPadding: 3 },
+      headStyles: { fillColor: [200, 200, 200], textColor: [0, 0, 0] },
+      columnStyles: {
+        0: { cellWidth: 15 },
+        1: { cellWidth: 80 },
+        2: { cellWidth: 25, halign: "right" },
+        3: { cellWidth: 20, halign: "center" },
+        4: { cellWidth: 30, halign: "right" },
+      },
+    });
+
+    const finalY = doc.lastAutoTable.finalY || 50;
+
+    // Totals
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text("NET TOTAL:", 140, finalY + 10);
+    doc.text(`${state.net_total?.toFixed(2) || 0}`, 170, finalY + 10, {
+      align: "right",
+    });
+
+    doc.text("ADVANCED PAID:", 140, finalY + 18);
+    doc.text(`${state.total_paid || 0}`, 170, finalY + 18, { align: "right" });
+
+    doc.setFillColor(255, 200, 200);
+    doc.rect(14, finalY + 22, 182, 8, "F");
+    doc.setTextColor(200, 0, 0);
+    doc.setFontSize(12);
+    doc.text("BALANCE DUE:", 20, finalY + 28);
+    doc.text(`${state.balance?.toFixed(2) || 0}`, 170, finalY + 28, {
+      align: "right",
+    });
+
+    // Footer
+    doc.setTextColor(0, 0, 0);
+    doc.setFontSize(10);
+    doc.text("Doctor's Signature", 30, finalY + 60);
+    doc.text("Cashier's Signature", 130, finalY + 60);
+
+    // Save
+    doc.save(`Invoice_${sr_no || "IPD"}_${patient_name}.pdf`);
   };
 
   return (
@@ -110,9 +230,12 @@ function Invoice({ onBack }) {
             </button>
             <h2 className="text-xl md:text-2xl font-bold">Invoice Bill</h2>
           </div>
-          {/* <button className="text-blue-600 font-semibold text-sm border border-blue-600 px-3 py-1 rounded-md hover:bg-blue-600 hover:text-white transition">
+          <button
+            onClick={generatePDF}
+            className="text-blue-600 font-semibold cursor-pointer text-sm border border-blue-600 px-3 py-1 rounded-md hover:bg-blue-600 hover:text-white transition"
+          >
             PDF
-          </button> */}
+          </button>
         </div>
 
         {/* Patient Info */}

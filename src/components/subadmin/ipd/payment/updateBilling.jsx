@@ -75,7 +75,7 @@ function UpdateBilling({ onBack }) {
     };
 
     const res = await fetch(
-      `https://hayatplus.pythonanywhere.com/ipd_update/${currentPatient?.id}/payment/`,
+      `https://adminapi.hayatplus.online/ipd_update/${currentPatient?.id}/payment/`,
       {
         method: "POST",
         headers: { "content-type": "application/json" },
