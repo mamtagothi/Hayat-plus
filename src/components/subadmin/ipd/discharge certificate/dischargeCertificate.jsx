@@ -415,6 +415,32 @@ function DischargeCertificate({ patient, onBack }) {
               + Add
             </button>
           </div>
+
+          {/* Added List with Delete Buttons - Same as Diagnosis */}
+          {patchReqFormData.clinical_notes?.length > 0 && (
+            <div className="mt-4 space-y-2">
+              {patchReqFormData.clinical_notes.map((item, i) => {
+                const name =
+                  allOpinion.find((o) => o.id === item.opinion_data)
+                    ?.opinion_name || "Unknown";
+                return (
+                  <div
+                    key={i}
+                    className="flex justify-between items-center bg-blue-50 px-4 py-3 rounded-xl"
+                  >
+                    <span className="font-medium text-blue-900">{name}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeToArray(i, "clinical_notes")}
+                      className="text-red-600 hover:text-red-800"
+                    >
+                      <AiOutlineDelete size={18} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Discharge Type */}
@@ -558,20 +584,51 @@ function DischargeCertificate({ patient, onBack }) {
           <h3 className="font-semibold text-gray-800 mb-3">Advise:</h3>
           <div className="flex gap-3">
             <input
-              list="clinical-notes"
+              list="advice-list"
               value={adviceInput}
               onChange={(e) => setAdviceInput(e.target.value)}
-              placeholder="Advise"
+              placeholder="Enter advice"
               className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500"
             />
+            <datalist id="advice-list">
+              {allOpinion.map((d) => (
+                <option key={d.id} value={d.opinion_name} />
+              ))}
+            </datalist>
             <button
               type="button"
               onClick={addAdvice}
-              className="bg-blue-600 text-white px-4 py-3 rounded-xl hover:bg-blue-700 transition"
+              className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition"
             >
-              +
+              + Add
             </button>
           </div>
+
+          {/* List with Delete */}
+          {patchReqFormData.adviced?.length > 0 && (
+            <div className="mt-4 space-y-2">
+              {patchReqFormData.adviced.map((item, i) => {
+                const name =
+                  allOpinion.find((o) => o.id === item.opinion_details_data)
+                    ?.opinion_name || "Unknown";
+                return (
+                  <div
+                    key={i}
+                    className="flex justify-between items-center bg-blue-50 px-4 py-3 rounded-xl"
+                  >
+                    <span className="font-medium text-blue-900">{name}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeToArray(i, "adviced")}
+                      className="text-red-600 hover:text-red-800"
+                    >
+                      <AiOutlineDelete size={18} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Next Visit */}
@@ -614,20 +671,51 @@ function DischargeCertificate({ patient, onBack }) {
           <h3 className="font-semibold text-gray-800 mb-3">Notes:</h3>
           <div className="flex gap-3">
             <input
-              list="clinical-notes"
+              list="notes-list"
               value={noteInput}
               onChange={(e) => setNoteInput(e.target.value)}
-              placeholder="Notes"
+              placeholder="Enter notes"
               className="flex-1 px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500"
             />
+            <datalist id="notes-list">
+              {allOpinion.map((d) => (
+                <option key={d.id} value={d.opinion_name} />
+              ))}
+            </datalist>
             <button
               type="button"
               onClick={addNote}
-              className="bg-blue-600 text-white px-4 py-3 rounded-xl hover:bg-blue-700 transition"
+              className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition"
             >
-              +
+              + Add
             </button>
           </div>
+
+          {/* List with Delete */}
+          {patchReqFormData.Note?.length > 0 && (
+            <div className="mt-4 space-y-2">
+              {patchReqFormData.Note.map((item, i) => {
+                const name =
+                  allOpinion.find((o) => o.id === item.opinion_details_data)
+                    ?.opinion_name || "Unknown";
+                return (
+                  <div
+                    key={i}
+                    className="flex justify-between items-center bg-blue-50 px-4 py-3 rounded-xl"
+                  >
+                    <span className="font-medium text-blue-900">{name}</span>
+                    <button
+                      type="button"
+                      onClick={() => removeToArray(i, "Note")}
+                      className="text-red-600 hover:text-red-800"
+                    >
+                      <AiOutlineDelete size={18} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {/* Staff Selection */}

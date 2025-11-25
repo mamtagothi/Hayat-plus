@@ -154,12 +154,12 @@ const Ipd = () => {
         const isAlreadyGenerated = allDischargeIpdData.find(
           (d) => d.ipd_data == patient.id
         );
-        // if (isAlreadyGenerated) {
-          // alert("Discharge Certificate already exist");
-        // } else {
+        if (isAlreadyGenerated) {
+          alert("Discharge Certificate already exist");
+        } else {
           setActiveView("dc");
           setSelectedPatient(patient);
-        // }
+        }
       },
       title: "D Certificate",
       primary: false,
