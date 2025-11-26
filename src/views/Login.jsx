@@ -53,7 +53,7 @@ export default function Login() {
         const redirectMap = {
           superadmin: "/super-admin/dashboard",
           subadmin: "/sub-admin",
-          accountant: "/sub-admin/dashboard",
+          accountant: "/sub-admin",
           lab: "/lab/dashboard",
         };
 
