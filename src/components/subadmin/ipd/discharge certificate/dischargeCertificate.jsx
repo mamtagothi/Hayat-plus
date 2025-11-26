@@ -6,157 +6,18 @@ import useDischargeIpdVM from "../../../../viewmodels/sub admin/useDischargeIpdV
 import useDiagnosisVM from "../../../../viewmodels/sub admin/useDiagnosisVM.js";
 import useMedicineVM from "../../../../viewmodels/sub admin/useMedicineVM.js"; // Add this
 import useStaffVM from "../../../../viewmodels/sub admin/useStaffVM.js"; // Add this
-import { format, addDays, isSunday } from "date-fns";
+import { format, addDays } from "date-fns";
 import { FiChevronDown, FiChevronUp, FiTrash2 } from "react-icons/fi";
 import { AiOutlineDelete } from "react-icons/ai";
 import useOpinionVM from "../../../../viewmodels/sub admin/useOpinionVM.js";
-import { createDischarge } from "../../../../models/sub admin/ipd slice/dischargeSlice.js";
+import {
+  createDischarge,
+  updateDischarge,
+} from "../../../../models/sub admin/ipd slice/dischargeSlice.js";
 import { useDispatch } from "react-redux";
 import { clearDischargeState } from "../../../../models/sub admin/ipd slice/dischargeSlice.js";
 
-function DischargeCertificate({ patient, onBack }) {
-  console.log(patient, "patient data");
-
-  const dispatch = useDispatch();
-  const { inputFieldsForSr_noDate, inputFieldsForNameAgeDataTime } = useIpdVM();
-  const {
-    formData,
-    handleChange,
-    addToArray,
-    removeToArray,
-    patchReqFormData,
-  } = useDischargeIpdVM();
-
-  const { diagnosisList } = useDiagnosisVM();
-  const { allMedicine: medicineList } = useMedicineVM();
-  const { allStaff: staffList } = useStaffVM();
-  const { allOpinion } = useOpinionVM();
-
-  const [diagnosisInput, setDiagnosisInput] = useState("");
-  const [clinicalNoteInput, setClinicalNoteInput] = useState("");
-  const [adviceInput, setAdviceInput] = useState("");
-  const [noteInput, setNoteInput] = useState("");
-  const [medicineInput, setMedicineInput] = useState("");
-  const [medicineDose, setMedicineDose] = useState("");
-  const [medicineIntake, setMedicineIntake] = useState("After Meal");
-  const [nextVisitDays, setNextVisitDays] = useState("");
-  const [nextVisitUnit, setNextVisitUnit] = useState("days");
-  const [showSundayWarning, setShowSundayWarning] = useState(false);
-  const [dischargeType, setDischargeType] = useState("");
-  const [selectedStaff, setSelectedStaff] = useState("");
-  const [investigation, setInvestigation] = useState(
-    "All Reports are Attached...!"
-  );
-
-  const [dischargeCondition, setDischargeCondition] = useState({
-    GC: "",
-    BP: "",
-    PR: "",
-    "RSB/L": "",
-    CVS: "",
-    CNS: "",
-    date_time: format(new Date(), "yyyy-MM-dd"),
-  });
-
-  const units = ["days", "weeks", "months", "years"];
-
-  // Prefill form when patient loads
-  useEffect(() => {
-    if (patient) {
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "sr_no", value: patient.sr_no || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "date", value: patient.date || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "bed_data", value: patient.bed_data?.id || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "doctor_data", value: patient.doctor_data?.id || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "patient_name", value: patient.patient_name || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "age", value: patient.age || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: {
-          name: "gender",
-          value: patient.gender === "Female" ? "F" : "M",
-        },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "address", value: patient.address || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "mobile", value: patient.mobile || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: {
-          name: "datetime_admission",
-          value: patient.datetime_admission || "",
-        },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "referred_by", value: patient.referred_by || "" },
-      });
-      dispatch({
-        type: "discharge/updateFormField",
-        payload: { name: "date_of_refer", value: patient.date_of_refer || "" },
-      });
-    }
-  }, [patient, dispatch]);
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-
-    const payload = {
-      sr_no: formData.sr_no,
-      date: formData.date,
-      bed_data: patient.bed_data?.id,
-      doctor_data: patient.doctor_data?.id,
-      staff_data: parseInt(selectedStaff),
-      ipd_data: patient.id,
-      patient_name: formData.patient_name,
-      age: formData.age.toString(),
-      gender: formData.gender,
-      address: formData.address,
-      mobile: formData.mobile.toString(),
-      datetime_admission: formData.datetime_admission,
-      datetime_discharge: format(new Date(), "yyyy-MM-dd HH:mm"),
-      discharge_condition: {
-        ...dischargeCondition,
-        RSB_L: dischargeCondition["RSB/L"],
-      },
-      diagnosis: patchReqFormData.diagnosis || [],
-      clinical_notes: patchReqFormData.clinical_notes || [],
-      adviced: patchReqFormData.adviced || [],
-      Note: patchReqFormData.Note || [],
-      Rx: patchReqFormData.Rx || [],
-      next_visit: getNextVisitDate(),
-      investigation: investigation,
-    };
-
-    dispatch(createDischarge(payload)).then(() => {
-      dispatch(clearDischargeState());
-      alert("Discharge Certificate Submitted Successfully!");
-      onBack?.();
-    });
-  };
-
+function DischargeCertificate({ patient, dischargeData, onBack }) {
   // Rest of your helper functions remain same...
   const addClinicalNote = () => {
     const selected = allOpinion.find(
@@ -203,9 +64,269 @@ function DischargeCertificate({ patient, onBack }) {
     }
   };
 
+  const isEditMode = !!dischargeData;
+  const dispatch = useDispatch();
+
+  const { inputFieldsForSr_noDate, inputFieldsForNameAgeDataTime } = useIpdVM();
+  const {
+    formData,
+    handleChange,
+    addToArray,
+    removeToArray,
+    patchReqFormData,
+  } = useDischargeIpdVM();
+
+  const { diagnosisList } = useDiagnosisVM();
+  const { allMedicine: medicineList } = useMedicineVM();
+  const { allStaff: staffList } = useStaffVM();
+  const { allOpinion } = useOpinionVM();
+
+  const [diagnosisInput, setDiagnosisInput] = useState("");
+  const [clinicalNoteInput, setClinicalNoteInput] = useState("");
+  const [adviceInput, setAdviceInput] = useState("");
+  const [noteInput, setNoteInput] = useState("");
+  const [medicineInput, setMedicineInput] = useState("");
+  const [medicineDose, setMedicineDose] = useState("");
+  const [medicineIntake, setMedicineIntake] = useState("After Meal");
+  const [nextVisitDays, setNextVisitDays] = useState("");
+  const [nextVisitUnit, setNextVisitUnit] = useState("days");
+  const [showSundayWarning, setShowSundayWarning] = useState(false);
+  const [dischargeType, setDischargeType] = useState("");
+  const [selectedStaff, setSelectedStaff] = useState("");
+  const [investigation, setInvestigation] = useState(
+    "All Reports are Attached...!"
+  );
+
+  const [dischargeCondition, setDischargeCondition] = useState({
+    GC: "",
+    BP: "",
+    PR: "",
+    "RSB/L": "",
+    CVS: "",
+    CNS: "",
+    date_time: format(new Date(), "yyyy-MM-dd"),
+  });
+
+  const units = ["days", "weeks", "months", "years"];
+
+  // Prefill for Create
+  useEffect(() => {
+    if (patient && !isEditMode) {
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "sr_no", value: patient.sr_no || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "date", value: patient.date || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "bed_data", value: patient.bed_data?.id || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "doctor_data", value: patient.doctor_data?.id || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "patient_name", value: patient.patient_name || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "age", value: patient.age || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: {
+          name: "gender",
+          value: patient.gender === "Female" ? "F" : "M",
+        },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "address", value: patient.address || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: { name: "mobile", value: patient.mobile || "" },
+      });
+      dispatch({
+        type: "discharge/updateFormField",
+        payload: {
+          name: "datetime_admission",
+          value: patient.datetime_admission || "",
+        },
+      });
+    }
+  }, [patient, dispatch, isEditMode]);
+
+  // Prefill for Edit Mode
+  useEffect(() => {
+    if (isEditMode && dischargeData) {
+      // Basic fields
+      Object.keys(dischargeData).forEach((key) => {
+        if (
+          key !== "discharge_condition" &&
+          key !== "Rx" &&
+          key !== "diagnosis" &&
+          key !== "clinical_notes" &&
+          key !== "adviced" &&
+          key !== "Note"
+        ) {
+          dispatch({
+            type: "discharge/updateFormField",
+            payload: { name: key, value: dischargeData[key] || "" },
+          });
+        }
+      });
+
+      // Discharge Condition
+      if (dischargeData.discharge_condition) {
+        setDischargeCondition({
+          GC: dischargeData.discharge_condition.GC || "",
+          BP: dischargeData.discharge_condition.BP || "",
+          PR: dischargeData.discharge_condition.PR || "",
+          "RSB/L":
+            dischargeData.discharge_condition.RSB_L ||
+            dischargeData.discharge_condition["RSB/L"] ||
+            "",
+          CVS: dischargeData.discharge_condition.CVS || "",
+          CNS: dischargeData.discharge_condition.CNS || "",
+          date_time:
+            dischargeData.discharge_condition.date_time ||
+            format(new Date(), "yyyy-MM-dd"),
+        });
+      }
+
+      // Arrays (Diagnosis, Rx, etc.)
+      if (dischargeData.diagnosis) {
+        dispatch({
+          type: "discharge/patchReqFormData",
+          payload: {
+            diagnosis: dischargeData.diagnosis.map((d) => ({
+              diagnosis_data: d.diagnosis_data?.id || d.diagnosis_data,
+            })),
+          },
+        });
+      }
+      if (dischargeData.Rx) {
+        dispatch({
+          type: "discharge/patchReqFormData",
+          payload: {
+            Rx: dischargeData.Rx.map((r) => ({
+              medicine_data: r.medicine_data?.id || r.medicine_data,
+              doses: r.doses,
+              intake_type: r.intake_type,
+            })),
+          },
+        });
+      }
+      if (dischargeData.clinical_notes) {
+        dispatch({
+          type: "discharge/patchReqFormData",
+          payload: {
+            clinical_notes: dischargeData.clinical_notes.map((c) => ({
+              opinion_data: c.opinion_data?.id || c.opinion_data,
+            })),
+          },
+        });
+      }
+      if (dischargeData.adviced) {
+        dispatch({
+          type: "discharge/patchReqFormData",
+          payload: {
+            adviced: dischargeData.adviced.map((a) => ({
+              opinion_details_data:
+                a.opinion_details_data?.id || a.opinion_details_data,
+            })),
+          },
+        });
+      }
+      if (dischargeData.Note) {
+        dispatch({
+          type: "discharge/patchReqFormData",
+          payload: {
+            Note: dischargeData.Note.map((n) => ({
+              opinion_details_data:
+                n.opinion_details_data?.id || n.opinion_details_data,
+            })),
+          },
+        });
+      }
+
+      setInvestigation(
+        dischargeData.investigation || "All Reports are Attached...!"
+      );
+      setSelectedStaff(
+        dischargeData.staff_data?.id || dischargeData.staff_data || ""
+      );
+      setDischargeType(dischargeData.discharge_type || "");
+
+      // Parse next visit
+      if (dischargeData.next_visit) {
+        const match = dischargeData.next_visit.match(
+          /(\d+)\s*(days?|weeks?|months?|years?)/i
+        );
+        if (match) {
+          setNextVisitDays(match[1]);
+          setNextVisitUnit(
+            match[2].toLowerCase().includes("week")
+              ? "weeks"
+              : match[2].toLowerCase().includes("month")
+              ? "months"
+              : match[2].toLowerCase().includes("year")
+              ? "years"
+              : "days"
+          );
+        }
+      }
+    }
+  }, [dischargeData, isEditMode, dispatch]);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const payload = {
+      sr_no: formData.sr_no,
+      date: formData.date,
+      bed_data: patient.bed_data?.id,
+      doctor_data: patient.doctor_data?.id,
+      staff_data: parseInt(selectedStaff),
+      ipd_data: patient.id,
+      patient_name: formData.patient_name,
+      age: formData.age.toString(),
+      gender: formData.gender,
+      address: formData.address,
+      mobile: formData.mobile.toString(),
+      datetime_admission: formData.datetime_admission,
+      datetime_discharge: format(new Date(), "yyyy-MM-dd HH:mm"),
+      discharge_condition: {
+        ...dischargeCondition,
+        RSB_L: dischargeCondition["RSB/L"],
+      },
+      diagnosis: patchReqFormData.diagnosis || [],
+      clinical_notes: patchReqFormData.clinical_notes || [],
+      adviced: patchReqFormData.adviced || [],
+      Note: patchReqFormData.Note || [],
+      Rx: patchReqFormData.Rx || [],
+      next_visit: getNextVisitDate(),
+      investigation: investigation,
+      discharge_type: dischargeType,
+    };
+
+    const action = isEditMode
+      ? updateDischarge({ id: dischargeData.id, data: payload })
+      : createDischarge(payload);
+
+    dispatch(action).then(() => {
+      dispatch(clearDischargeState());
+      onBack?.();
+    });
+  };
+
   function getNextVisitDate() {
     if (!nextVisitDays) return "";
-
     const days =
       nextVisitUnit === "weeks"
         ? nextVisitDays * 7
@@ -214,7 +335,6 @@ function DischargeCertificate({ patient, onBack }) {
         : nextVisitUnit === "years"
         ? nextVisitDays * 365
         : nextVisitDays;
-
     const nextDate = addDays(new Date(), days);
     return format(nextDate, "dd/MM/yyyy (EEEE)");
   }
@@ -360,7 +480,7 @@ function DischargeCertificate({ patient, onBack }) {
                   setDiagnosisInput("");
                 }
               }}
-              className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition"
+              className="bg-blue-600 text-white px-3 py-1.5 rounded-xl font-medium hover:bg-blue-700 transition"
             >
               + Add
             </button>
@@ -410,7 +530,7 @@ function DischargeCertificate({ patient, onBack }) {
             <button
               type="button"
               onClick={addClinicalNote}
-              className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition"
+              className="bg-blue-600 text-white px-3 py-1.5 rounded-xl font-medium hover:bg-blue-700 transition"
             >
               + Add
             </button>
@@ -519,7 +639,7 @@ function DischargeCertificate({ patient, onBack }) {
               <button
                 type="button"
                 onClick={addMedicine}
-                className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition"
+                className="bg-blue-600 text-white px-3 py-1.5 rounded-xl font-medium hover:bg-blue-700 transition"
               >
                 + Add
               </button>
@@ -598,7 +718,7 @@ function DischargeCertificate({ patient, onBack }) {
             <button
               type="button"
               onClick={addAdvice}
-              className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition"
+              className="bg-blue-600 text-white px-3 py-1.5 rounded-xl font-medium hover:bg-blue-700 transition"
             >
               + Add
             </button>
@@ -685,7 +805,7 @@ function DischargeCertificate({ patient, onBack }) {
             <button
               type="button"
               onClick={addNote}
-              className="bg-blue-600 text-white px-6 py-3 rounded-xl font-medium hover:bg-blue-700 transition"
+              className="bg-blue-600 text-white px-3 py-1.5 rounded-xl font-medium hover:bg-blue-700 transition"
             >
               + Add
             </button>
@@ -740,7 +860,7 @@ function DischargeCertificate({ patient, onBack }) {
         {/* Submit */}
         <button
           type="submit"
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg py-5 rounded-2xl transition shadow-lg"
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold text-lg py-2.5 rounded-2xl transition shadow-lg"
         >
           Submit Discharge
         </button>
