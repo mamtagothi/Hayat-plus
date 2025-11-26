@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import useMedicineVM from "../../viewmodels/sub admin/useMedicineVM";
 import { deleteMedicine } from "../../models/sub admin/medicineSlice.js"; // adjust path if needed
 import Loader from "../../components/Loader.jsx";
-import MedicineForm from "../../components/subadmin/medicine/MedicineForm.jsx"; // you will create this later
+import MedicineForm from "../../components/subadmin/medicine/medicineForm.jsx";
 
 const Medicine = () => {
   const dispatch = useDispatch();

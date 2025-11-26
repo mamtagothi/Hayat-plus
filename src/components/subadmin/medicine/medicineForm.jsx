@@ -1,15 +1,3 @@
-// function MedicineForm ({medicine, mode, onBack}) {
-//     console.log(medicine, "data");
-
-//     return (
-//         <h1 onClick={onBack}>
-//             this is the medicine form
-//         </h1>
-//     );
-// }
-
-// export default MedicineForm;
-
 import { FiArrowLeft } from "react-icons/fi";
 import { useDispatch } from "react-redux";
 import { useState, useEffect } from "react";
