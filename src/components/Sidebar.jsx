@@ -13,6 +13,7 @@ const Sidebar = React.memo(({ handleLogout, closeSidebar }) => {
     { label: "Scalp", path: "scalp" },
     { label: "FC", path: "fc" },
     { label: "DC", path: "dc" },
+    { label: "Medicine", path: "medicine" },
     { label: "Lab", path: "lab" },
     { label: "Services", path: "services" },
     { label: "Report", path: "report" },
