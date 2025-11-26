@@ -24,6 +24,7 @@ import labReducer from "./models/sub admin/labSlice.js";
 import DischargeIpd from "./models/sub admin/ipd slice/dischargeSlice.js";
 import ServiceReducer from "./models/sub admin/serviceSlice.js";
 import StaffTransactionReducer from "./models/sub admin/staffTransactionSlice.js";
+import AdReducer from "./models/sub admin/adSlice.js";
 
 const store = configureStore({
   reducer: {
@@ -52,6 +53,7 @@ const store = configureStore({
     discharge: DischargeIpd,
     service: ServiceReducer,
     staffTransaction: StaffTransactionReducer,
+    ad: AdReducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

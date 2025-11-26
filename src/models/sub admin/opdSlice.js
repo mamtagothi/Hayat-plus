@@ -31,7 +31,7 @@ export const updateOpd = createGenericThunk('opd/updateOpd', async ({ id, data }
 );
 
 export const deleteOpd = createGenericThunk('opd/deleteOpd', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.OPD}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.OPD}${id}/`);
   return id;
 });
 
