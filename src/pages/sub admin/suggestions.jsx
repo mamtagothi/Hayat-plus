@@ -6,6 +6,7 @@ import Complaint from "../../components/superadmin/suggestion/complaint/complain
 
 // Icons
 import { ClipboardList, History, ArrowRight } from "lucide-react";
+import PastHistory from "../../components/superadmin/suggestion/past history/history";
 
 function Suggestion() {
   const { allComplaints, isLoading } = useComplaintVM();
@@ -40,6 +41,10 @@ function Suggestion() {
 
   if (view === "complaints") {
     return <Complaint onBack={onBack} />;
+  }
+
+  if (view === "history") {
+    return <PastHistory onBack={onBack} />;
   }
 
   return (

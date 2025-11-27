@@ -16,13 +16,13 @@ export const createHistory = createGenericThunk('history/createHistory', async (
 );
 
 export const updateHistory = createGenericThunk('history/updateHistory', async ({ id, data }) => {
-  const res = await apiPatch(`${API_ENDPOINTS.PAST_HISTORY}/${id}/`, data);
+  const res = await apiPatch(`${API_ENDPOINTS.PAST_HISTORY}${id}/`, data);
   return res.data || [];
 }
 );
 
 export const deleteHistory = createGenericThunk('history/deleteHistory', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.PAST_HISTORY}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.PAST_HISTORY}${id}/`);
   return id;
 });
 
