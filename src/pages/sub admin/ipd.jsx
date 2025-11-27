@@ -100,6 +100,8 @@ const Ipd = () => {
     setSearchQuery(query);
   };
 
+  const userRole = localStorage.getItem("userRole");
+
   const buttons = [
     {
       label: "View",
@@ -191,6 +193,7 @@ const Ipd = () => {
       },
       title: "Make Payment",
       primary: false,
+      show: ["superadmin", "accountant"].includes(userRole),
     },
     {
       label: "Daily Round",
@@ -249,6 +252,7 @@ const Ipd = () => {
       },
       title: "Delete",
       primary: false,
+      show: userRole === "superadmin", // ✅ Only show for superadmin
     },
   ];
 
@@ -497,9 +501,12 @@ const Ipd = () => {
                         >
                           <div className="flex gap-3">
                             {buttons
-                              .reduce((pairs, button, index) => {
+                              .filter(
+                                (btn) => btn.show === undefined || btn.show
+                              ) // <-- ✅ filter first
+                              .reduce((pairs, button, index, array) => {
                                 if (index % 2 === 0) {
-                                  pairs.push([button, buttons[index + 1]]);
+                                  pairs.push([array[index], array[index + 1]]);
                                 }
                                 return pairs;
                               }, [])
@@ -511,7 +518,7 @@ const Ipd = () => {
                                   {pair.map((btn, i) => {
                                     if (!btn) return null;
 
-                                    // ✅ Custom logic for Discharge button
+                                    // Discharge logic
                                     const isDischargeButton =
                                       btn.label === "Discharged";
                                     const isDischarged =

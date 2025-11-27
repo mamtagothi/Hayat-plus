@@ -18,6 +18,7 @@ const Sidebar = React.memo(({ handleLogout, closeSidebar }) => {
     { label: "Lab", path: "lab" },
     { label: "All Transaction", path: "allTransaction" },
     { label: "Services", path: "services" },
+    { label: "Auto Suggestion", path: "suggestions" },
     { label: "Report", path: "report" },
   ];
 

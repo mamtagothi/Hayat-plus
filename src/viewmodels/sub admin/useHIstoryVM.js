@@ -1,21 +1,25 @@
 import { useSelector, useDispatch } from "react-redux";
-import { selectAllHistory, selectHistoryStatus, fetchHistory } from "../../models/sub admin/pastHistorySlice";
+import {
+  selectAllHistory,
+  selectHistoryStatus,
+  fetchHistory,
+} from "../../models/sub admin/pastHistorySlice";
 import { useEffect } from "react";
 
-function useHistoryVM () {
+function useHistoryVM() {
+  const dispatch = useDispatch();
+  const allHistory = useSelector(selectAllHistory);
+  const status = useSelector(selectHistoryStatus);
 
-    const dispatch = useDispatch();
-    const allHistory = useSelector(selectAllHistory);
-    const status = useSelector(selectHistoryStatus);
-
-    useEffect(() => {
-        if(status === "idle" ) {
-            dispatch(fetchHistory());
-        }
-    }, [dispatch, status])
-    return ({
-        allHistory
-    });
+  useEffect(() => {
+    if (status === "idle") {
+      dispatch(fetchHistory());
+    }
+  }, [dispatch, status]);
+  return {
+    allHistory,
+    isLoading: status === "loading",
+  };
 }
 
 export default useHistoryVM;

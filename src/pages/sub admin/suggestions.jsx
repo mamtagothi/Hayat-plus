@@ -1,0 +1,75 @@
+import { useState } from "react";
+import Loader from "../../components/Loader";
+import useComplaintVM from "../../viewmodels/sub admin/useComplaintVM";
+import useHistoryVM from "../../viewmodels/sub admin/useHIstoryVM";
+import Complaint from "../../components/superadmin/suggestion/complaint/complaint";
+
+// Icons
+import { ClipboardList, History, ArrowRight } from "lucide-react";
+
+function Suggestion() {
+  const { allComplaints, isLoading } = useComplaintVM();
+  const { allHistory, isLoading: historyLoading } = useHistoryVM();
+  const [view, setView] = useState("all");
+
+  if (isLoading || historyLoading) {
+    return <Loader />;
+  }
+
+  // 🔥 Dynamic card data — easily extendable
+  const cards = [
+    {
+      title: "Total Complaints",
+      count: allComplaints.length,
+      icon: <ClipboardList size={28} className="text-white" />,
+      bg: "from-blue-500 to-blue-600",
+      view: "complaints",
+    },
+    {
+      title: "Total Past History",
+      count: allHistory.length,
+      icon: <History size={28} className="text-white" />,
+      bg: "from-purple-500 to-purple-600",
+      view: "history",
+    },
+  ];
+
+  const onBack = () => {
+    setView("all");
+  };
+
+  if (view === "complaints") {
+    return <Complaint onBack={onBack} />;
+  }
+
+  return (
+    <div className="p-6">
+      <h1 className="text-2xl font-semibold mb-6 text-gray-800 tracking-wide">
+        Suggestion Section
+      </h1>
+
+      {/* Card Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {cards.map((card, index) => (
+          <div
+            key={index}
+            onClick={() => setView(card.view)}
+            className={`cursor-pointer bg-gradient-to-br ${card.bg} text-white rounded-xl shadow-md p-3 relative overflow-hidden transition-all duration-300 hover:scale-[1.02] hover:shadow-lg`}
+          >
+            {/* Icon */} <div className="mb-3">{card.icon}</div>
+            {/* Title */}
+            <h2 className="text-xl font-semibold opacity-90">{card.title}</h2>
+            {/* Count */}
+            <p className="text-2xl font-bold mt-1">{card.count}</p>
+            {/* Arrow */}
+            <div className="absolute right-3 bottom-3 opacity-80">
+              <ArrowRight size={18} />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default Suggestion;

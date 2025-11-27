@@ -31,7 +31,7 @@ export const createMedicine = createGenericThunk(
 export const updateMedicine = createGenericThunk(
   "medicine/updateMedicine",
   async ({ id, data }) => {
-    const res = await apiPatch(`${API_ENDPOINTS.MEDICINE}/${id}/`, data);
+    const res = await apiPatch(`${API_ENDPOINTS.MEDICINE}${id}/`, data);
     return res.data || [];
   }
 );

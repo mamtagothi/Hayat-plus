@@ -100,7 +100,7 @@ const Medicine = () => {
           <div className="text-gray-700 text-sm font-medium">
             Total Medicines:{" "}
             <span className="text-green-600 font-bold">
-              {allMedicine?.length || 0}
+              {searchedData?.length || 0}
             </span>
           </div>
         </div>

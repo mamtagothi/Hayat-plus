@@ -21,7 +21,8 @@ const useComplaintVM = () => {
     
     return({
         allComplaints,
-        createNewComplaint
+        createNewComplaint,
+        isLoading: status === "loading"
     })
 }
 

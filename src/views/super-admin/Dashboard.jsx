@@ -543,6 +543,8 @@ import Dc from "../../pages/sub admin/dc.jsx";
 import  Medicine from "../../pages/sub admin/medicine.jsx";
 import AllTransaction from "../../components/subadmin/transaction/allTransaction.jsx";
 import Ad from "../../pages/sub admin/ad.jsx";
+import Suggestion from "../../pages/sub admin/suggestions.jsx";
+import Complaint from "../../components/superadmin/suggestion/complaint/complaint.jsx";
 
 export default function SuperAdminDashboard() {
   const { doctorId } = useParams();
@@ -644,6 +646,8 @@ export default function SuperAdminDashboard() {
             <Route path="allTransaction" element={<AllTransaction />} />
             <Route path="opd-form/:doctorId" element={<OPDForm />} />
             <Route path="report" element={<Report />} />
+            <Route path="suggestions" element={<Suggestion />} />
+            <Route path="complaint" element={<Complaint />} />
           </Routes>
         </div>
       </div>
