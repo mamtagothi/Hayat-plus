@@ -9,7 +9,7 @@ const PastHistoryForm = ({ historyItem, mode = "create", onBack }) => {
   const dispatch = useDispatch();
 
   const [formData, setFormData] = useState({ name: "" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);  
 
   // Populate form when editing
   useEffect(() => {
@@ -18,7 +18,7 @@ const PastHistoryForm = ({ historyItem, mode = "create", onBack }) => {
     } else {
       setFormData({ name: "" });
     }
-  }, [historyItem, mode]);
+  }, [historyItem, mode]); 
 
   const handleChange = (e) => {
     setFormData({ name: e.target.value });
