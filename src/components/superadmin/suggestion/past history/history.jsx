@@ -64,7 +64,7 @@ const PastHistory = ({ onBack }) => {
       <div className="max-w-7xl mx-auto">
         {/* Back Button + Heading */}
         <div className="mb-6">
-          <BackBtn onBack={onBack} heading="Past Medical History" />
+          <BackBtn onBack={onBack} heading="Auto suggested Past Medical History" />
         </div>
 
         {/* Top Controls */}

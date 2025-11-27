@@ -3,22 +3,32 @@ import Loader from "../../components/Loader";
 import useComplaintVM from "../../viewmodels/sub admin/useComplaintVM";
 import useHistoryVM from "../../viewmodels/sub admin/useHIstoryVM";
 import Complaint from "../../components/superadmin/suggestion/complaint/complaint";
+import useOpinionVM from "../../viewmodels/sub admin/useOpinionVM.js";
 
 // Icons
 import { ClipboardList, History, ArrowRight } from "lucide-react";
 import PastHistory from "../../components/superadmin/suggestion/past history/history";
+import Opinion from "../../components/superadmin/suggestion/opinion/opinion.jsx";
 
 function Suggestion() {
   const { allComplaints, isLoading } = useComplaintVM();
   const { allHistory, isLoading: historyLoading } = useHistoryVM();
+  const { allOpinion,  loading} = useOpinionVM();
   const [view, setView] = useState("all");
 
-  if (isLoading || historyLoading) {
+  if (isLoading || historyLoading || loading) {
     return <Loader />;
   }
 
   // 🔥 Dynamic card data — easily extendable
   const cards = [
+    {
+      title: "Total Opinion",
+      count: allOpinion.length,
+      icon: <History size={28} className="text-white" />,
+      bg: "from-red-500 to-red-600",
+      view: "opinion",
+    },
     {
       title: "Total Complaints",
       count: allComplaints.length,
@@ -45,6 +55,10 @@ function Suggestion() {
 
   if (view === "history") {
     return <PastHistory onBack={onBack} />;
+  }
+
+  if (view === "opinion") {
+    return <Opinion onBack={onBack}/>
   }
 
   return (
