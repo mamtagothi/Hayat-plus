@@ -17,8 +17,8 @@ export default function Login() {
     if (token && role) {
       const redirectMap = {
         superadmin: "/super-admin/dashboard",
-        subadmin: "/sub-admin/dashboard",
-        accountant: "/sub-admin/dashboard",
+        subadmin: "/sub-admin",
+        accountant: "/sub-admin",
         lab: "/lab/dashboard",
       };
 
