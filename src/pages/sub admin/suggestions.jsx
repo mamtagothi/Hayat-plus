@@ -7,6 +7,7 @@ import useOpinionVM from "../../viewmodels/sub admin/useOpinionVM.js";
 import useDiagnosisVM from "../../viewmodels/sub admin/useDiagnosisVM.js";
 import usePersonalHoVm from "../../viewmodels/sub admin/usePersonalHoVM.js";
 import useDietSuggestionVM from "../../viewmodels/sub admin/useDietVM.js";
+import useHospitalServiceVM from "../../viewmodels/sub admin/useHospitalServiceVM.js";
 
 // Icons
 import { ClipboardList, History, ArrowRight } from "lucide-react";
@@ -15,6 +16,7 @@ import Opinion from "../../components/superadmin/suggestion/opinion/opinion.jsx"
 import Diagonsis from "../../components/superadmin/suggestion/diagnosis/diagnosis.jsx";
 import PersonalHo from "../../components/superadmin/suggestion/personal ho/personalHo.jsx";
 import Diet from "../../components/superadmin/suggestion/diet/diet.jsx";
+import IpdServices from "../../components/superadmin/suggestion/ipd service/ipdServices.jsx";
 
 function Suggestion() {
   const { allComplaints, isLoading } = useComplaintVM();
@@ -23,6 +25,8 @@ function Suggestion() {
   const { diagnosisList, isLoading: diagnosisLoading } = useDiagnosisVM();
   const { allPersonalHo, isLoading: personalHoLoadung } = usePersonalHoVm();
   const { allDietSuggestion, isLoading: deitLoading } = useDietSuggestionVM();
+  const { hospital_services, isLoading: hospitalLoading } =
+    useHospitalServiceVM();
   const [view, setView] = useState("all");
 
   if (
@@ -31,7 +35,8 @@ function Suggestion() {
     loading ||
     diagnosisLoading ||
     personalHoLoadung ||
-    deitLoading
+    deitLoading ||
+    hospitalLoading
   ) {
     return <Loader />;
   }
@@ -80,6 +85,13 @@ function Suggestion() {
       bg: "from-pink-500 to-pink-600",
       view: "deit",
     },
+    {
+      title: "Total ipd services",
+      count: hospital_services.length,
+      icon: <History size={28} className="text-white" />,
+      bg: "from-orange-500 to-orange-600",
+      view: "ipd",
+    },
   ];
 
   const onBack = () => {
@@ -108,6 +120,10 @@ function Suggestion() {
 
   if (view === "deit") {
     return <Diet onBack={onBack} />;
+  }
+
+  if (view == "ipd") {
+    return <IpdServices onBack={onBack} />;
   }
 
   return (

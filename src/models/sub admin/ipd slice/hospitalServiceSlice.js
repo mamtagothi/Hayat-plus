@@ -24,14 +24,14 @@ export const createHospitalService = createGenericThunk('hospitalService/createO
 );
 
 export const updateHospitalService = createGenericThunk('hospitalService/updateOpd', async ({ id, data }) => {
-  const res = await apiPatch(`${API_ENDPOINTS.HOSPITAL_SERVICE}/${id}/`, data);
+  const res = await apiPatch(`${API_ENDPOINTS.HOSPITAL_SERVICE}${id}/`, data);
   console.log(res, data, "update hospitalService res");
   return res.data || [];
 }
 );
 
 export const deleteHospitalService = createGenericThunk('hospitalService/deleteOpd', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.HOSPITAL_SERVICE}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.HOSPITAL_SERVICE}${id}/`);
   return id;
 });
 
