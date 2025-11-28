@@ -24,14 +24,14 @@ export const createpersonalHo = createGenericThunk('personalHo/createOpd', async
 );
 
 export const updatepersonalHo = createGenericThunk('personalHo/updateOpd', async ({ id, data }) => {
-  const res = await apiPatch(`${API_ENDPOINTS.PERSNAL_HO}/${id}/`, data);
+  const res = await apiPatch(`${API_ENDPOINTS.PERSNAL_HO}${id}/`, data);
   console.log(res, data, "update personalHo res");
   return res.data || [];
 }
 );
 
 export const deletepersonalHo = createGenericThunk('personalHo/deleteOpd', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.PERSNAL_HO}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.PERSNAL_HO}${id}/`);
   return id;
 });
 

@@ -17,7 +17,8 @@ function usePersonalHoVm () {
     const allPersonalHo = useSelector(selectAllPersonalHo);
 
     return {
-        allPersonalHo
+        allPersonalHo,
+        isLoading: status === "loading"
     };
 }
 
