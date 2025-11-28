@@ -17,6 +17,7 @@ import Diagonsis from "../../components/superadmin/suggestion/diagnosis/diagnosi
 import PersonalHo from "../../components/superadmin/suggestion/personal ho/personalHo.jsx";
 import Diet from "../../components/superadmin/suggestion/diet/diet.jsx";
 import IpdServices from "../../components/superadmin/suggestion/ipd service/ipdServices.jsx";
+import ServicesList from "../../views/super-admin/ServicesList.jsx";
 
 function Suggestion() {
   const { allComplaints, isLoading } = useComplaintVM();
@@ -92,6 +93,13 @@ function Suggestion() {
       bg: "from-orange-500 to-orange-600",
       view: "ipd",
     },
+    {
+      title: "Total opd services",
+      count: hospital_services.length,
+      icon: <History size={28} className="text-white" />,
+      bg: "from-red-700 to-red-800",
+      view: "opd",
+    },
   ];
 
   const onBack = () => {
@@ -124,6 +132,10 @@ function Suggestion() {
 
   if (view == "ipd") {
     return <IpdServices onBack={onBack} />;
+  }
+
+  if (view === "opd") {
+    return <ServicesList onBack={onBack} />;
   }
 
   return (

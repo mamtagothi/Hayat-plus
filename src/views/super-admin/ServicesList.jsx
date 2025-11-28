@@ -10,8 +10,10 @@ import {
 import Loader from "../../components/Loader.jsx";
 import ServiceForm from "../../components/superadmin/service/serviceForm.jsx"; // Your separate form
 import toast from "react-hot-toast"; // Optional: for notifications
+import BackBtn from "../../components/BackBtn.jsx";
+import { AiOutlineSearch } from "react-icons/ai";
 
-export default function ServicesList() {
+export default function ServicesList({ onBack }) {
   const dispatch = useDispatch();
   const { allServices, isLoading } = useServiceVM();
 
@@ -67,11 +69,11 @@ export default function ServicesList() {
           updateService({ id: editingService.id, data: payload })
         ).unwrap();
 
-        toast.success("Service updated successfully!");
+        alert("Service updated successfully!");
       } else {
         // Create new service
         await dispatch(createService(payload)).unwrap();
-        toast.success("Service added successfully!");
+        alert("Service added successfully!");
       }
 
       setShowForm(false);
@@ -122,41 +124,40 @@ export default function ServicesList() {
       {/* Main Layout */}
       <div className="min-h-screen bg-gray-50">
         <div className="p-4 md:p-8 max-w-7xl mx-auto">
+          <div className="mb-6">
+            <BackBtn onBack={onBack} heading="Services Management" />
+          </div>
           {/* Header */}
-          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-2xl font-bold text-gray-800">
-                  Services Management
-                </h1>
-                <p className="text-sm text-gray-600 mt-1">
-                  Manage hospital services and their pricing
-                </p>
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 w-full sm:w-auto">
+              {/* Search Bar */}
+              <div className="relative w-full sm:w-96">
+                <AiOutlineSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-blue-700 text-lg" />
+                <input
+                  type="text"
+                  placeholder="Search services by name or ID..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-700 text-sm placeholder:text-gray-500 transition"
+                />
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3">
-                {/* Search */}
-                <div className="relative">
-                  <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Search services..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 pr-4 py-2.5 w-full sm:w-64 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
-                  />
-                </div>
-
-                {/* Add Button */}
-                <button
-                  onClick={openAddForm}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-5 rounded-lg shadow flex items-center justify-center gap-2 transition"
-                >
-                  <FiPlus className="text-lg" />
-                  Add Service
-                </button>
+              {/* Total Count */}
+              <div className="text-gray-700 font-medium">
+                Total Services:{" "}
+                <span className="text-blue-700 font-bold text-lg">
+                  {filteredServices.length}
+                </span>
               </div>
             </div>
+
+            {/* Add New Button */}
+            <button
+              onClick={openAddForm}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-medium py-3 px-6 rounded-lg shadow-md transition whitespace-nowrap"
+            >
+              + Add Service
+            </button>
           </div>
 
           {/* Table */}
