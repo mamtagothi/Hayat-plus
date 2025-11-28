@@ -6,6 +6,7 @@ import Complaint from "../../components/superadmin/suggestion/complaint/complain
 import useOpinionVM from "../../viewmodels/sub admin/useOpinionVM.js";
 import useDiagnosisVM from "../../viewmodels/sub admin/useDiagnosisVM.js";
 import usePersonalHoVm from "../../viewmodels/sub admin/usePersonalHoVM.js";
+import useDietSuggestionVM from "../../viewmodels/sub admin/useDietVM.js";
 
 // Icons
 import { ClipboardList, History, ArrowRight } from "lucide-react";
@@ -13,6 +14,7 @@ import PastHistory from "../../components/superadmin/suggestion/past history/his
 import Opinion from "../../components/superadmin/suggestion/opinion/opinion.jsx";
 import Diagonsis from "../../components/superadmin/suggestion/diagnosis/diagnosis.jsx";
 import PersonalHo from "../../components/superadmin/suggestion/personal ho/personalHo.jsx";
+import Diet from "../../components/superadmin/suggestion/diet/diet.jsx";
 
 function Suggestion() {
   const { allComplaints, isLoading } = useComplaintVM();
@@ -20,6 +22,7 @@ function Suggestion() {
   const { allOpinion, loading } = useOpinionVM();
   const { diagnosisList, isLoading: diagnosisLoading } = useDiagnosisVM();
   const { allPersonalHo, isLoading: personalHoLoadung } = usePersonalHoVm();
+  const { allDietSuggestion, isLoading: deitLoading } = useDietSuggestionVM();
   const [view, setView] = useState("all");
 
   if (
@@ -27,7 +30,8 @@ function Suggestion() {
     historyLoading ||
     loading ||
     diagnosisLoading ||
-    personalHoLoadung
+    personalHoLoadung ||
+    deitLoading
   ) {
     return <Loader />;
   }
@@ -69,6 +73,13 @@ function Suggestion() {
       bg: "from-yellow-500 to-yellow-600",
       view: "ho",
     },
+    {
+      title: "Total diet",
+      count: allDietSuggestion.length,
+      icon: <History size={28} className="text-white" />,
+      bg: "from-pink-500 to-pink-600",
+      view: "deit",
+    },
   ];
 
   const onBack = () => {
@@ -93,6 +104,10 @@ function Suggestion() {
 
   if (view === "ho") {
     return <PersonalHo onBack={onBack} />;
+  }
+
+  if (view === "deit") {
+    return <Diet onBack={onBack} />;
   }
 
   return (

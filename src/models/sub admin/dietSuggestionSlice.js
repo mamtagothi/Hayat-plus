@@ -24,14 +24,14 @@ export const createDiagnosis = createGenericThunk('dietSuggestion/createDiagnosi
 );
 
 export const updateDiagnosis = createGenericThunk('dietSuggestion/updateDiagnosis', async ({ id, data }) => {
-  const res = await apiPatch(`${API_ENDPOINTS.DIET}/${id}/`, data);
+  const res = await apiPatch(`${API_ENDPOINTS.DIET}${id}/`, data);
   console.log(res, data, "update dietSuggestion res");
   return res.data || [];
 }
 );
 
 export const deleteDiagnosis = createGenericThunk('dietSuggestion/deleteDiagnosis', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.DIET}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.DIET}${id}/`);
   return id;
 });
 
