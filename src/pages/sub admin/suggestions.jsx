@@ -4,19 +4,22 @@ import useComplaintVM from "../../viewmodels/sub admin/useComplaintVM";
 import useHistoryVM from "../../viewmodels/sub admin/useHIstoryVM";
 import Complaint from "../../components/superadmin/suggestion/complaint/complaint";
 import useOpinionVM from "../../viewmodels/sub admin/useOpinionVM.js";
+import useDiagnosisVM from "../../viewmodels/sub admin/useDiagnosisVM.js";
 
 // Icons
 import { ClipboardList, History, ArrowRight } from "lucide-react";
 import PastHistory from "../../components/superadmin/suggestion/past history/history";
 import Opinion from "../../components/superadmin/suggestion/opinion/opinion.jsx";
+import Diagonsis from "../../components/superadmin/suggestion/diagnosis/diagnosis.jsx";
 
 function Suggestion() {
   const { allComplaints, isLoading } = useComplaintVM();
   const { allHistory, isLoading: historyLoading } = useHistoryVM();
-  const { allOpinion,  loading} = useOpinionVM();
+  const { allOpinion, loading } = useOpinionVM();
+  const { diagnosisList, isLoading: diagnosisLoading } = useDiagnosisVM();
   const [view, setView] = useState("all");
 
-  if (isLoading || historyLoading || loading) {
+  if (isLoading || historyLoading || loading || diagnosisLoading) {
     return <Loader />;
   }
 
@@ -43,6 +46,13 @@ function Suggestion() {
       bg: "from-purple-500 to-purple-600",
       view: "history",
     },
+    {
+      title: "Total Diagonsis",
+      count: diagnosisList.length,
+      icon: <History size={28} className="text-white" />,
+      bg: "from-green-500 to-green-600",
+      view: "diagnosis",
+    },
   ];
 
   const onBack = () => {
@@ -58,7 +68,11 @@ function Suggestion() {
   }
 
   if (view === "opinion") {
-    return <Opinion onBack={onBack}/>
+    return <Opinion onBack={onBack} />;
+  }
+
+  if (view === "diagnosis") {
+    return <Diagonsis onBack={onBack} />;
   }
 
   return (

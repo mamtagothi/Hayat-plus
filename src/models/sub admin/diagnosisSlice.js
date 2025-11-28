@@ -16,14 +16,14 @@ export const createDiagnosis = createGenericThunk('diagnosis/createDiagnosis', a
 );
 
 export const updateDiagnosis = createGenericThunk('diagnosis/updateDiagnosis', async ({ id, data }) => {
-  const res = await apiPatch(`${API_ENDPOINTS.DIAGNOSIS}/${id}/`, data);
+  const res = await apiPatch(`${API_ENDPOINTS.DIAGNOSIS}${id}/`, data);
   console.log(res, data, "update diagnosis res");
   return res.data || [];
 }
 );
 
 export const deleteDiagnosis = createGenericThunk('diagnosis/deleteDiagnosis', async (id) => {
-  await apiDelete(`${API_ENDPOINTS.DIAGNOSIS}/${id}/`);
+  await apiDelete(`${API_ENDPOINTS.DIAGNOSIS}${id}/`);
   return id;
 });
 

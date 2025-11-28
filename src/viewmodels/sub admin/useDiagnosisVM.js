@@ -21,6 +21,7 @@ function useDiagnosisVM() {
 
   return {
     diagnosisList,
+    isLoading: status === "loading"
   };
 }
 
