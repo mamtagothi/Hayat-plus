@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import useBirthCertificateVM from "../../../../viewmodels/super admin/useBithCertificateVM.js";
 import { deleteBirthCertificate } from "../../../../models/super admin/birthCertificateSlice.js";
 import Loader from "../../../Loader";
-// import BirthForm from "../../../../components/superadmin/certificate/"; // You'll create this later
+import BirthForm from "./birthForm.jsx"; // You'll create this later
 import BackBtn from "../../../BackBtn";
 
 const Birth = ({ onBack }) => {

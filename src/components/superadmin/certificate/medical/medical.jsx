@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import useMedicalCertificateVM from "../../../../viewmodels/super admin/useMedicalCertificateVM.js";
 import { deleteMedicalCertificate } from "../../../../models/super admin/medicalCertificateSlice.js";
 import Loader from "../../../Loader";
-// import MedicalForm from "./medicalForm";
+import MedicalForm from "./medicalForm.jsx";
 import BackBtn from "../../../BackBtn";
 
 const Medical = ({ onBack }) => {

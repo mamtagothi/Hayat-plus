@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import useDeathCertificateVM from "../../../../viewmodels/super admin/useDeathCertificateVM.js";
 import { deleteDeathCertificate } from "../../../../models/super admin/deathCertificateSlice.js.js";
 import Loader from "../../../Loader";
-// import BirthForm from "./birthForm"; // You'll create this later
+import DeathForm from "./deathForm.jsx"; // You'll create this later
 import BackBtn from "../../../BackBtn";
 
 const Death = ({ onBack }) => {
@@ -44,7 +44,7 @@ const Death = ({ onBack }) => {
 
   if (activeView === "create" || activeView === "edit") {
     return (
-      <BirthForm
+      <DeathForm
         certificate={activeView === "create" ? null : selectedCertificate}
         mode={activeView}
         onBack={handleBackFromForm}

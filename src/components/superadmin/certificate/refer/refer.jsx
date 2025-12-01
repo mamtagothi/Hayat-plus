@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import useReferCertificateVM from "../../../../viewmodels/super admin/useReferCertificateVM.js";
 import { deleteReferCertificate } from "../../../../models/super admin/referCertificateSlice.js";
 import Loader from "../../../Loader";
-// import ReferForm from "./referForm";
+import ReferForm from "./referForm.jsx";
 import BackBtn from "../../../BackBtn";
 
 const Refer = ({ onBack }) => {

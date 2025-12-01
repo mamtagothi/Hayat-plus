@@ -5,7 +5,7 @@ import { useDispatch } from "react-redux";
 import useExpenditureCertificateVM from "../../../../viewmodels/super admin/useExoenditureCertificateVM.js";
 import { deleteExpenditureCertificate } from "../../../../models/super admin/expenditureCertificateSlice.js";
 import Loader from "../../../Loader";
-// import ExpenditureForm from "./expenditureForm"; // Create later
+import ExpenditureForm from "./expenditureForm.jsx"; // Create later
 import BackBtn from "../../../BackBtn";
 
 const Expenditure = ({ onBack }) => {
