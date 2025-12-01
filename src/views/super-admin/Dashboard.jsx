@@ -545,6 +545,7 @@ import AllTransaction from "../../components/subadmin/transaction/allTransaction
 import Ad from "../../pages/sub admin/ad.jsx";
 import Suggestion from "../../pages/sub admin/suggestions.jsx";
 import Complaint from "../../components/superadmin/suggestion/complaint/complaint.jsx";
+import Certificate from "../../pages/sub admin/certificates.jsx";
 
 export default function SuperAdminDashboard() {
   const { doctorId } = useParams();
@@ -648,6 +649,7 @@ export default function SuperAdminDashboard() {
             <Route path="report" element={<Report />} />
             <Route path="suggestions" element={<Suggestion />} />
             <Route path="complaint" element={<Complaint />} />
+            <Route path="certificate" element={<Certificate />} />
           </Routes>
         </div>
       </div>

@@ -25,6 +25,11 @@ import DischargeIpd from "./models/sub admin/ipd slice/dischargeSlice.js";
 import ServiceReducer from "./models/sub admin/serviceSlice.js";
 import StaffTransactionReducer from "./models/sub admin/staffTransactionSlice.js";
 import AdReducer from "./models/sub admin/adSlice.js";
+import BirthReducer from "./models/super admin/birthCertificateSlice.js";
+import DeathReducer from "./models/super admin/deathCertificateSlice.js.js";
+import ReferReducer from "./models/super admin/referCertificateSlice.js";
+import MedicalReducer from "./models/super admin/medicalCertificateSlice.js";
+import ExpenditureReducer from "./models/super admin/expenditureCertificateSlice.js";
 
 const store = configureStore({
   reducer: {
@@ -53,7 +58,12 @@ const store = configureStore({
     discharge: DischargeIpd,
     service: ServiceReducer,
     staffTransaction: StaffTransactionReducer,
-    ad: AdReducer
+    ad: AdReducer,
+    birthCertificate: BirthReducer,
+    deathCertificate: DeathReducer,
+    expenditureCertificate: ExpenditureReducer,
+    medicalCertificate: MedicalReducer,
+    referCertificate: ReferReducer
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({

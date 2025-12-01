@@ -27,7 +27,12 @@ SERVICE: `${BASE_URL}/service/`,
 UPDATE_sTAFF_SALARY: `${BASE_URL}/staff_update/`,
 DISCHARGE_IPD: `${BASE_URL}/discharge_ipd/`,
 STAFF_TRANSACTION: `${BASE_URL}/staff_transactions/`,
-AD: `${BASE_URL}/ad/`
+AD: `${BASE_URL}/ad/`,
+BIRTH_CERTIFICATE: `${BASE_URL}/birth/`,
+DEATH_CERTIFICATE: `${BASE_URL}/death/`,
+EXPENDITURE_CERTIFICATE: `${BASE_URL}/expenditure/`,
+MEDICAL_CERTIFICATE: `${BASE_URL}/medical_certificate/`,
+REFER_CERTIFICATE: `${BASE_URL}/refer/`
 };
 
 
