@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { ВrowserRouter, Routes, Route } from "react-router-dom";
 import Login from "./views/Login";
 import SuperAdminLayout from "./views/super-admin/Dashboard.jsx"; // better: use layout
 import SubAdminLayout from "./views/sub-admin/Dashboard.jsx";
@@ -8,7 +8,7 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
   return (
-    <BrowserRouter>
+    <ВrowserRouter>
       <Routes>
         <Route path="/" element={<Login />} />
 
@@ -39,7 +39,7 @@ function App() {
           }
         />
       </Routes>
-    </BrowserRouter>
+    </ВrowserRouter>
   );
 }
 
